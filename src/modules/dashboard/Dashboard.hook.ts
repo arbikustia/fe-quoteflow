@@ -4,17 +4,16 @@ import { useNavigate } from "react-router-dom";
 import { useMasterActivityLog } from "@/hooks/useMasterActivityLog";
 import { usePagePermission } from "@/hooks/usePagePermission";
 
-import { DASHBOARD_BANNER, DASHBOARD_COUNT_QUERY, DASHBOARD_MENU_ITEMS, DASHBOARD_ORDER_QUERY } from "./Dashboard.config";
-import type { DashboardCalendarState, DashboardMenuItem, DashboardNavigation, DashboardOrderState, DashboardOverviewState, DashboardRoute } from "./Dashboard.type";
-import { buildOrderChartData, countActiveVouchers, filterMenuItems, getTotalCount } from "./Dashboard.util";
+import { getAccessTokenRoles, getUsername } from "@/components/Sidebar/Sidebar.helpers";
 
-import { getCalendarMonthRange, mapCalendarItemToEvent } from "@/modules/calendar/Calendar.util";
-import { useGetCalendarEventsQuery } from "@/services/calendar.service";
-import { useGetInvoicesQuery } from "@/services/invoice.service";
-import { useGetAllVouchersQuery, useGetVouchersQuery } from "@/services/master-voucher.service";
-import { useGetPaymentsQuery } from "@/services/payment.service";
-import { useGetQuotationsQuery } from "@/services/quotation.service";
+import { DASHBOARD_BANNER, DASHBOARD_DEFAULT_USER_NAME, DASHBOARD_MENU_ITEMS, DASHBOARD_ORDER_QUERY, DASHBOARD_RETURN_QUERY } from "./Dashboard.config";
+import type { DashboardAnalyticsState, DashboardDateRange, DashboardFilterState, DashboardMenuItem, DashboardNavigation, DashboardOrderState, DashboardProfile, DashboardRevenuePeriod, DashboardRoute } from "./Dashboard.type";
+import { buildDashboardAnalytics, buildOrderChartData, countActiveVouchers, filterMenuItems, getInitials, getMonthRange, getRoleLabel, normalizeOrders, parseItemStocks, parseOrderList, parseReturnList } from "./Dashboard.util";
+
+import { useGetAllItemsQuery } from "@/services/master-item.service";
+import { useGetAllVouchersQuery } from "@/services/master-voucher.service";
 import { useGetRentalOrdersQuery } from "@/services/rental-order.service";
+import { useGetRentalReturnsPagedQuery } from "@/services/rental-return.service";
 
 /**
  * Manage dashboard navigation and log the page view once.
@@ -143,41 +142,6 @@ export const useDashboardAssetLoading = (): boolean => {
 };
 
 /**
- * Load record totals for the desktop metric cards.
- * @returns {DashboardOverviewState} - Loading flag and totals
- */
-export const useDashboardOverview = (): DashboardOverviewState => {
-  const quotationQuery = useGetQuotationsQuery(DASHBOARD_COUNT_QUERY);
-  const invoiceQuery = useGetInvoicesQuery(DASHBOARD_COUNT_QUERY);
-  const paymentQuery = useGetPaymentsQuery(DASHBOARD_COUNT_QUERY);
-  const voucherQuery = useGetVouchersQuery(DASHBOARD_COUNT_QUERY);
-
-  return {
-    isLoading: quotationQuery.isLoading || invoiceQuery.isLoading || paymentQuery.isLoading || voucherQuery.isLoading,
-    counts: {
-      quotation: getTotalCount(quotationQuery.data),
-      invoice: getTotalCount(invoiceQuery.data),
-      payment: getTotalCount(paymentQuery.data),
-      voucher: getTotalCount(voucherQuery.data),
-    },
-  };
-};
-
-/**
- * Load current-month calendar events for the preview.
- * @returns {DashboardCalendarState} - Loading flag and events
- */
-export const useDashboardCalendar = (): DashboardCalendarState => {
-  const { data, isLoading } = useGetCalendarEventsQuery(getCalendarMonthRange(new Date()));
-
-  if (!data?.status || !Array.isArray(data.data)) {
-    return { isLoading, events: [] };
-  }
-
-  return { isLoading, events: data.data.map(mapCalendarItemToEvent) };
-};
-
-/**
  * Load rental orders and derive the seven-day chart.
  * @returns {DashboardOrderState} - Loading flag, error flag and chart data
  */
@@ -194,3 +158,67 @@ export const useDashboardOrders = (): DashboardOrderState => {
 
   return { isLoading: false, isError: false, chartData: buildOrderChartData(data.data, new Date()) };
 };
+
+/**
+ * Hold the selected date range and revenue granularity.
+ * @returns {DashboardFilterState} - Filter values and setters
+ */
+export const useDashboardFilters = (): DashboardFilterState => {
+  const [dateRange, setDateRange] = useState<DashboardDateRange>(() => getMonthRange(new Date()));
+  const [revenuePeriod, setRevenuePeriod] = useState<DashboardRevenuePeriod>("monthly");
+
+  /**
+   * Apply a new date range.
+   * @param {DashboardDateRange} range - Selected range
+   * @returns {void}
+   */
+  const handleDateRangeChange = useCallback((range: DashboardDateRange): void => {
+    setDateRange(range);
+  }, []);
+
+  /**
+   * Apply a new revenue granularity.
+   * @param {DashboardRevenuePeriod} period - Selected granularity
+   * @returns {void}
+   */
+  const handleRevenuePeriodChange = useCallback((period: DashboardRevenuePeriod): void => {
+    setRevenuePeriod(period);
+  }, []);
+
+  return { dateRange, revenuePeriod, onDateRangeChange: handleDateRangeChange, onRevenuePeriodChange: handleRevenuePeriodChange };
+};
+
+/**
+ * Load orders, returns and items and derive the desktop analytics.
+ * @param {DashboardDateRange} dateRange - Selected date range
+ * @param {DashboardRevenuePeriod} revenuePeriod - Revenue chart granularity
+ * @returns {DashboardAnalyticsState} - Loading flag, error flag and analytics
+ */
+export const useDashboardAnalytics = (dateRange: DashboardDateRange, revenuePeriod: DashboardRevenuePeriod): DashboardAnalyticsState => {
+  const orderQuery = useGetRentalOrdersQuery(DASHBOARD_ORDER_QUERY);
+  const returnQuery = useGetRentalReturnsPagedQuery(DASHBOARD_RETURN_QUERY);
+  const itemQuery = useGetAllItemsQuery();
+  const orderList = useMemo(() => parseOrderList(orderQuery.data), [orderQuery.data]);
+  const records = useMemo(() => normalizeOrders(orderList.data, parseReturnList(returnQuery.data)), [orderList, returnQuery.data]);
+  const stocks = useMemo(() => parseItemStocks(itemQuery.data), [itemQuery.data]);
+  const analytics = useMemo(
+    () => buildDashboardAnalytics({ records, items: stocks, range: dateRange, period: revenuePeriod, now: new Date() }),
+    [records, stocks, dateRange, revenuePeriod],
+  );
+
+  return {
+    isLoading: orderQuery.isLoading || returnQuery.isLoading || itemQuery.isLoading,
+    isError: orderQuery.isError || (orderQuery.data !== undefined && !orderList.status),
+    analytics,
+  };
+};
+
+/**
+ * Read the signed-in user for the dashboard header.
+ * @returns {DashboardProfile} - Name, role and initials
+ */
+export const useDashboardProfile = (): DashboardProfile => useMemo(() => {
+  const name = getUsername() || DASHBOARD_DEFAULT_USER_NAME;
+
+  return { name, role: getRoleLabel(getAccessTokenRoles()), initials: getInitials(name) };
+}, []);

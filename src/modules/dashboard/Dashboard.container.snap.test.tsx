@@ -3,14 +3,18 @@ import type * as React from "react";
 import test from "@/libs/unit-test";
 
 import DashboardContainer from "./Dashboard.container";
+import type { DashboardAnalyticsState, DashboardFilterState, DashboardProfile } from "./Dashboard.type";
+
+import type * as DashboardFixture from "@/fixture/dashboard";
 
 jest.mock("./Dashboard.hook", () => ({
   useDashboardNavigation: (): { navigateTo: jest.Mock } => ({ navigateTo: jest.fn() }),
   useDashboardAssetLoading: (): boolean => false,
   useDashboardVoucherCount: (): number => 2,
   useDashboardMenuItems: (): never[] => [],
-  useDashboardOverview: (): { isLoading: boolean; counts: Record<string, number> } => ({ isLoading: false, counts: {} }),
-  useDashboardCalendar: (): { isLoading: boolean; events: never[] } => ({ isLoading: false, events: [] }),
+  useDashboardFilters: (): DashboardFilterState => jest.requireActual<typeof DashboardFixture>("@/fixture/dashboard").MOCK_DASHBOARD_FILTER,
+  useDashboardAnalytics: (): DashboardAnalyticsState => jest.requireActual<typeof DashboardFixture>("@/fixture/dashboard").MOCK_DASHBOARD_ANALYTICS_STATE,
+  useDashboardProfile: (): DashboardProfile => jest.requireActual<typeof DashboardFixture>("@/fixture/dashboard").MOCK_DASHBOARD_PROFILE,
   useDashboardOrders: (): { isLoading: boolean; isError: boolean; chartData: never[] } => ({ isLoading: false, isError: false, chartData: [] }),
 }));
 jest.mock("./Dashboard.component", () => ({

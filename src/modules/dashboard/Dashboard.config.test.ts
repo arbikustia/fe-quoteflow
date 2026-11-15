@@ -1,4 +1,4 @@
-import { DASHBOARD_MENU_ITEMS, DASHBOARD_METRICS } from "./Dashboard.config";
+import { DASHBOARD_MENU_ITEMS, DASHBOARD_REVENUE_PERIODS, DASHBOARD_STATUS_CONFIG, DASHBOARD_STATUS_ORDER } from "./Dashboard.config";
 
 describe("Dashboard.config", (): void => {
   it("should include Mail navigation in the mobile menu", (): void => {
@@ -7,7 +7,11 @@ describe("Dashboard.config", (): void => {
     );
   });
 
-  it("should define one metric per key", (): void => {
-    expect(DASHBOARD_METRICS.map((metric) => metric.key)).toEqual(["quotation", "invoice", "payment", "voucher"]);
+  it("should define the four revenue periods in order", (): void => {
+    expect(DASHBOARD_REVENUE_PERIODS.map((period) => period.label)).toEqual(["Harian", "Mingguan", "Bulanan", "Tahunan"]);
+  });
+
+  it("should configure every rental status", (): void => {
+    expect(DASHBOARD_STATUS_ORDER.map((status) => DASHBOARD_STATUS_CONFIG[status].label)).toEqual(["Completed", "Ongoing", "Confirmed", "Cancelled"]);
   });
 });

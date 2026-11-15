@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 
 import DashboardComponent from "./Dashboard.component";
-import { useDashboardAssetLoading, useDashboardCalendar, useDashboardMenuItems, useDashboardNavigation, useDashboardOrders, useDashboardOverview, useDashboardVoucherCount } from "./Dashboard.hook";
+import { useDashboardAnalytics, useDashboardAssetLoading, useDashboardFilters, useDashboardMenuItems, useDashboardNavigation, useDashboardOrders, useDashboardProfile, useDashboardVoucherCount } from "./Dashboard.hook";
 
 /**
  * Render the dashboard container.
@@ -12,18 +12,20 @@ const DashboardContainer = (): ReactElement => {
   const isAssetLoading = useDashboardAssetLoading();
   const voucherCount = useDashboardVoucherCount();
   const menuItems = useDashboardMenuItems();
-  const overview = useDashboardOverview();
-  const calendar = useDashboardCalendar();
   const orderState = useDashboardOrders();
+  const filter = useDashboardFilters();
+  const analyticsState = useDashboardAnalytics(filter.dateRange, filter.revenuePeriod);
+  const profile = useDashboardProfile();
 
   return (
     <DashboardComponent
       isLoading={isAssetLoading}
       voucherCount={voucherCount}
       menuItems={menuItems}
-      overview={overview}
-      calendar={calendar}
       orderState={orderState}
+      analyticsState={analyticsState}
+      filter={filter}
+      profile={profile}
       onNavigate={navigateTo}
     />
   );

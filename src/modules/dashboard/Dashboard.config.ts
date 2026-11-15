@@ -8,7 +8,7 @@ import OrderMenuIcon from "@/assets/icon-order-menu.png";
 import ReportMenuIcon from "@/assets/icon-report-menu.png";
 import ReturnMenuIcon from "@/assets/icon-return-menu.png";
 
-import type { DashboardMenuItem, DashboardMetricConfig, DashboardQueryParams } from "./Dashboard.type";
+import type { DashboardEquipmentIconKey, DashboardMenuItem, DashboardQueryParams, DashboardRentalStatus, DashboardRevenuePeriodOption, DashboardStatusConfig, DashboardTone, DashboardToneConfig } from "./Dashboard.type";
 
 export const DASHBOARD_BANNER: string = BannerApp;
 
@@ -23,13 +23,6 @@ export const DASHBOARD_MENU_ITEMS: DashboardMenuItem[] = [
   { route: "/activity-log", label: "Activity Log", icon: ActivityLogMenuIcon, backgroundClassName: "bg-action-primary-subtle" },
 ];
 
-export const DASHBOARD_METRICS: DashboardMetricConfig[] = [
-  { key: "quotation", label: "Quotation", description: "Active quotation records", colorClassName: "text-action-primary", surfaceClassName: "bg-action-primary-subtle" },
-  { key: "invoice", label: "Invoice", description: "Issued invoice records", colorClassName: "text-information", surfaceClassName: "bg-information-subtle" },
-  { key: "payment", label: "Payment", description: "Recorded payments", colorClassName: "text-success", surfaceClassName: "bg-success-subtle" },
-  { key: "voucher", label: "Voucher", description: "Available vouchers", colorClassName: "text-accent-600", surfaceClassName: "bg-accent-50" },
-];
-
 /** Only `total_count` is read, so one row per page is enough. */
 export const DASHBOARD_COUNT_QUERY: DashboardQueryParams = { pageNumber: 1, pageSize: 1, searchTerm: "" };
 
@@ -38,3 +31,67 @@ export const DASHBOARD_ORDER_QUERY: DashboardQueryParams = { pageNumber: 1, page
 export const DASHBOARD_CHART_DAYS = 7;
 
 export const DASHBOARD_ACTIVE_VOUCHER_STATUS = 1;
+
+/** Rental order `status` values (see Report.config). */
+export const DASHBOARD_ORDER_STATUS = { CANCELLED: 0, ACTIVE: 1, DONE: 2 } as const;
+
+export const DASHBOARD_RETURN_QUERY: DashboardQueryParams = { pageNumber: 1, pageSize: 1000, searchTerm: "" };
+
+export const DASHBOARD_UPCOMING_RETURN_DAYS = 7;
+
+export const DASHBOARD_UPCOMING_RETURN_LIMIT = 5;
+
+export const DASHBOARD_RANK_LIMIT = 5;
+
+export const DASHBOARD_WEEKLY_BUCKETS = 12;
+
+export const DASHBOARD_YEARLY_BUCKETS = 5;
+
+export const DASHBOARD_DAILY_MAX_BUCKETS = 31;
+
+export const DASHBOARD_CHART_TICKS = 6;
+
+export const DASHBOARD_DAY_MS = 86_400_000;
+
+export const DASHBOARD_MONTH_LABELS: string[] = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agt", "Sep", "Okt", "Nov", "Des"];
+
+export const DASHBOARD_RANGE_FORMAT = "MMM D, YYYY";
+
+export const DASHBOARD_DATE_FORMAT = "YYYY-MM-DD";
+
+export const DASHBOARD_DEFAULT_ROLE = "User";
+
+export const DASHBOARD_DEFAULT_USER_NAME = "User";
+
+export const DASHBOARD_REVENUE_PERIODS: DashboardRevenuePeriodOption[] = [
+  { value: "daily", label: "Harian" },
+  { value: "weekly", label: "Mingguan" },
+  { value: "monthly", label: "Bulanan" },
+  { value: "yearly", label: "Tahunan" },
+];
+
+export const DASHBOARD_STATUS_ORDER: DashboardRentalStatus[] = ["completed", "ongoing", "confirmed", "cancelled"];
+
+export const DASHBOARD_STATUS_CONFIG: Record<DashboardRentalStatus, DashboardStatusConfig> = {
+  completed: { label: "Completed", dotClassName: "bg-success", strokeClassName: "stroke-success", badgeClassName: "bg-success-subtle text-success-strong" },
+  ongoing: { label: "Ongoing", dotClassName: "bg-action-primary", strokeClassName: "stroke-action-primary", badgeClassName: "bg-action-primary-subtle text-action-primary" },
+  confirmed: { label: "Confirmed", dotClassName: "bg-warning", strokeClassName: "stroke-warning", badgeClassName: "bg-warning-subtle text-warning-strong" },
+  cancelled: { label: "Cancelled", dotClassName: "bg-danger", strokeClassName: "stroke-danger", badgeClassName: "bg-danger-subtle text-danger-strong" },
+};
+
+export const DASHBOARD_TONE_CONFIG: Record<DashboardTone, DashboardToneConfig> = {
+  success: { iconClassName: "text-success", surfaceClassName: "bg-success-subtle", strokeClassName: "stroke-success" },
+  primary: { iconClassName: "text-action-primary", surfaceClassName: "bg-action-primary-subtle", strokeClassName: "stroke-action-primary" },
+  accent: { iconClassName: "text-accent-600", surfaceClassName: "bg-accent-50 dark:bg-accent-950/40", strokeClassName: "stroke-accent-500" },
+  danger: { iconClassName: "text-danger", surfaceClassName: "bg-danger-subtle", strokeClassName: "stroke-danger" },
+};
+
+/** Keywords matched (in order) against an equipment name to choose its icon. */
+export const DASHBOARD_EQUIPMENT_KEYWORDS: [DashboardEquipmentIconKey, string[]][] = [
+  ["drum", ["drum", "cajon", "perkusi", "snare", "cymbal"]],
+  ["bass", ["bass"]],
+  ["guitar", ["guitar", "gitar", "ukulele"]],
+  ["keyboard", ["keyboard", "piano", "synth", "organ"]],
+  ["speaker", ["speaker", "monitor", "sound", "subwoofer", "amp"]],
+  ["microphone", ["mic", "microphone", "mikrofon"]],
+];

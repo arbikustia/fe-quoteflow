@@ -1,13 +1,13 @@
 import { act, renderHook } from "@/libs/unit-test";
-import { useGetCalendarEventsQuery } from "@/services/calendar.service";
-import { useGetInvoicesQuery } from "@/services/invoice.service";
-import { useGetAllVouchersQuery, useGetVouchersQuery } from "@/services/master-voucher.service";
-import { useGetPaymentsQuery } from "@/services/payment.service";
-import { useGetQuotationsQuery } from "@/services/quotation.service";
+import { useGetAllItemsQuery } from "@/services/master-item.service";
+import { useGetAllVouchersQuery } from "@/services/master-voucher.service";
 import { useGetRentalOrdersQuery } from "@/services/rental-order.service";
+import { useGetRentalReturnsPagedQuery } from "@/services/rental-return.service";
 
-import { DASHBOARD_COUNT_QUERY, DASHBOARD_ORDER_QUERY } from "./Dashboard.config";
-import { useDashboardAssetLoading, useDashboardCalendar, useDashboardMenuItems, useDashboardNavigation, useDashboardOrders, useDashboardOverview, useDashboardVoucherCount } from "./Dashboard.hook";
+import { DASHBOARD_ORDER_QUERY, DASHBOARD_RETURN_QUERY } from "./Dashboard.config";
+import { useDashboardAnalytics, useDashboardAssetLoading, useDashboardFilters, useDashboardMenuItems, useDashboardNavigation, useDashboardOrders, useDashboardProfile, useDashboardVoucherCount } from "./Dashboard.hook";
+
+import { buildDashboardRentalOrder, MOCK_DASHBOARD_ITEM, MOCK_DASHBOARD_RANGE } from "@/fixture/dashboard";
 
 const mockNavigate = jest.fn();
 const mockLogView = jest.fn();
@@ -19,20 +19,21 @@ jest.mock("react-router-dom", () => ({
 }));
 jest.mock("@/hooks/useMasterActivityLog", () => ({ useMasterActivityLog: (): { logView: jest.Mock } => ({ logView: mockLogView }) }));
 jest.mock("@/hooks/usePagePermission", () => ({ usePagePermission: (url: string): { canView: boolean } => mockPermission(url) as { canView: boolean } }));
-jest.mock("@/services/calendar.service", () => ({ useGetCalendarEventsQuery: jest.fn() }));
-jest.mock("@/services/invoice.service", () => ({ useGetInvoicesQuery: jest.fn() }));
-jest.mock("@/services/master-voucher.service", () => ({ useGetAllVouchersQuery: jest.fn(), useGetVouchersQuery: jest.fn() }));
-jest.mock("@/services/payment.service", () => ({ useGetPaymentsQuery: jest.fn() }));
-jest.mock("@/services/quotation.service", () => ({ useGetQuotationsQuery: jest.fn() }));
+jest.mock("@/services/master-voucher.service", () => ({ useGetAllVouchersQuery: jest.fn() }));
 jest.mock("@/services/rental-order.service", () => ({ useGetRentalOrdersQuery: jest.fn() }));
-jest.mock("@/modules/calendar/Calendar.util", () => ({
-  getCalendarMonthRange: (): { start: string; end: string } => ({ start: "s", end: "e" }),
-  mapCalendarItemToEvent: (item: { id: string }): { id: string } => ({ id: item.id }),
+jest.mock("@/services/rental-return.service", () => ({ useGetRentalReturnsPagedQuery: jest.fn() }));
+jest.mock("@/services/master-item.service", () => ({ useGetAllItemsQuery: jest.fn() }));
+jest.mock("@/components/Sidebar/Sidebar.helpers", () => ({
+  getUsername: (): string => mockUsername(),
+  getAccessTokenRoles: (): string[] => ["Administrator"],
 }));
+
+const mockUsername = jest.fn();
 
 const mockOrders = jest.mocked(useGetRentalOrdersQuery);
 const mockAllVouchers = jest.mocked(useGetAllVouchersQuery);
-const mockCalendar = jest.mocked(useGetCalendarEventsQuery);
+const mockReturns = jest.mocked(useGetRentalReturnsPagedQuery);
+const mockItems = jest.mocked(useGetAllItemsQuery);
 
 describe("Dashboard.hook", (): void => {
   beforeEach((): void => {
@@ -44,10 +45,10 @@ describe("Dashboard.hook", (): void => {
     it("should log the view once and navigate to a route", (): void => {
       const { result } = renderHook(() => useDashboardNavigation());
 
-      act((): void => result.current.navigateTo("/calendar"));
+      act((): void => result.current.navigateTo("/profile"));
 
       expect(mockLogView).toHaveBeenCalledTimes(1);
-      expect(mockNavigate).toHaveBeenCalledWith("/calendar");
+      expect(mockNavigate).toHaveBeenCalledWith("/profile");
     });
   });
 
@@ -87,48 +88,65 @@ describe("Dashboard.hook", (): void => {
     });
   });
 
-  describe("useDashboardOverview", (): void => {
-    it("should query one row per page and expose totals", (): void => {
-      const ok = { isLoading: false, data: { total_count: 7 } };
+  describe("useDashboardFilters", (): void => {
+    it("should default to the current month and monthly revenue, then update both", (): void => {
+      const { result } = renderHook(() => useDashboardFilters());
 
-      jest.mocked(useGetQuotationsQuery).mockReturnValue(ok as never);
-      jest.mocked(useGetInvoicesQuery).mockReturnValue({ isLoading: false, data: { total_count: 3 } } as never);
-      jest.mocked(useGetPaymentsQuery).mockReturnValue({ isLoading: false, data: undefined } as never);
-      jest.mocked(useGetVouchersQuery).mockReturnValue({ isLoading: false, data: { total_count: 1 } } as never);
+      expect(result.current.revenuePeriod).toBe("monthly");
+      expect(result.current.dateRange.startDate.endsWith("-01")).toBe(true);
 
-      const { result } = renderHook(() => useDashboardOverview());
+      act((): void => result.current.onDateRangeChange(MOCK_DASHBOARD_RANGE));
+      act((): void => result.current.onRevenuePeriodChange("weekly"));
 
-      expect(useGetQuotationsQuery).toHaveBeenCalledWith(DASHBOARD_COUNT_QUERY);
-      expect(result.current).toEqual({ isLoading: false, counts: { quotation: 7, invoice: 3, payment: 0, voucher: 1 } });
-    });
-
-    it("should report loading while any query loads", (): void => {
-      jest.mocked(useGetQuotationsQuery).mockReturnValue({ isLoading: true } as never);
-      jest.mocked(useGetInvoicesQuery).mockReturnValue({ isLoading: false } as never);
-      jest.mocked(useGetPaymentsQuery).mockReturnValue({ isLoading: false } as never);
-      jest.mocked(useGetVouchersQuery).mockReturnValue({ isLoading: false } as never);
-
-      const { result } = renderHook(() => useDashboardOverview());
-
-      expect(result.current.isLoading).toBe(true);
+      expect(result.current.dateRange).toEqual(MOCK_DASHBOARD_RANGE);
+      expect(result.current.revenuePeriod).toBe("weekly");
     });
   });
 
-  describe("useDashboardCalendar", (): void => {
-    it("should map calendar items to events", (): void => {
-      mockCalendar.mockReturnValue({ isLoading: false, data: { status: true, data: [{ id: "e1" }] } } as never);
+  describe("useDashboardAnalytics", (): void => {
+    it("should query orders, returns and items and derive analytics", (): void => {
+      mockOrders.mockReturnValue({ isLoading: false, isError: false, data: { status: true, data: [buildDashboardRentalOrder("o1", 1)] } } as never);
+      mockReturns.mockReturnValue({ isLoading: false, data: { data: [] } } as never);
+      mockItems.mockReturnValue({ isLoading: false, data: { data: [MOCK_DASHBOARD_ITEM] } } as never);
 
-      const { result } = renderHook(() => useDashboardCalendar());
+      const { result } = renderHook(() => useDashboardAnalytics(MOCK_DASHBOARD_RANGE, "monthly"));
 
-      expect(result.current).toEqual({ isLoading: false, events: [{ id: "e1" }] });
+      expect(mockOrders).toHaveBeenCalledWith(DASHBOARD_ORDER_QUERY);
+      expect(mockReturns).toHaveBeenCalledWith(DASHBOARD_RETURN_QUERY);
+      expect(result.current.isLoading).toBe(false);
+      expect(result.current.isError).toBe(false);
+      expect(result.current.analytics.totalOrders).toBe(1);
+      expect(result.current.analytics.topEquipment[0]).toEqual({ name: "Speaker", qty: 4 });
     });
 
-    it("should return no events when the API reports failure", (): void => {
-      mockCalendar.mockReturnValue({ isLoading: true, data: undefined } as never);
+    it("should report loading and API failure", (): void => {
+      mockOrders.mockReturnValue({ isLoading: false, isError: false, data: { status: false, data: null } } as never);
+      mockReturns.mockReturnValue({ isLoading: true, data: undefined } as never);
+      mockItems.mockReturnValue({ isLoading: false, data: undefined } as never);
 
-      const { result } = renderHook(() => useDashboardCalendar());
+      const { result } = renderHook(() => useDashboardAnalytics(MOCK_DASHBOARD_RANGE, "daily"));
 
-      expect(result.current).toEqual({ isLoading: true, events: [] });
+      expect(result.current.isLoading).toBe(true);
+      expect(result.current.isError).toBe(true);
+      expect(result.current.analytics.totalOrders).toBe(0);
+    });
+  });
+
+  describe("useDashboardProfile", (): void => {
+    it("should read the user name, role and initials", (): void => {
+      mockUsername.mockReturnValue("Ade Putri");
+
+      const { result } = renderHook(() => useDashboardProfile());
+
+      expect(result.current).toEqual({ name: "Ade Putri", role: "Administrator", initials: "AP" });
+    });
+
+    it("should fall back to a generic user name", (): void => {
+      mockUsername.mockReturnValue("");
+
+      const { result } = renderHook(() => useDashboardProfile());
+
+      expect(result.current.name).toBe("User");
     });
   });
 

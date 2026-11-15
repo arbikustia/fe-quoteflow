@@ -1,47 +1,33 @@
 import type { ReactElement } from "react";
 
 import { DASHBOARD_BANNER } from "./Dashboard.config";
-import { renderCalendarPreview, renderDashboardSkeleton, renderDesktopOrderChart, renderMenuIcon, renderMetricCards, renderMobileOrderChart, renderVoucherBanner } from "./Dashboard.helper";
+import { renderDashboardSkeleton, renderDesktopHeader, renderKpiCards, renderMenuIcon, renderMobileOrderChart, renderMonthlyOrdersCard, renderRevenueCard, renderStatusCard, renderTopEquipmentCard, renderUpcomingReturnsCard, renderUtilizationCard, renderVoucherBanner } from "./Dashboard.helper";
 import type { DashboardMenuItem, DashboardProps } from "./Dashboard.type";
 
 import ResponsiveLayout from "@/app/shared/ResponsiveLayout";
 
 /**
- * Render the desktop dashboard (metrics, order chart, calendar).
+ * Render the desktop dashboard: KPIs, revenue, status, orders, equipment and upcoming returns.
  * @param {DashboardProps} props - Dashboard props
  * @returns {ReactElement} - Desktop section
  */
 export const _renderDesktop = (props: DashboardProps): ReactElement => {
-  const { overview, orderState, calendar, onNavigate } = props;
-  const firstDatum = orderState.chartData[0];
-  const lastDatum = orderState.chartData[orderState.chartData.length - 1];
+  const { analyticsState, filter, profile, onNavigate } = props;
 
   return (
     <section className="hidden min-h-full bg-background-page lg:block">
-      <header className="mb-6 flex items-start justify-between gap-6">
-        <div>
-          <h1 className="truncate text-4xl font-semibold leading-tight tracking-tight text-text-primary">Dashboard</h1>
-          <p className="mt-2 text-sm text-text-secondary">Monitor quotation, invoice, payment, and voucher performance.</p>
-        </div>
-      </header>
-
-      {renderMetricCards(overview)}
-
-      <div className="mt-6 grid min-h-[calc(100vh-28rem)] grid-cols-3 gap-5">
-        <div className="col-span-2 h-full rounded-3xl border border-border-default bg-background-surface p-6 shadow-none">
-          <div className="flex items-start justify-between gap-6 border-b border-border-default pb-4">
-            <div>
-              <h2 className="text-base font-semibold text-text-primary">Rental order performance</h2>
-              <p className="mt-1 text-sm text-text-secondary">Rental orders created in the last 7 days.</p>
-            </div>
-            {orderState.chartData.length > 0 && (
-              <span className="shrink-0 text-sm text-text-tertiary">{firstDatum.label} - {lastDatum.label}</span>
-            )}
-          </div>
-          {renderDesktopOrderChart(orderState)}
-        </div>
-        {renderCalendarPreview(calendar, onNavigate)}
+      {renderDesktopHeader(filter, profile, analyticsState.analytics.kpis.overdueReturns.value, onNavigate)}
+      {renderKpiCards(analyticsState)}
+      <div className="mt-4 grid grid-cols-[minmax(0,1.73fr)_minmax(0,1fr)] gap-4">
+        {renderRevenueCard(analyticsState, filter)}
+        {renderStatusCard(analyticsState)}
       </div>
+      <div className="mt-4 grid grid-cols-3 gap-4">
+        {renderMonthlyOrdersCard(analyticsState)}
+        {renderTopEquipmentCard(analyticsState)}
+        {renderUtilizationCard(analyticsState)}
+      </div>
+      <div className="mt-4">{renderUpcomingReturnsCard(analyticsState, onNavigate)}</div>
     </section>
   );
 };

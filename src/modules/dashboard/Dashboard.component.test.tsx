@@ -6,19 +6,21 @@ import DashboardComponent, { _renderDesktop, _renderMenuItem, _renderMobile } fr
 import { DASHBOARD_MENU_ITEMS } from "./Dashboard.config";
 import type { DashboardProps } from "./Dashboard.type";
 
+import { MOCK_DASHBOARD_ANALYTICS_STATE, MOCK_DASHBOARD_FILTER, MOCK_DASHBOARD_PROFILE } from "@/fixture/dashboard";
+
 jest.mock("@/app/shared/ResponsiveLayout", () => ({
   __esModule: true,
   default: ({ children }: { children: React.ReactNode }): React.ReactElement => <div>{children}</div>,
 }));
-jest.mock("@/components/Calendar", () => ({ CalendarComponent: (): string => "calendar" }));
 
 const props: DashboardProps = {
   isLoading: false,
   voucherCount: 3,
   menuItems: DASHBOARD_MENU_ITEMS,
-  overview: { isLoading: false, counts: { quotation: 1500, invoice: 2, payment: 3, voucher: 4 } },
-  calendar: { isLoading: false, events: [] },
   orderState: { isLoading: false, isError: false, chartData: [{ label: "12 Nov", count: 1 }, { label: "13 Nov", count: 2 }] },
+  analyticsState: MOCK_DASHBOARD_ANALYTICS_STATE,
+  filter: MOCK_DASHBOARD_FILTER,
+  profile: MOCK_DASHBOARD_PROFILE,
   onNavigate: jest.fn(),
 };
 
@@ -33,18 +35,30 @@ describe("DashboardComponent", (): void => {
     expect(screen.getAllByRole("status", { name: "Loading dashboard" })).toHaveLength(2);
   });
 
-  it("should render desktop metrics and chart range", (): void => {
+  it("should render every desktop section", (): void => {
     render(_renderDesktop(props));
 
-    expect(screen.getByText("1.500")).not.toBeNull();
-    expect(screen.getByText("12 Nov - 13 Nov")).not.toBeNull();
+    ["Total Revenue", "Total Orders", "Active Rentals", "Overdue Returns", "Revenue Overview", "Rental Status", "Rental Orders per Month", "Top Rented Equipment", "Equipment Utilization", "Upcoming Returns"]
+      .forEach((title) => expect(screen.getByText(title)).not.toBeNull());
+    expect(screen.getByText("Rp 45.800.000")).not.toBeNull();
+    expect(screen.getByText("ORD-02641")).not.toBeNull();
   });
 
-  it("should render dashes while overview loads and hide the range without data", (): void => {
-    render(_renderDesktop({ ...props, overview: { ...props.overview, isLoading: true }, orderState: { isLoading: true, isError: false, chartData: [] } }));
+  it("should switch the revenue period and navigate from the desktop header and table", (): void => {
+    const onRevenuePeriodChange = jest.fn();
 
-    expect(screen.getAllByText("-")).toHaveLength(4);
-    expect(screen.queryByText(/12 Nov/)).toBeNull();
+    render(_renderDesktop({ ...props, filter: { ...props.filter, onRevenuePeriodChange } }));
+
+    fireEvent.click(screen.getByRole("tab", { name: "Mingguan" }));
+    fireEvent.click(screen.getByRole("button", { name: "Lihat Semua" }));
+    fireEvent.click(screen.getByRole("button", { name: "Buka profil" }));
+    fireEvent.click(screen.getByRole("button", { name: "3 pengembalian terlambat" }));
+    fireEvent.click(screen.getByRole("button", { name: "Buka pengembalian ORD-02641" }));
+
+    expect(onRevenuePeriodChange).toHaveBeenCalledWith("weekly");
+    expect(props.onNavigate).toHaveBeenCalledWith("/profile");
+    expect(props.onNavigate).toHaveBeenCalledWith("/item-return");
+    expect(props.onNavigate).toHaveBeenCalledTimes(4);
   });
 
   it("should call onSelect with the item when a menu tile is pressed", (): void => {
