@@ -1,6 +1,10 @@
 import type { QuoteData } from "../modules/order/Order.type";
 
-export const MOCK_QUOTES: QuoteData[] = [
+export type MockQuote = QuoteData & {
+  statusLabel: string;
+};
+
+export const MOCK_QUOTES: MockQuote[] = [
   // MASSIVE ORDER FOR PAGE BREAK TEST
   {
     id: "Q-999",
@@ -26,7 +30,10 @@ export const MOCK_QUOTES: QuoteData[] = [
     pph: 11,
     discount: 10000000,
     remark: "** INCLUDE OPERATOR DAN CREW BERPENGALAMAN",
-    status: "Pending Payment",
+    grandTotal: 0,
+    status: 1,
+    statusLabel: "Pending Payment",
+    customerPhone: "",
   },
   // PENDING PAYMENT
   {
@@ -41,7 +48,10 @@ export const MOCK_QUOTES: QuoteData[] = [
     pph: 11,
     discount: 0,
     remark: "Waiting for DP 50%",
-    status: "Pending Payment",
+    grandTotal: 0,
+    status: 1,
+    statusLabel: "Pending Payment",
+    customerPhone: "",
   },
   {
     id: "Q-002",
@@ -55,7 +65,10 @@ export const MOCK_QUOTES: QuoteData[] = [
     pph: 0,
     discount: 500000,
     remark: "Client requests specific lighting colors",
-    status: "Pending Payment",
+    grandTotal: 0,
+    status: 1,
+    statusLabel: "Pending Payment",
+    customerPhone: "",
   },
   {
     id: "Q-003",
@@ -69,7 +82,10 @@ export const MOCK_QUOTES: QuoteData[] = [
     pph: 11,
     discount: 2000000,
     remark: "Invoice sent to Finance Dept",
-    status: "Pending Payment",
+    grandTotal: 0,
+    status: 1,
+    statusLabel: "Pending Payment",
+    customerPhone: "",
   },
 
   // CONFIRMED
@@ -85,7 +101,10 @@ export const MOCK_QUOTES: QuoteData[] = [
     pph: 11,
     discount: 5000000,
     remark: "DP 50% received, preparing equipment",
-    status: "Confirmed",
+    grandTotal: 0,
+    status: 1,
+    statusLabel: "Confirmed",
+    customerPhone: "",
   },
   {
     id: "Q-005",
@@ -99,7 +118,10 @@ export const MOCK_QUOTES: QuoteData[] = [
     pph: 11,
     discount: 0,
     remark: "Confirmed, full payment H-3",
-    status: "Confirmed",
+    grandTotal: 0,
+    status: 1,
+    statusLabel: "Confirmed",
+    customerPhone: "",
   },
   {
     id: "Q-006",
@@ -113,7 +135,10 @@ export const MOCK_QUOTES: QuoteData[] = [
     pph: 0,
     discount: 1000000,
     remark: "Confirmed by WO",
-    status: "Confirmed",
+    grandTotal: 0,
+    status: 1,
+    statusLabel: "Confirmed",
+    customerPhone: "",
   },
 
   // ON RENTAL
@@ -129,7 +154,10 @@ export const MOCK_QUOTES: QuoteData[] = [
     pph: 11,
     discount: 0,
     remark: "Currently loading out tonight",
-    status: "On Rental",
+    grandTotal: 0,
+    status: 1,
+    statusLabel: "On Rental",
+    customerPhone: "",
   },
   {
     id: "Q-008",
@@ -143,7 +171,10 @@ export const MOCK_QUOTES: QuoteData[] = [
     pph: 0,
     discount: 0,
     remark: "Running smoothly, operator on standby",
-    status: "On Rental",
+    grandTotal: 0,
+    status: 1,
+    statusLabel: "On Rental",
+    customerPhone: "",
   },
   {
     id: "Q-009",
@@ -157,7 +188,10 @@ export const MOCK_QUOTES: QuoteData[] = [
     pph: 11,
     discount: 500000,
     remark: "Live on air right now",
-    status: "On Rental",
+    grandTotal: 0,
+    status: 1,
+    statusLabel: "On Rental",
+    customerPhone: "",
   },
 
   // RETURNED
@@ -173,7 +207,10 @@ export const MOCK_QUOTES: QuoteData[] = [
     pph: 0,
     discount: 250000,
     remark: "Equipment returned safely to warehouse",
-    status: "Returned",
+    grandTotal: 0,
+    status: 1,
+    statusLabel: "Returned",
+    customerPhone: "",
   },
   {
     id: "Q-011",
@@ -187,7 +224,10 @@ export const MOCK_QUOTES: QuoteData[] = [
     pph: 11,
     discount: 0,
     remark: "Returned, checking network cables for damage",
-    status: "Returned",
+    grandTotal: 0,
+    status: 1,
+    statusLabel: "Returned",
+    customerPhone: "",
   },
   {
     id: "Q-012",
@@ -201,7 +241,10 @@ export const MOCK_QUOTES: QuoteData[] = [
     pph: 11,
     discount: 1000000,
     remark: "Returned, 1 chair cover missing",
-    status: "Returned",
+    grandTotal: 0,
+    status: 1,
+    statusLabel: "Returned",
+    customerPhone: "",
   },
 
   // COMPLETED
@@ -217,7 +260,10 @@ export const MOCK_QUOTES: QuoteData[] = [
     pph: 11,
     discount: 10000000,
     remark: "All payments settled",
-    status: "Completed",
+    grandTotal: 0,
+    status: 1,
+    statusLabel: "Completed",
+    customerPhone: "",
   },
   {
     id: "Q-014",
@@ -236,7 +282,10 @@ export const MOCK_QUOTES: QuoteData[] = [
     pph: 11,
     discount: 12750000,
     remark: "INCLUDE OPERATOR DAN CREW BERPENGALAMAN",
-    status: "Completed",
+    grandTotal: 0,
+    status: 1,
+    statusLabel: "Completed",
+    customerPhone: "",
   },
   {
     id: "Q-015",
@@ -250,7 +299,10 @@ export const MOCK_QUOTES: QuoteData[] = [
     pph: 11,
     discount: 0,
     remark: "Paid via KPPN",
-    status: "Completed",
+    grandTotal: 0,
+    status: 1,
+    statusLabel: "Completed",
+    customerPhone: "",
   },
 
   // CANCEL
@@ -266,7 +318,10 @@ export const MOCK_QUOTES: QuoteData[] = [
     pph: 11,
     discount: 0,
     remark: "Canceled due to bad weather permit",
-    status: "Cancel",
+    grandTotal: 0,
+    status: 1,
+    statusLabel: "Cancel",
+    customerPhone: "",
   },
   {
     id: "Q-017",
@@ -280,7 +335,10 @@ export const MOCK_QUOTES: QuoteData[] = [
     pph: 0,
     discount: 0,
     remark: "Canceled by school committee",
-    status: "Cancel",
+    grandTotal: 0,
+    status: 1,
+    statusLabel: "Cancel",
+    customerPhone: "",
   },
   {
     id: "Q-018",
@@ -294,7 +352,10 @@ export const MOCK_QUOTES: QuoteData[] = [
     pph: 11,
     discount: 0,
     remark: "Client chose another vendor",
-    status: "Cancel",
+    grandTotal: 0,
+    status: 1,
+    statusLabel: "Cancel",
+    customerPhone: "",
   }
 ];
 

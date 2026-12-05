@@ -2,14 +2,14 @@ import { apiRtkClient } from "@/libs/ApiRtkServices/apiRtkClient";
 
 import ENDPOINT from "@/constants/endpoint.constant";
 
-import type { PermissionPayload, UserPermissionResponse } from "@/modules/permission/Permission.type";
+import type { PermissionPayload, PermissionRequest, UserPermissionResponse } from "@/modules/permission/Permission.type";
 
 /**
  * Build permission detail request.
  * @param {string} username - Selected username
- * @returns {{ url: string; method: string }} Permission request
+ * @returns {PermissionRequest} Permission request
  */
-export const getPermissionRequest = (username: string): { url: string; method: string } => ({
+export const getPermissionRequest = (username: string): PermissionRequest => ({
   url: `${ENDPOINT.PERMISSION}/${encodeURIComponent(username)}`,
   method: "GET",
 });

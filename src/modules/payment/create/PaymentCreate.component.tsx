@@ -117,7 +117,9 @@ const _renderSelectField = (config: PaymentSelectFieldConfig): ReactElement => (
  * @returns {string} Formatted date or "-"
  */
 const _formatSummaryDate = (value?: string): string => {
-  if (!value) return "-";
+  if (!value) {
+    return "-";
+  }
 
   const date = new Date(value);
 
@@ -148,7 +150,9 @@ const _renderSummaryEntry = (label: string, value: string, isEmphasized = false)
  * @returns {ReactElement | null} Transaction summary or null when no invoice selected
  */
 const _renderTransactionSummary = (props: PaymentCreateFormState): ReactElement | null => {
-  if (!props.selectedInvoice) return null;
+  if (!props.selectedInvoice) {
+    return null;
+  }
 
   const transaction = props.selectedInvoice.quotation?.transaction;
   const startAt = _formatSummaryDate(transaction?.start_at);
@@ -257,7 +261,9 @@ const _renderNotesField = (
 const _renderStatusField = (
   props: PaymentCreateFormState,
 ): ReactElement | null => {
-  if (!props.isEditMode) return null;
+  if (!props.isEditMode) {
+    return null;
+  }
 
   return (
     <div className="flex items-center justify-between rounded-2xl border-2 border-border-strong bg-background-surface px-5 py-4 lg:col-span-2">
@@ -483,12 +489,7 @@ export const PaymentCreateComponent = (
   return (
     <div className="flex h-full w-full flex-col bg-background-page pb-6 font-sans">
       {props.errorMessage && (
-        <AlertComponent
-          type="error"
-          message={props.errorMessage}
-          toast
-          closable
-        />
+        <AlertComponent type="error" message={props.errorMessage} />
       )}
       {_renderMobileBack(props.isEditMode, props.goBack)}
       <div className="flex min-h-0 w-full flex-1 flex-col pb-32 text-lg lg:pb-0">

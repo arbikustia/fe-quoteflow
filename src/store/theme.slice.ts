@@ -2,8 +2,16 @@ import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
 import type { Theme, ThemeState } from "./theme.type";
 
+type ThemeRootState = {
+  theme: ThemeState;
+};
+
 const STORAGE_KEY = "quoteflow.theme";
 
+/**
+ * Read the stored theme, or light when none is stored.
+ * @returns {Theme} - Initial theme
+ */
 export const getInitialTheme = (): Theme => {
   if (typeof window === "undefined") {
     return "light";
@@ -11,6 +19,7 @@ export const getInitialTheme = (): Theme => {
 
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY);
+
     if (stored === "light" || stored === "dark") {
       return stored;
     }
@@ -31,6 +40,7 @@ const themeSlice = createSlice({
   reducers: {
     setTheme: (state, action: PayloadAction<Theme>): void => {
       state.theme = action.payload;
+
       if (typeof window !== "undefined") {
         try {
           window.localStorage.setItem(STORAGE_KEY, action.payload);
@@ -42,6 +52,7 @@ const themeSlice = createSlice({
     toggleTheme: (state): void => {
       const next = state.theme === "light" ? "dark" : "light";
       state.theme = next;
+
       if (typeof window !== "undefined") {
         try {
           window.localStorage.setItem(STORAGE_KEY, next);
@@ -55,7 +66,12 @@ const themeSlice = createSlice({
 
 export const { setTheme, toggleTheme } = themeSlice.actions;
 
-export const selectTheme = (state: { theme: ThemeState }): Theme =>
+/**
+ * Select the current theme.
+ * @param {ThemeRootState} state - Store state
+ * @returns {Theme} - Current theme
+ */
+export const selectTheme = (state: ThemeRootState): Theme =>
   state.theme.theme;
 
 export { themeSlice };

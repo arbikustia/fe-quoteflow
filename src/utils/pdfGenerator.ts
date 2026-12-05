@@ -1,12 +1,17 @@
 import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
+import autoTable, { type CellDef } from "jspdf-autotable";
 
 import FrameImage from "../assets/frame-pdf.png";
 import { MOCK_ORDER_ITEMS } from "../fixture/quotes";
 import type { QuoteData, QuotePdfItem, QuotePdfProject, QuotePdfProjectItem } from "../modules/order/Order.type";
 
-type TableCell = string | number | Record<string, unknown>;
+type TableCell = string | number | CellDef;
 type TableRow = TableCell[];
+
+type ProjectRowsResult = {
+  subtotal: number;
+  rowNumber: number;
+};
 
 export type PdfOptions = {
   title?: string;
@@ -15,6 +20,9 @@ export type PdfOptions = {
 
 /**
  * Append transaction items grouped by category.
+ * @param {TableRow[]} tableData - Table rows to extend
+ * @param {QuotePdfItem[]} items - Transaction items
+ * @returns {number} - Subtotal of the items
  */
 const _appendGroupedItems = (tableData: TableRow[], items: QuotePdfItem[]): number => {
   const categories = new Map<string, QuotePdfItem[]>();
@@ -45,9 +53,13 @@ const _appendGroupedItems = (tableData: TableRow[], items: QuotePdfItem[]): numb
 };
 
 /**
- * Append projects to table.
+ * Append projects and their items to the table.
+ * @param {TableRow[]} tableData - Table rows to extend
+ * @param {QuotePdfProject[]} projects - Projects
+ * @param {number} startRowNumber - First row number
+ * @returns {ProjectRowsResult} - Subtotal and next row number
  */
-const _appendProjects = (tableData: TableRow[], projects: QuotePdfProject[], startRowNumber: number): { subtotal: number; rowNumber: number } => {
+const _appendProjects = (tableData: TableRow[], projects: QuotePdfProject[], startRowNumber: number): ProjectRowsResult => {
   let subtotal = 0;
   let rowNumber = startRowNumber;
 
@@ -78,7 +90,10 @@ const _appendProjects = (tableData: TableRow[], projects: QuotePdfProject[], sta
 };
 
 /**
- * Internal PDF generator returning Blob.
+ * Generate the PDF document.
+ * @param {QuoteData} quote - Document data
+ * @param {PdfOptions} [options] - Title and file name
+ * @returns {Promise<Blob>} - PDF file content
  */
 const _generateQuoteBlob = async (quote: QuoteData, options?: PdfOptions): Promise<Blob> => {
   const doc = new jsPDF();
@@ -96,7 +111,11 @@ const _generateQuoteBlob = async (quote: QuoteData, options?: PdfOptions): Promi
     img.onerror = () => resolve("");
   });
 
-  const addBackground = () => {
+  /**
+   * Draw the page frame.
+   * @returns {void} - No return value
+   */
+  const addBackground = (): void => {
     if (frameData) {
       doc.addImage(frameData, "PNG", 0, 0, 210, 297);
     }
@@ -108,6 +127,7 @@ const _generateQuoteBlob = async (quote: QuoteData, options?: PdfOptions): Promi
   doc.addPage = function (...args) {
     originalAddPage(...args);
     addBackground();
+
     return this;
   };
 
@@ -132,6 +152,7 @@ const _generateQuoteBlob = async (quote: QuoteData, options?: PdfOptions): Promi
   const startDateStr = new Date(quote.startDate).toLocaleDateString("id-ID", { day: 'numeric', month: 'long', year: 'numeric' });
   const endDateStr = new Date(quote.endDate).toLocaleDateString("id-ID", { day: 'numeric', month: 'long', year: 'numeric' });
   let dateRange = startDateStr;
+
   if (quote.startDate !== quote.endDate) {
     dateRange = `${startDateStr} - ${endDateStr}`;
   }
@@ -156,57 +177,71 @@ const _generateQuoteBlob = async (quote: QuoteData, options?: PdfOptions): Promi
   const rawCategories = (quote.category || "Equipment").split(", ").map(c => c.trim()).filter(Boolean);
   const categories = rawCategories.length > 0 ? rawCategories : ["Equipment"];
   let subTotal1 = quote.pdfItems?.length ? _appendGroupedItems(tableData, quote.pdfItems) : 0;
+
   if (quote.pdfProjects?.length) {
     const projectResult = _appendProjects(tableData, quote.pdfProjects, (quote.pdfItems?.length ?? 0) + 1);
     subTotal1 += projectResult.subtotal;
   }
 
-  if (!quote.pdfItems?.length && !quote.pdfProjects?.length) categories.forEach(cat => {
-    let pricePerDay = 0;
-    const catLower = cat.toLowerCase();
-    if (catLower.includes("sound") || catLower.includes("audio")) pricePerDay = 15000000;
-    else if (catLower.includes("lighting")) pricePerDay = 7000000;
-    else if (catLower.includes("led") || catLower.includes("visual")) pricePerDay = 6000000;
-    else if (catLower.includes("backline") || catLower.includes("band")) pricePerDay = 2500000;
-    else pricePerDay = 5000000;
+  if (!quote.pdfItems?.length && !quote.pdfProjects?.length) {
+    categories.forEach(cat => {
+      let pricePerDay = 0;
+      const catLower = cat.toLowerCase();
 
-    subTotal1 += pricePerDay;
-
-    const catHeading = cat === "Equipment" ? "Equipment" : `${cat} Equipment`;
-    tableData.push([
-      { content: catHeading, colSpan: 6, styles: { fontStyle: 'bold', fillColor: [240, 240, 240], textColor: [0, 0, 0], halign: 'left' } }
-    ]);
-
-    const catItems = MOCK_ORDER_ITEMS[cat] || quote.selectedItems;
-    const selectedItems = quote.selectedItems ?? [];
-    let itemsInCat = selectedItems.filter(i => catItems.includes(i));
-    
-    if (itemsInCat.length === 0) {
-      itemsInCat = selectedItems.length > 0 ? selectedItems : [`Paket ${cat}`];
-    }
-    
-    const count = itemsInCat.length;
-
-    itemsInCat.forEach((item, index) => {
-      const row: TableRow = [
-        { content: (no++).toString(), styles: { halign: 'center' } }, 
-        item, 
-        { content: quote.qty.toString(), styles: { halign: 'center' } }, 
-        { content: quote.qty > 1 ? "Units" : "Unit", styles: { halign: 'center' } }
-      ];
+      if (catLower.includes("sound") || catLower.includes("audio")) {
+        pricePerDay = 15000000;
+      }
+      else if (catLower.includes("lighting")) {
+        pricePerDay = 7000000;
+      }
+      else if (catLower.includes("led") || catLower.includes("visual")) {
+        pricePerDay = 6000000;
+      }
+      else if (catLower.includes("backline") || catLower.includes("band")) {
+        pricePerDay = 2500000;
+      }
+      else {
+        pricePerDay = 5000000;
+      }
+  
+      subTotal1 += pricePerDay;
+  
+      const catHeading = cat === "Equipment" ? "Equipment" : `${cat} Equipment`;
+      tableData.push([
+        { content: catHeading, colSpan: 6, styles: { fontStyle: 'bold', fillColor: [240, 240, 240], textColor: [0, 0, 0], halign: 'left' } }
+      ]);
+  
+      const catItems = MOCK_ORDER_ITEMS[cat] || quote.selectedItems;
+      const selectedItems = quote.selectedItems ?? [];
+      let itemsInCat = selectedItems.filter(i => catItems.includes(i));
       
-      if (index === 0) {
-        row.push({ 
-          content: pricePerDay.toLocaleString("id-ID"), 
-          rowSpan: count, 
-          styles: { valign: 'middle', halign: 'center' } 
-        });
+      if (itemsInCat.length === 0) {
+        itemsInCat = selectedItems.length > 0 ? selectedItems : [`Paket ${cat}`];
       }
       
-      row.push("");
-      tableData.push(row);
+      const count = itemsInCat.length;
+  
+      itemsInCat.forEach((item, index) => {
+        const row: TableRow = [
+          { content: (no++).toString(), styles: { halign: 'center' } }, 
+          item, 
+          { content: quote.qty.toString(), styles: { halign: 'center' } }, 
+          { content: quote.qty > 1 ? "Units" : "Unit", styles: { halign: 'center' } }
+        ];
+        
+        if (index === 0) {
+          row.push({ 
+            content: pricePerDay.toLocaleString("id-ID"), 
+            rowSpan: count, 
+            styles: { valign: 'middle', halign: 'center' } 
+          });
+        }
+        
+        row.push("");
+        tableData.push(row);
+      });
     });
-  });
+  }
 
   const startT = Date.parse(quote.startDate.slice(0, 10));
   const endT = Date.parse(quote.endDate.slice(0, 10));
@@ -329,18 +364,24 @@ const _generateQuoteBlob = async (quote: QuoteData, options?: PdfOptions): Promi
 };
 
 /**
- * Generate Blob for a Quotation to be used as attachment.
+ * Generate a quotation PDF to attach to an email.
+ * @param {QuoteData} quote - Document data
+ * @returns {Promise<File>} - PDF file
  */
 export const generateQuotationPdfBlob = async (quote: QuoteData): Promise<File> => {
   const blob = await _generateQuoteBlob(quote, {
     title: "QUOTATION",
     filename: `Quotation-${quote.id}.pdf`,
   });
+
   return new File([blob], `Quotation-${quote.id}.pdf`, { type: "application/pdf" });
 };
 
 /**
- * Generate PDF for a Quote
+ * Download the PDF of an order.
+ * @param {QuoteData} quote - Document data
+ * @param {PdfOptions} [options] - Title and file name
+ * @returns {Promise<void>} - Resolves when the download starts
  */
 export const generateQuotePDF = async (quote: QuoteData, options?: PdfOptions): Promise<void> => {
   const blob = await _generateQuoteBlob(quote, options);
@@ -349,8 +390,11 @@ export const generateQuotePDF = async (quote: QuoteData, options?: PdfOptions): 
   link.download = options?.filename ?? `Quote-${quote.id}.pdf`;
   link.click();
 };
+
 /**
- * Generate PDF for a Quotation
+ * Download the PDF of a quotation.
+ * @param {QuoteData} quote - Document data
+ * @returns {Promise<void>} - Resolves when the download starts
  */
 export const generateQuotationPDF = async (quote: QuoteData): Promise<void> => {
   const blob = await _generateQuoteBlob(quote, {
@@ -364,7 +408,9 @@ export const generateQuotationPDF = async (quote: QuoteData): Promise<void> => {
 };
 
 /**
- * Generate PDF for an Invoice
+ * Download the PDF of an invoice.
+ * @param {QuoteData} quote - Document data
+ * @returns {Promise<void>} - Resolves when the download starts
  */
 export const generateInvoicePDF = async (quote: QuoteData): Promise<void> => {
   const blob = await _generateQuoteBlob(quote, {

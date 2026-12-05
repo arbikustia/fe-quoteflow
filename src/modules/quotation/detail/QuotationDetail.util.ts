@@ -46,11 +46,17 @@ export const getStatusLabel = (status: number): string => (status === 1 ? "Activ
  * @returns {string} Quotation workflow status label
  */
 export const getQuotationStatusLabel = (status: number): string => {
-  if (status === 1) return "Quotation Created";
+  if (status === 1) {
+    return "Quotation Created";
+  }
 
-  if (status === 2) return "Approved";
+  if (status === 2) {
+    return "Approved";
+  }
 
-  if (status === 0) return "Cancelled";
+  if (status === 0) {
+    return "Cancelled";
+  }
 
   return "-";
 };
@@ -61,11 +67,17 @@ export const getQuotationStatusLabel = (status: number): string => {
  * @returns {string} Invoice workflow status label
  */
 export const getInvoiceStatusLabel = (status: number): string => {
-  if (status === 1) return "Invoice Created";
+  if (status === 1) {
+    return "Invoice Created";
+  }
 
-  if (status === 2) return "Approved";
+  if (status === 2) {
+    return "Approved";
+  }
 
-  if (status === 0) return "Cancelled";
+  if (status === 0) {
+    return "Cancelled";
+  }
 
   return "-";
 };
@@ -76,11 +88,17 @@ export const getInvoiceStatusLabel = (status: number): string => {
  * @returns {string} Badge CSS class
  */
 export const getStatusBadgeClass = (status: number): string => {
-  if (status === 2) return "bg-success-subtle text-success-strong";
+  if (status === 2) {
+    return "bg-success-subtle text-success-strong";
+  }
 
-  if (status === 1) return "bg-warning-subtle text-warning-strong";
+  if (status === 1) {
+    return "bg-warning-subtle text-warning-strong";
+  }
 
-  if (status === 0) return "bg-danger-subtle text-danger-strong";
+  if (status === 0) {
+    return "bg-danger-subtle text-danger-strong";
+  }
 
   return "bg-background-muted text-text-tertiary";
 };

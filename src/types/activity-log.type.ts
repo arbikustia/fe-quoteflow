@@ -26,3 +26,10 @@ export type ActivityApiResponse = {
 export type UseActivityLogResult = {
   logActivity: (action: ActivityAction, description: string) => Promise<void>;
 };
+
+export type MasterActivityLog = {
+  logCreate: (name: string) => Promise<void>;
+  logEdit: (name: string) => Promise<void>;
+  logDelete: (name: string) => Promise<void>;
+  logView: () => Promise<void>;
+};

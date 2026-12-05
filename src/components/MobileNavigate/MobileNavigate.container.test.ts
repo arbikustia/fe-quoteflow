@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen } from "@/libs/unit-test";
 import React from "react";
 import { MemoryRouter } from "react-router-dom";
 
@@ -18,6 +18,7 @@ beforeEach(() => {
     canCreate: false,
     canEdit: false,
     isSuperadmin: false,
+    isLoading: false,
   }));
 });
 
@@ -58,6 +59,7 @@ describe("MobileNavigateContainer Test", () => {
       canCreate: false,
       canEdit: false,
       isSuperadmin: false,
+    isLoading: false,
     }));
 
     render(

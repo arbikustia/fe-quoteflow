@@ -75,7 +75,7 @@ export const InvoiceStatusForm = (props: InvoiceStatusFormProps): ReactElement =
 
   return (
     <div className="flex h-full w-full flex-col bg-background-page pb-6 font-sans">
-      {props.errorMessage && <AlertComponent type="error" message={props.errorMessage} toast closable />}
+      {props.errorMessage && <AlertComponent type="error" message={props.errorMessage} />}
       {_renderMobileBack(props.goBack)}
       <div className="flex min-h-0 w-full flex-1 flex-col pb-32 text-lg lg:pb-0">
         {_renderHeader(props.goBack)}

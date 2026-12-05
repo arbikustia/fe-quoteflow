@@ -145,9 +145,13 @@ const _getColumns = (props: PaymentProps): TableColumn<PaymentData>[] => {
  * @returns {string} Alignment class
  */
 const _getColumnAlignClass = (align?: string): string => {
-  if (align === "center") return "text-center";
+  if (align === "center") {
+    return "text-center";
+  }
 
-  if (align === "right") return "text-right";
+  if (align === "right") {
+    return "text-right";
+  }
 
   return "text-left";
 };
@@ -225,11 +229,17 @@ const _renderPaymentCardSkeleton = (key: number): React.ReactElement => (
  * @returns {React.ReactElement | null} List state
  */
 const _renderListState = (props: PaymentProps): React.ReactElement | null => {
-  if (props.isMissingData) return <p className="py-10 text-center text-lg text-danger">Payment data is unavailable. Please try again.</p>;
+  if (props.isMissingData) {
+    return <p className="py-10 text-center text-lg text-danger">Payment data is unavailable. Please try again.</p>;
+  }
 
-  if (props.errorMessage) return <p className="py-10 text-center text-lg text-danger">{props.errorMessage}</p>;
+  if (props.errorMessage) {
+    return <p className="py-10 text-center text-lg text-danger">{props.errorMessage}</p>;
+  }
 
-  if (props.isEmpty) return <p className="py-10 text-center text-lg text-text-secondary">No payments found.</p>;
+  if (props.isEmpty) {
+    return <p className="py-10 text-center text-lg text-text-secondary">No payments found.</p>;
+  }
 
   return null;
 };
@@ -246,7 +256,9 @@ const _renderMobileContent = (props: PaymentProps): React.ReactElement => {
 
   const listState = _renderListState(props);
 
-  if (listState) return listState;
+  if (listState) {
+    return listState;
+  }
 
   return <>{props.paginatedData.map((payment) => <PaymentMobileCard key={payment.id} payment={payment} onClick={props.onRowClick} />)}</>;
 };
@@ -257,11 +269,15 @@ const _renderMobileContent = (props: PaymentProps): React.ReactElement => {
  * @returns {React.ReactElement} Table content
  */
 const _renderTableContent = (props: PaymentProps): React.ReactElement => {
-  if (props.isLoading) return _renderPaymentTableSkeleton(props);
+  if (props.isLoading) {
+    return _renderPaymentTableSkeleton(props);
+  }
 
   const listState = _renderListState(props);
 
-  if (listState) return listState;
+  if (listState) {
+    return listState;
+  }
 
   return <Table data={props.paginatedData} columns={_getColumns(props)} onRowClick={props.onRowClick} keyExtractor={(row: PaymentData): string => row.id} isDetail={true} />;
 };

@@ -3,6 +3,10 @@ import SidebarContainer from "./Sidebar.container";
 import type { LogoutState, SidebarContainerProps, SidebarState } from "./Sidebar.type";
 import test from "../../libs/unit-test";
 
+jest.mock("@/services/permission.service", () => ({
+  useGetUserPermissionQuery: () => ({ data: undefined }),
+}));
+
 jest.mock("@/services/master-role.service", () => ({
   useGetAllRolesQuery: () => ({ data: { data: [] } }),
 }));

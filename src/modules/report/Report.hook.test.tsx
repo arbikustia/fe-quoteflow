@@ -62,17 +62,13 @@ describe("useReportOrderExport", () => {
     expect(mockRevokeObjectUrl).toHaveBeenCalledWith("blob:report");
   });
 
-  it("should alert when the export fails", async () => {
-    const alertSpy = jest.spyOn(window, "alert").mockImplementation(() => undefined);
-
+  it("should not download a file when the export fails", async () => {
     mockExport.mockReturnValue({ unwrap: (): Promise<string> => Promise.reject(new Error("network")) });
     const { result } = renderHook(() => useReportOrderExport());
 
-    act(() => result.current.onExport());
+    await act(async () => result.current.onExport());
 
-    await waitFor(() => expect(alertSpy).toHaveBeenCalled());
     expect(mockAnchorClick).not.toHaveBeenCalled();
-    alertSpy.mockRestore();
   });
 });
 

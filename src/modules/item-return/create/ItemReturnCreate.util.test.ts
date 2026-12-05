@@ -71,7 +71,7 @@ describe("ItemReturnCreate util", () => {
   });
 
   it("should format the return date at noon", () => {
-    expect(formatReturnDate(new Date(2026, 10, 3))).toBe("11-03-2026 12:00:00");
+    expect(formatReturnDate(new Date(2026, 10, 3))).toBe("2026-11-03 12:00:00");
   });
 
   it("should build a payload with only selected rows and existing item ids", () => {

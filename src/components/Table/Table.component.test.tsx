@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@/libs/unit-test";
 
 import { TableComponent } from "./Table.component";
 import type { TableColumn } from "./Table.type";

@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 
+import { DatePicker } from "@/components/DatePicker";
 import Modal from "@/components/Modal";
 import { SearchFilter } from "@/components/SearchFilter";
 import { Select } from "@/components/Select";
@@ -96,7 +97,24 @@ export const _renderNotesField = (props: ReturnCreateFormState): ReactElement =>
 );
 
 /**
- * Render the header card with order, remark and error.
+ * Render the return date field.
+ * @param {ReturnCreateFormState} props - Form state
+ * @returns {ReactElement} - Date field
+ */
+export const _renderDateField = (props: ReturnCreateFormState): ReactElement => (
+  <DatePicker
+    id="return-date"
+    label="Return Date"
+    value={props.returnDate.slice(0, 10)}
+    onChange={props.handleDateChange}
+    disabled={props.isSubmitting}
+    required
+    className="[&_label]:!text-lg [&_label]:!font-medium [&_.ant-picker-input>input]:!text-lg"
+  />
+);
+
+/**
+ * Render the header card with order, date, remark and error.
  * @param {ReturnCreateFormState} props - Form state
  * @returns {ReactElement} - Header card
  */
@@ -104,6 +122,7 @@ export const _renderHeaderCard = (props: ReturnCreateFormState): ReactElement =>
   <div className="rounded-3xl border border-border-default bg-background-surface p-6 shadow-small sm:p-8 lg:p-10">
     <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
       {_renderOrderField(props)}
+      {_renderDateField(props)}
       {_renderNotesField(props)}
     </div>
     {props.errorMessage && (

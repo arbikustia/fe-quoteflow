@@ -1,3 +1,6 @@
+import { usePagePermission } from "@/hooks/usePagePermission";
+
+import { MOBILE_NAVIGATE_ITEMS } from "./MobileNavigate.config";
 import type {
   MobileNavigateHookResult,
   MobileNavigateItem,
@@ -20,6 +23,18 @@ export const _isTabActive = (tabId: string, path: string): boolean => {
   }
 
   return path === tabId || path.startsWith(tabId + "/");
+};
+
+/**
+ * Get the navigation items the current user may open.
+ * @returns {MobileNavigateItem[]} Visible navigation items
+ */
+export const useVisibleNavigateItems = (): MobileNavigateItem[] => {
+  const { canView: canViewCalendar } = usePagePermission("/calendar");
+  const { canView: canViewNote } = usePagePermission("/note");
+  const visibleIds = ["/home", "/profile", canViewCalendar && "/calendar", canViewNote && "/note"];
+
+  return MOBILE_NAVIGATE_ITEMS.filter((item) => visibleIds.includes(item.id));
 };
 
 /**

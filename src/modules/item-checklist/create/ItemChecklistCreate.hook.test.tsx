@@ -56,6 +56,7 @@ const mockChecklist: ApiChecklist = {
 jest.mock("@/services/rental-checklist.service", () => ({
   useCreateRentalChecklistMutation: () => [mockCreate, { isLoading: false }],
   useUpdateRentalChecklistMutation: () => [mockUpdate, { isLoading: false }],
+  useGetRentalChecklistsQuery: () => ({ data: { status: true, data: [{ order_id: "order-with-checklist", checklist_no: "CHK-9" }] } }),
   useGetRentalChecklistByIdQuery: () => ({ data: { status: true, data: mockChecklist }, isLoading: false }),
 }));
 jest.mock("@/services/activity-log.service", () => ({

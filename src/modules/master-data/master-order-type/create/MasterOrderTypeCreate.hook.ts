@@ -3,6 +3,8 @@ import { useCallback, useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 
+import { getApiErrorMessage } from "@/libs/ApiRtkServices/apiRequest.util";
+
 import { MASTER_ORDER_TYPE_ROUTE } from "../MasterOrderType.config";
 
 import { ORDER_TYPE_FORM_MODE_TEXT } from "./MasterOrderTypeCreate.config";
@@ -52,8 +54,8 @@ const useOrderTypeSubmission = (params: MasterOrderTypeCreateParams): OrderTypeS
       }
 
       navigate(MASTER_ORDER_TYPE_ROUTE.LIST, { state: { successMessage: modeText.successMessage } });
-    } catch {
-      setErrorMessage(modeText.failureMessage);
+    } catch (error) {
+      setErrorMessage(getApiErrorMessage(error, modeText.failureMessage));
     }
   }, [createOrderType, id, mode, navigate, updateOrderType]);
 

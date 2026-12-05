@@ -1,8 +1,8 @@
 import * as React from "react";
 
-import { PageLayout } from "../../../app/shared/PageLayout";
-
 import type { MasterMainCardProps, MasterMainProps } from "./MasterMain.type";
+
+import { PageLayout } from "@/app/shared/PageLayout";
 
 /**
  * Render Master Main Card Skeleton

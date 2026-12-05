@@ -147,11 +147,17 @@ const _getOrderKey = (row: ReportOrderData): string => row.id;
 const _renderListState = (props: ReportOrderProps): React.ReactElement | null => {
   const { errorMessage, isEmpty, isMissingData } = props;
 
-  if (isMissingData) return <p className="py-10 text-center text-lg text-danger">Order data is unavailable. Please try again.</p>;
+  if (isMissingData) {
+    return <p className="py-10 text-center text-lg text-danger">Order data is unavailable. Please try again.</p>;
+  }
 
-  if (errorMessage) return <p className="py-10 text-center text-lg text-danger">{errorMessage}</p>;
+  if (errorMessage) {
+    return <p className="py-10 text-center text-lg text-danger">{errorMessage}</p>;
+  }
 
-  if (isEmpty) return <p className="py-10 text-center text-lg text-text-secondary">No orders found.</p>;
+  if (isEmpty) {
+    return <p className="py-10 text-center text-lg text-text-secondary">No orders found.</p>;
+  }
 
   return null;
 };

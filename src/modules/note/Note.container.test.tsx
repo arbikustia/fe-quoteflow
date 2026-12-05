@@ -1,6 +1,4 @@
-import * as React from "react";
 import { render, screen } from "@/libs/unit-test";
-import { jest, describe, it, expect } from "@jest/globals";
 import NoteContainer from "./Note.container";
 import { usePagePermission } from "@/hooks/usePagePermission";
 
@@ -23,6 +21,7 @@ describe("NoteContainer", () => {
       canCreate: false,
       canEdit: false,
       isSuperadmin: false,
+      isLoading: false,
     });
 
     render(<NoteContainer />);
@@ -35,6 +34,7 @@ describe("NoteContainer", () => {
       canCreate: false,
       canEdit: false,
       isSuperadmin: false,
+      isLoading: false,
     });
 
     render(<NoteContainer />);

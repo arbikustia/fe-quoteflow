@@ -2,6 +2,8 @@ import { apiRtkClient } from "@/libs/ApiRtkServices/apiRtkClient";
 
 import ENDPOINT from "@/constants/endpoint.constant";
 
+import { ALL_RECORDS_PARAMS, pickRecordById } from "./detail.util";
+
 import type {
   UserCreatePayload,
   UserListParams,
@@ -19,17 +21,17 @@ export const masterUserService = apiRtkClient.injectEndpoints({
       providesTags: ["User"],
     }),
     getUserById: builder.query<UserMutationResponse, string>({
-      query: (id) => ({ url: `${ENDPOINT.MASTER_USER.DETAIL}/${id}`, method: "GET" }),
-      transformResponse: (response: UserRawResponse): UserMutationResponse => normalizeUserResponse(response),
+      query: () => ({ url: ENDPOINT.MASTER_USER.PAGED, method: "GET", params: ALL_RECORDS_PARAMS }),
+      transformResponse: (response: UserRawResponse, _meta, id): UserMutationResponse => pickRecordById(response, id),
       providesTags: (_result, _error, id) => [{ type: "User", id }],
     }),
     createUser: builder.mutation<UserMutationResponse, UserCreatePayload>({
-      query: (body) => ({ url: ENDPOINT.MASTER_USER.CREATE, method: "POST", data: body }),
+      query: (body) => ({ url: ENDPOINT.MASTER_USER.CREATE, method: "POST", data: body, unique: { url: ENDPOINT.MASTER_USER.PAGED, fields: ["username", "email"] } }),
       transformResponse: (response: UserRawResponse): UserMutationResponse => normalizeUserResponse(response),
       invalidatesTags: ["User"],
     }),
     updateUser: builder.mutation<UserMutationResponse, UserUpdatePayload>({
-      query: ({ id, ...body }) => ({ url: `${ENDPOINT.MASTER_USER.DETAIL}/${id}`, method: "PUT", data: body }),
+      query: ({ id, ...body }) => ({ url: `${ENDPOINT.MASTER_USER.DETAIL}/${id}`, method: "PUT", data: body, unique: { url: ENDPOINT.MASTER_USER.PAGED, fields: ["username", "email"], id } }),
       transformResponse: (response: UserRawResponse): UserMutationResponse => normalizeUserResponse(response),
       invalidatesTags: ["User"],
     }),

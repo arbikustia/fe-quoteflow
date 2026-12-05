@@ -4,8 +4,8 @@ import { LuArrowDown, LuArrowRight, LuArrowUp, LuBell, LuBoxes, LuCalendar, LuCa
 import { DatePicker } from "antd";
 import dayjs from "dayjs";
 
-import { DASHBOARD_CHART_TICKS, DASHBOARD_DATE_FORMAT, DASHBOARD_RANGE_FORMAT, DASHBOARD_REVENUE_PERIODS, DASHBOARD_STATUS_CONFIG, DASHBOARD_TONE_CONFIG } from "./Dashboard.config";
-import type { DashboardAnalyticsState, DashboardChartDatum, DashboardChartPoint, DashboardDateRange, DashboardEquipmentIconKey, DashboardEquipmentRank, DashboardEquipmentUsage, DashboardFilterState, DashboardKpiCardConfig, DashboardMenuItem, DashboardOrderState, DashboardPickerValue, DashboardProfile, DashboardRoute, DashboardSeriesPoint, DashboardStatusSlice, DashboardTone, DashboardUpcomingReturn } from "./Dashboard.type";
+import { DASHBOARD_CARD_LABELS, DASHBOARD_CHART_TICKS, DASHBOARD_DATE_FORMAT, DASHBOARD_RANGE_FORMAT, DASHBOARD_RETURN_STATUS_CONFIG, DASHBOARD_REVENUE_PERIODS, DASHBOARD_STATUS_CONFIG, DASHBOARD_TONE_CONFIG } from "./Dashboard.config";
+import type { DashboardAnalyticsState, DashboardCardSource, DashboardChartDatum, DashboardChartPoint, DashboardDateRange, DashboardEquipmentIconKey, DashboardEquipmentRank, DashboardEquipmentUsage, DashboardFilterState, DashboardKpiCardConfig, DashboardMenuItem, DashboardOrderState, DashboardPickerValue, DashboardProfile, DashboardRoute, DashboardSeriesPoint, DashboardStatusSlice, DashboardTone, DashboardUpcomingReturn } from "./Dashboard.type";
 import { compressSeries, formatChange, formatCompactRupiah, formatNumber, formatRupiah, getChartPoints, getDonutSegments, getEquipmentIconKey, getNiceScale, summarizeChart, toAreaPath, toPolylinePoints } from "./Dashboard.util";
 
 /**
@@ -444,13 +444,14 @@ export const _renderKpiCard = (card: DashboardKpiCardConfig): ReactElement => (
  */
 export const renderKpiCards = (state: DashboardAnalyticsState): ReactElement => {
   const { kpis, comparisonLabel } = state.analytics;
+  const isUnavailable = state.isLoading || state.errors.overview;
 
   return (
     <div className="grid grid-cols-4 gap-4">
-      {_renderKpiCard({ title: "Total Revenue", icon: <LuHandCoins aria-hidden="true" />, tone: "success", value: state.isLoading ? "-" : formatRupiah(kpis.revenue.value), footer: _renderKpiChange(kpis.revenue.changePercent, comparisonLabel), kpi: kpis.revenue, valueClassName: "text-text-primary" })}
-      {_renderKpiCard({ title: "Total Orders", icon: <LuShoppingCart aria-hidden="true" />, tone: "primary", value: state.isLoading ? "-" : formatNumber(kpis.orders.value), footer: _renderKpiChange(kpis.orders.changePercent, comparisonLabel), kpi: kpis.orders, valueClassName: "text-text-primary" })}
-      {_renderKpiCard({ title: "Active Rentals", icon: <LuBoxes aria-hidden="true" />, tone: "accent", value: state.isLoading ? "-" : formatNumber(kpis.activeRentals.value), footer: <p className="mt-1 text-xs text-text-secondary">Sedang disewa</p>, kpi: kpis.activeRentals, valueClassName: "text-text-primary" })}
-      {_renderKpiCard({ title: "Overdue Returns", icon: <LuTriangleAlert aria-hidden="true" />, tone: "danger", value: state.isLoading ? "-" : formatNumber(kpis.overdueReturns.value), footer: <p className="mt-1 text-xs text-danger">Perlu tindak lanjut</p>, kpi: kpis.overdueReturns, valueClassName: "text-danger" })}
+      {_renderKpiCard({ title: "Total Revenue", icon: <LuHandCoins aria-hidden="true" />, tone: "success", value: isUnavailable ? "-" : formatRupiah(kpis.revenue.value), footer: _renderKpiChange(kpis.revenue.changePercent, comparisonLabel), kpi: kpis.revenue, valueClassName: "text-text-primary" })}
+      {_renderKpiCard({ title: "Total Orders", icon: <LuShoppingCart aria-hidden="true" />, tone: "primary", value: isUnavailable ? "-" : formatNumber(kpis.orders.value), footer: _renderKpiChange(kpis.orders.changePercent, comparisonLabel), kpi: kpis.orders, valueClassName: "text-text-primary" })}
+      {_renderKpiCard({ title: "Active Rentals", icon: <LuBoxes aria-hidden="true" />, tone: "accent", value: isUnavailable ? "-" : formatNumber(kpis.activeRentals.value), footer: <p className="mt-1 text-xs text-text-secondary">Sedang disewa</p>, kpi: kpis.activeRentals, valueClassName: "text-text-primary" })}
+      {_renderKpiCard({ title: "Overdue Returns", icon: <LuTriangleAlert aria-hidden="true" />, tone: "danger", value: isUnavailable ? "-" : formatNumber(kpis.overdueReturns.value), footer: <p className="mt-1 text-xs text-danger">Perlu tindak lanjut</p>, kpi: kpis.overdueReturns, valueClassName: "text-danger" })}
     </div>
   );
 };
@@ -479,17 +480,19 @@ export const _renderCardHeader = (icon: ReactElement, title: string, subtitle: s
 /**
  * Render a card body, or its loading / error / empty state.
  * @param {DashboardAnalyticsState} state - Analytics state
- * @param {string} label - Accessible name of the content
+ * @param {DashboardCardSource} source - Data source of the card
  * @param {boolean} isEmpty - True when there is nothing to show
  * @param {() => ReactElement} renderContent - Content renderer
  * @returns {ReactElement} - Body
  */
-export const _renderCardBody = (state: DashboardAnalyticsState, label: string, isEmpty: boolean, renderContent: () => ReactElement): ReactElement => {
+export const _renderCardBody = (state: DashboardAnalyticsState, source: DashboardCardSource, isEmpty: boolean, renderContent: () => ReactElement): ReactElement => {
+  const label = DASHBOARD_CARD_LABELS[source];
+
   if (state.isLoading) {
     return <div className="mt-5 h-48 animate-pulse rounded-xl bg-background-subtle" role="status" aria-label={`Loading ${label}`} />;
   }
 
-  if (state.isError) {
+  if (state.errors[source]) {
     return <p className="mt-5 rounded-xl border border-danger bg-danger-subtle px-4 py-3 text-sm text-danger-strong">Data {label} tidak tersedia.</p>;
   }
 
@@ -629,7 +632,7 @@ export const _renderRevenueTabs = (filter: DashboardFilterState): ReactElement =
 export const renderRevenueCard = (state: DashboardAnalyticsState, filter: DashboardFilterState): ReactElement => (
   <section className={CARD_CLASS}>
     {_renderCardHeader(<LuChartColumn aria-hidden="true" />, "Revenue Overview", "Tren pendapatan rental", _renderRevenueTabs(filter))}
-    {_renderCardBody(state, "pendapatan", false, (): ReactElement => _renderRevenueChart(state.analytics.revenueSeries))}
+    {_renderCardBody(state, "revenueTrend", false, (): ReactElement => _renderRevenueChart(state.analytics.revenueSeries))}
   </section>
 );
 
@@ -697,7 +700,7 @@ export const renderStatusCard = (state: DashboardAnalyticsState): ReactElement =
   <section className={`${CARD_CLASS} flex flex-col`}>
     {_renderCardHeader(<LuChartPie aria-hidden="true" />, "Rental Status", "Distribusi order berdasarkan status")}
     <div className="flex flex-1 flex-col justify-center">
-      {_renderCardBody(state, "status rental", state.analytics.totalOrders === 0, (): ReactElement => _renderStatusDonut(state.analytics.statusSlices, state.analytics.totalOrders))}
+      {_renderCardBody(state, "rentalStatus", state.analytics.totalOrders === 0, (): ReactElement => _renderStatusDonut(state.analytics.statusSlices, state.analytics.totalOrders))}
     </div>
   </section>
 );
@@ -744,7 +747,7 @@ export const _renderMonthlyOrdersChart = (series: DashboardSeriesPoint[]): React
 export const renderMonthlyOrdersCard = (state: DashboardAnalyticsState): ReactElement => (
   <section className={CARD_CLASS}>
     {_renderCardHeader(<LuChartColumn aria-hidden="true" />, "Rental Orders per Month", "Jumlah transaksi rental")}
-    {_renderCardBody(state, "order bulanan", false, (): ReactElement => _renderMonthlyOrdersChart(state.analytics.monthlyOrders))}
+    {_renderCardBody(state, "ordersPerMonth", false, (): ReactElement => _renderMonthlyOrdersChart(state.analytics.monthlyOrders))}
   </section>
 );
 
@@ -777,7 +780,7 @@ export const renderTopEquipmentCard = (state: DashboardAnalyticsState): ReactEle
   return (
     <section className={CARD_CLASS}>
       {_renderCardHeader(<LuTrophy aria-hidden="true" />, "Top Rented Equipment", "Alat musik yang paling sering disewa")}
-      {_renderCardBody(state, "alat terlaris", topEquipment.length === 0, (): ReactElement => (
+      {_renderCardBody(state, "topEquipment", topEquipment.length === 0, (): ReactElement => (
         <ul className="mt-5 space-y-3.5">{topEquipment.map((rank) => _renderEquipmentRow(rank, maxQty))}</ul>
       ))}
     </section>
@@ -807,7 +810,7 @@ export const _renderUtilizationRow = (usage: DashboardEquipmentUsage): ReactElem
 export const renderUtilizationCard = (state: DashboardAnalyticsState): ReactElement => (
   <section className={`${CARD_CLASS} h-full`}>
     {_renderCardHeader(<LuLayers aria-hidden="true" />, "Equipment Utilization", "Tingkat penggunaan alat")}
-    {_renderCardBody(state, "utilisasi alat", state.analytics.utilization.length === 0, (): ReactElement => (
+    {_renderCardBody(state, "utilization", state.analytics.utilization.length === 0, (): ReactElement => (
       <ul className="mt-5 space-y-4">{state.analytics.utilization.map(_renderUtilizationRow)}</ul>
     ))}
   </section>
@@ -823,11 +826,11 @@ export const _renderUpcomingReturnRow = (row: DashboardUpcomingReturn, onOpen: (
   <tr key={row.id} className="border-b border-border-default last:border-b-0">
     <td className="truncate py-2.5 pr-4 text-text-primary">{row.orderNo}</td>
     <td className="truncate py-2.5 pr-4 text-text-primary" title={row.customerName}>{row.customerName}</td>
-    <td className="truncate py-2.5 pr-4 text-text-primary" title={row.equipment}>{row.equipment}</td>
+    <td className="truncate py-2.5 pr-4 text-text-primary" title={row.eventName}>{row.eventName}</td>
     <td className="py-2.5 pr-4 text-text-primary">{row.startDate}</td>
-    <td className="py-2.5 pr-4 text-text-primary">{row.endDate}</td>
+    <td className="py-2.5 pr-4 text-text-primary">{row.returnDate}</td>
     <td className="py-2.5 pr-4">
-      <span className={`inline-flex rounded-md px-2.5 py-0.5 text-xs font-medium ${DASHBOARD_STATUS_CONFIG[row.status].badgeClassName}`}>{DASHBOARD_STATUS_CONFIG[row.status].label}</span>
+      <span className={`inline-flex rounded-md px-2.5 py-0.5 text-xs font-medium ${DASHBOARD_RETURN_STATUS_CONFIG[row.status].badgeClassName}`}>{DASHBOARD_RETURN_STATUS_CONFIG[row.status].label}</span>
     </td>
     <td className="py-2.5 text-right">
       <button type="button" onClick={onOpen} aria-label={`Buka pengembalian ${row.orderNo}`} className="rounded-md p-1 text-lg text-text-secondary hover:bg-background-subtle hover:text-text-primary">
@@ -859,7 +862,7 @@ export const _renderUpcomingReturnsTable = (rows: DashboardUpcomingReturn[], onO
         <tr className="border-b border-border-strong text-text-primary">
           <th scope="col" className="py-2 pr-4 font-semibold">Order No.</th>
           <th scope="col" className="py-2 pr-4 font-semibold">Customer</th>
-          <th scope="col" className="py-2 pr-4 font-semibold">Equipment</th>
+          <th scope="col" className="py-2 pr-4 font-semibold">Event</th>
           <th scope="col" className="py-2 pr-4 font-semibold">Tanggal Sewa</th>
           <th scope="col" className="py-2 pr-4 font-semibold">Tanggal Kembali</th>
           <th scope="col" className="py-2 pr-4 font-semibold">Status</th>
@@ -894,8 +897,8 @@ export const renderUpcomingReturnsCard = (state: DashboardAnalyticsState, onNavi
 
   return (
     <section className={CARD_CLASS}>
-      {_renderCardHeader(<LuCalendarDays aria-hidden="true" />, "Upcoming Returns", "Jadwal pengembalian dalam 7 hari ke depan", viewAll)}
-      {_renderCardBody(state, "pengembalian", state.analytics.upcomingReturns.length === 0, (): ReactElement => _renderUpcomingReturnsTable(state.analytics.upcomingReturns, handleOpenReturns))}
+      {_renderCardHeader(<LuCalendarDays aria-hidden="true" />, "Upcoming Returns", "Jadwal pengembalian pada periode terpilih", viewAll)}
+      {_renderCardBody(state, "upcomingReturns", state.analytics.upcomingReturns.length === 0, (): ReactElement => _renderUpcomingReturnsTable(state.analytics.upcomingReturns, handleOpenReturns))}
     </section>
   );
 };

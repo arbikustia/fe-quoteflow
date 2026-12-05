@@ -25,10 +25,11 @@ const _clearHistorySuccessMessage = (): void => {
 /**
  * Manage toast visibility and automatic dismissal.
  * @param {boolean} toast - Toast display mode
+ * @param {number} duration - Milliseconds until the toast closes
  * @param {() => void | undefined} onClose - Optional close callback
  * @returns {AlertToastState} Toast visibility state
  */
-export const useAlertToast = (toast: boolean, onClose: (() => void) | undefined): AlertToastState => {
+export const useAlertToast = (toast: boolean, duration: number, onClose: (() => void) | undefined): AlertToastState => {
   const [isVisible, setIsVisible] = useState(true);
 
   /**
@@ -48,10 +49,10 @@ export const useAlertToast = (toast: boolean, onClose: (() => void) | undefined)
 
     _clearHistorySuccessMessage();
 
-    const timeout = window.setTimeout(closeToast, 3000);
+    const timeout = window.setTimeout(closeToast, duration);
 
     return (): void => window.clearTimeout(timeout);
-  }, [toast]);
+  }, [toast, duration]);
 
   return { isVisible, closeToast };
 };

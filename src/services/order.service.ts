@@ -7,6 +7,11 @@ import type { ApiRentalTransaction, OrderCreatePayload, OrderCreateResponse, Ord
 
 const ORDER_TAG = "Order";
 
+/**
+ * Map an API rental transaction to the order used by the UI.
+ * @param {ApiRentalTransaction} order - API rental transaction
+ * @returns {QuoteData} - Order
+ */
 const mapOrder = (order: ApiRentalTransaction): QuoteData => {
   const rentalItems = order.rental_transaction_items ?? [];
 

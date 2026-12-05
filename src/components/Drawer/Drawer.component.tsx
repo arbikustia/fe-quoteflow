@@ -1,5 +1,5 @@
-import type { ReactElement } from "react";
 import { Drawer as AntDrawer } from "antd";
+import type { ReactElement } from "react";
 
 import type { DrawerProps } from "./Drawer.type";
 
@@ -18,6 +18,7 @@ export const DrawerComponent = (props: DrawerProps): ReactElement => {
     title,
     width,
   } = props;
+  const size = placement === "top" || placement === "bottom" ? height : width;
 
   return (
     <AntDrawer
@@ -25,8 +26,7 @@ export const DrawerComponent = (props: DrawerProps): ReactElement => {
       onClose={onClose}
       placement={placement}
       title={title}
-      height={height}
-      width={width}
+      size={size}
       classNames={{ body: "!bg-background-surface !p-4", header: "!border-border-default !bg-background-surface" }}
       styles={{ wrapper: { maxWidth: "100%" } }}
     >

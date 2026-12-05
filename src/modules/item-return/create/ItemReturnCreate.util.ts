@@ -146,7 +146,7 @@ export const filterReturnItems = (rows: ReturnOrderItemRow[], searchTerm: string
 };
 
 /**
- * Format date to MM-DD-YYYY 12:00:00.
+ * Format date to YYYY-MM-DD 12:00:00 (the API reads `12-04-2026` as 12 April).
  * @param {Date} date - Date
  * @returns {string} Formatted date
  */
@@ -154,7 +154,7 @@ export const formatReturnDate = (date: Date): string => {
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
 
-  return `${month}-${day}-${date.getFullYear()} 12:00:00`;
+  return `${date.getFullYear()}-${month}-${day} 12:00:00`;
 };
 
 /**

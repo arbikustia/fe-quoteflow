@@ -31,11 +31,11 @@ export const masterOrderTypeService = apiRtkClient.injectEndpoints({
       providesTags: [ORDER_TYPE_TAG],
     }),
     createOrderType: builder.mutation<OrderTypeMutationResponse, OrderTypeCreatePayload>({
-      query: (body) => ({ url: ENDPOINT.MASTER_ORDER_TYPE.CREATE, method: "POST", data: body }),
+      query: (body) => ({ url: ENDPOINT.MASTER_ORDER_TYPE.CREATE, method: "POST", data: body, unique: { url: ENDPOINT.MASTER_ORDER_TYPE.PAGED, fields: ["name"] } }),
       invalidatesTags: [ORDER_TYPE_TAG],
     }),
     updateOrderType: builder.mutation<OrderTypeMutationResponse, OrderTypeUpdatePayload>({
-      query: (body) => ({ url: `${ENDPOINT.MASTER_ORDER_TYPE.DETAIL}/${body.id}`, method: "PUT", data: body }),
+      query: (body) => ({ url: `${ENDPOINT.MASTER_ORDER_TYPE.DETAIL}/${body.id}`, method: "PUT", data: body, unique: { url: ENDPOINT.MASTER_ORDER_TYPE.PAGED, fields: ["name"], id: body.id } }),
       invalidatesTags: [ORDER_TYPE_TAG],
     }),
   }),

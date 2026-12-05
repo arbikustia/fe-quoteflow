@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen } from "@/libs/unit-test";
 
 import Preview from "./index";
 

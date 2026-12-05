@@ -2,6 +2,8 @@ import { apiRtkClient } from "@/libs/ApiRtkServices/apiRtkClient";
 
 import ENDPOINT from "@/constants/endpoint.constant";
 
+import { toServedImageUrl } from "./image.util";
+
 import type {
   ImageUploadResponse,
   ItemAllResponse,
@@ -30,6 +32,10 @@ export const masterItemService = apiRtkClient.injectEndpoints({
     }),
     getAllItems: builder.query<ItemAllResponse, void>({
       query: () => ({ url: ENDPOINT.MASTER_ITEM.ALL, method: "GET" }),
+      transformResponse: (response: ItemAllResponse): ItemAllResponse => ({
+        ...response,
+        data: response.data?.map((item) => ({ ...item, image: toServedImageUrl(item.image) })),
+      }),
       providesTags: [ITEM_TAG],
     }),
     uploadImage: builder.mutation<ImageUploadResponse, FormData>({
@@ -41,11 +47,11 @@ export const masterItemService = apiRtkClient.injectEndpoints({
       }),
     }),
     createItem: builder.mutation<ItemMutationResponse, ItemCreatePayload>({
-      query: (body) => ({ url: ENDPOINT.MASTER_ITEM.CREATE, method: "POST", data: body }),
+      query: (body) => ({ url: ENDPOINT.MASTER_ITEM.CREATE, method: "POST", data: body, unique: { url: ENDPOINT.MASTER_ITEM.PAGED, fields: ["name"] } }),
       invalidatesTags: [ITEM_TAG],
     }),
     updateItem: builder.mutation<ItemMutationResponse, ItemUpdatePayload>({
-      query: ({ id, ...body }) => ({ url: `${ENDPOINT.MASTER_ITEM.DETAIL}/${id}`, method: "PUT", data: body }),
+      query: ({ id, ...body }) => ({ url: `${ENDPOINT.MASTER_ITEM.DETAIL}/${id}`, method: "PUT", data: body, unique: { url: ENDPOINT.MASTER_ITEM.PAGED, fields: ["name"], id } }),
       invalidatesTags: [ITEM_TAG],
     }),
   }),

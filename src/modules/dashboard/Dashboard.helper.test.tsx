@@ -3,7 +3,7 @@ import dayjs from "dayjs";
 import { fireEvent, render, screen } from "@/libs/unit-test";
 
 import { DASHBOARD_MENU_ITEMS } from "./Dashboard.config";
-import { _renderCardBody, _renderKpiChange, _renderRevenueChart, _renderRevenueTabs, _renderSparkline, _renderXAxisLabels, _toDateRange, formatCount, renderDashboardSkeleton, renderMenuIcon, renderMobileOrderChart, renderStatusCard, renderTopEquipmentCard, renderUpcomingReturnsCard, renderUtilizationCard, renderVoucherBanner } from "./Dashboard.helper";
+import { _renderCardBody, _renderKpiChange, _renderRevenueChart, _renderRevenueTabs, _renderSparkline, _renderXAxisLabels, _toDateRange, formatCount, renderDashboardSkeleton, renderMenuIcon, renderKpiCards, renderMobileOrderChart, renderStatusCard, renderTopEquipmentCard, renderUpcomingReturnsCard, renderUtilizationCard, renderVoucherBanner } from "./Dashboard.helper";
 import type { DashboardAnalyticsState, DashboardOrderState } from "./Dashboard.type";
 
 import { MOCK_DASHBOARD_ANALYTICS_STATE, MOCK_DASHBOARD_FILTER, MOCK_DASHBOARD_RANGE } from "@/fixture/dashboard";
@@ -95,19 +95,31 @@ describe("Dashboard.helper", (): void => {
 
   it("should render loading, error and empty bodies", (): void => {
     const content = (): React.ReactElement => <p>content</p>;
-    const loading = render(_renderCardBody({ ...MOCK_DASHBOARD_ANALYTICS_STATE, isLoading: true }, "x", false, content));
+    const failedState = { ...MOCK_DASHBOARD_ANALYTICS_STATE, errors: { ...MOCK_DASHBOARD_ANALYTICS_STATE.errors, rentalStatus: true } };
+    const loading = render(_renderCardBody({ ...MOCK_DASHBOARD_ANALYTICS_STATE, isLoading: true }, "rentalStatus", false, content));
 
-    expect(screen.getByRole("status", { name: "Loading x" })).not.toBeNull();
+    expect(screen.getByRole("status", { name: "Loading status rental" })).not.toBeNull();
     loading.unmount();
 
-    const failed = render(_renderCardBody({ ...MOCK_DASHBOARD_ANALYTICS_STATE, isError: true }, "x", false, content));
+    const failed = render(_renderCardBody(failedState, "rentalStatus", false, content));
 
-    expect(screen.getByText("Data x tidak tersedia.")).not.toBeNull();
+    expect(screen.getByText("Data status rental tidak tersedia.")).not.toBeNull();
     failed.unmount();
 
-    render(_renderCardBody(MOCK_DASHBOARD_ANALYTICS_STATE, "x", true, content));
+    const other = render(_renderCardBody(failedState, "topEquipment", false, content));
+
+    expect(screen.getByText("content")).not.toBeNull();
+    other.unmount();
+
+    render(_renderCardBody(MOCK_DASHBOARD_ANALYTICS_STATE, "rentalStatus", true, content));
 
     expect(screen.getByText("Belum ada data pada periode ini.")).not.toBeNull();
+  });
+
+  it("should not show KPI values when the data failed to load", (): void => {
+    render(renderKpiCards({ ...MOCK_DASHBOARD_ANALYTICS_STATE, errors: { ...MOCK_DASHBOARD_ANALYTICS_STATE.errors, overview: true } }));
+
+    expect(screen.getAllByText("-")).toHaveLength(4);
   });
 
   it("should show empty states for status, equipment, utilization and returns", (): void => {

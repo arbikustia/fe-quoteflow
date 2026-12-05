@@ -29,25 +29,44 @@ export function usePagination<T>(data: T[], initialPageSize: number = 5): Pagina
 
   const paginatedData = useMemo(() => {
     const start = (safeCurrentPage - 1) * pageSize;
+
     return data.slice(start, start + pageSize);
   }, [data, safeCurrentPage, pageSize]);
 
+  /**
+   * Open a page within the available range.
+   * @param {number} page - Requested page
+   * @returns {void} - No return value
+   */
   const goToPage = (page: number): void => {
     setCurrentPage(Math.max(1, Math.min(page, totalPages)));
   };
 
+  /**
+   * Open the next page.
+   * @returns {void} - No return value
+   */
   const nextPage = (): void => {
     if (safeCurrentPage < totalPages) {
       setCurrentPage(safeCurrentPage + 1);
     }
   };
 
+  /**
+   * Open the previous page.
+   * @returns {void} - No return value
+   */
   const prevPage = (): void => {
     if (safeCurrentPage > 1) {
       setCurrentPage(safeCurrentPage - 1);
     }
   };
 
+  /**
+   * Change the page size and return to the first page.
+   * @param {number} newSize - Rows per page
+   * @returns {void} - No return value
+   */
   const changePageSize = (newSize: number): void => {
     setPageSize(newSize);
     setCurrentPage(1); // Reset to first page when page size changes

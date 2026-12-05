@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@/libs/unit-test';
 
 import { LoginPageComponent } from './LoginPage.component';
 
@@ -21,12 +21,12 @@ const renderLoginPage = (): void => {
 };
 
 describe('LoginPageComponent', () => {
-  it('should render Indonesian login form content', () => {
+  it('should render the login form content', () => {
     renderLoginPage();
 
-    expect(screen.getByRole('heading', { name: 'Selamat datang kembali' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Nama pengguna')).toBeInTheDocument();
-    expect(screen.getByLabelText('Kata sandi')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Welcome back' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Username')).toBeInTheDocument();
+    expect(screen.getByLabelText('Password')).toBeInTheDocument();
     expect(screen.getByText('Ingat saya')).toBeInTheDocument();
     expect(screen.getByText('Lupa kata sandi?')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Masuk' })).toBeInTheDocument();
@@ -51,7 +51,7 @@ describe('LoginPageComponent', () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Tampilkan kata sandi' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Show password' }));
 
     expect(handleTogglePasswordVisibility).toHaveBeenCalledTimes(1);
   });

@@ -1,8 +1,11 @@
 import type { NavigateFunction } from "react-router-dom";
 
+import { getApiErrorMessage } from "@/libs/ApiRtkServices/apiRequest.util";
+
+import { notify } from "@/components/Notification";
 import { getUsername } from "@/components/Sidebar/Sidebar.helpers";
 
-import type { OrderCreatePayload, OrderItemPayload } from "../Order.type";
+import type { OrderCreatePayload, OrderCreateResponse, OrderItemPayload } from "../Order.type";
 
 import { EMPTY_ITEM } from "./OrderCreate.config";
 import type { ActionResult, FieldActions, FormActionOptions, FormFieldValue, FormSetter, ItemActions, OptionActions, OrderCreateFormState, OrderItemField, OrderItemFieldValue, OrderItemOption, OrderProjectOption, SubmitOrderParams, VoucherSelection } from "./OrderCreate.type";
@@ -15,7 +18,9 @@ import { buildOrderPayload, buildProjectItems, clampQtyToStock, isProjectService
  * @returns {OrderItemPayload} Updated row, or an empty row when no item is selected.
  */
 export const updateSelectedItem = (row: OrderItemPayload, selectedItem?: OrderItemOption): OrderItemPayload => {
-  if (!selectedItem) return EMPTY_ITEM;
+  if (!selectedItem) {
+    return EMPTY_ITEM;
+  }
 
   const price = selectedItem.price ?? 0;
   const qty = typeof selectedItem.stock === "number" ? clampQtyToStock(row.qty, selectedItem.stock) : row.qty;
@@ -74,11 +79,15 @@ const _replaceItem = (form: OrderCreateFormState, index: number, itemId: string,
 const _toggleItem = (form: OrderCreateFormState, itemId: string, items: OrderItemOption[]): OrderCreateFormState => {
   const selectedIndex = form.rental_transaction_items.findIndex((item) => item.item_id === itemId);
 
-  if (selectedIndex >= 0) return { ...form, rental_transaction_items: form.rental_transaction_items.filter((_item, index) => index !== selectedIndex) };
+  if (selectedIndex >= 0) {
+    return { ...form, rental_transaction_items: form.rental_transaction_items.filter((_item, index) => index !== selectedIndex) };
+  }
 
   const emptyIndex = form.rental_transaction_items.findIndex((item) => !item.item_id);
 
-  if (emptyIndex >= 0) return _replaceItem(form, emptyIndex, itemId, items);
+  if (emptyIndex >= 0) {
+    return _replaceItem(form, emptyIndex, itemId, items);
+  }
 
   const selectedItem = items.find((item) => item.id === itemId);
 
@@ -105,11 +114,15 @@ const _buildProjectRows = (project: OrderProjectOption): OrderItemPayload[] => {
  * @returns {OrderCreateFormState} Updated form.
  */
 const _toggleProject = (form: OrderCreateFormState, projectId: string, projects: OrderProjectOption[]): OrderCreateFormState => {
-  if (form.rental_transaction_items.some((item) => item.project_id === projectId)) return { ...form, rental_transaction_items: form.rental_transaction_items.filter((item) => item.project_id !== projectId) };
+  if (form.rental_transaction_items.some((item) => item.project_id === projectId)) {
+    return { ...form, rental_transaction_items: form.rental_transaction_items.filter((item) => item.project_id !== projectId) };
+  }
 
   const project = projects.find((option) => option.id === projectId);
 
-  if (!project) return form;
+  if (!project) {
+    return form;
+  }
 
   return { ...form, rental_transaction_items: [...form.rental_transaction_items, ..._buildProjectRows(project)] };
 };
@@ -185,7 +198,9 @@ const _createOptionActions = (setForm: FormSetter, options: FormActionOptions): 
   const onCustomerChange = (customerId: string): void => {
     const customer = options.customers.find((option) => option.id === customerId);
 
-    if (customer) setForm((previous) => ({ ...previous, customer_id: customer.id, customer_name: customer.name, customer_phone: customer.phone_number, address: customer.address }));
+    if (customer) {
+      setForm((previous) => ({ ...previous, customer_id: customer.id, customer_name: customer.name, customer_phone: customer.phone_number, address: customer.address }));
+    }
   };
   /**
    * Set selected voucher and its discount.
@@ -297,6 +312,17 @@ export const resolveSubmitRoute = (navigate: NavigateFunction, id?: string, retu
 };
 
 /**
+ * Stop the submission when the backend rejected the order with a successful HTTP status.
+ * @param {OrderCreateResponse} response - Order response.
+ * @returns {void} Nothing.
+ */
+const _assertOrderSaved = (response: OrderCreateResponse): void => {
+  if (!response.status) {
+    throw new Error(getApiErrorMessage({ data: response.messages }, "Please review the form and try again."));
+  }
+};
+
+/**
  * Persist the order through the matching mutation.
  * @param {SubmitOrderParams} params - Submission params.
  * @param {OrderCreatePayload} payload - Order payload.
@@ -307,13 +333,13 @@ const _persistOrder = async (params: SubmitOrderParams, payload: OrderCreatePayl
   const { form, id, projects } = params;
 
   if (id) {
-    await params.updateOrder({ id, payload: { ...payload, status: form.status } }).unwrap();
+    _assertOrderSaved(await params.updateOrder({ id, payload: { ...payload, status: form.status } }).unwrap());
 
     return true;
   }
 
   if (!isProjectServiceType(form)) {
-    await params.createOrder(payload).unwrap();
+    _assertOrderSaved(await params.createOrder(payload).unwrap());
 
     return true;
   }
@@ -322,11 +348,12 @@ const _persistOrder = async (params: SubmitOrderParams, payload: OrderCreatePayl
 
   if (!projectItems.length) {
     params.setErrorMessage("Please select at least one project with items.");
+    notify("error", "Please select at least one project with items.");
 
     return false;
   }
 
-  await params.createProjectOrder({ ...payload, rental_transaction_items: projectItems }).unwrap();
+  _assertOrderSaved(await params.createProjectOrder({ ...payload, rental_transaction_items: projectItems }).unwrap());
 
   return true;
 };
@@ -341,7 +368,9 @@ const _logOrderActivity = async (params: SubmitOrderParams, eventName: string): 
   const { id } = params;
   const userName = getUsername();
 
-  if (!userName) return;
+  if (!userName) {
+    return;
+  }
 
   try {
     await params.createActivityLog({
@@ -367,7 +396,9 @@ export const submitOrder = async (params: SubmitOrderParams): Promise<void> => {
   const payload = buildOrderPayload(form, payloadItems, orderTypes);
   const isSaved = await _persistOrder(params, payload, items);
 
-  if (!isSaved) return;
+  if (!isSaved) {
+    return;
+  }
 
   await _logOrderActivity(params, payload.event_name);
   resolveSubmitRoute(params.navigate, params.id, params.returnUrl);

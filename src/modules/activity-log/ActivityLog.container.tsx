@@ -14,7 +14,9 @@ const ActivityLogContainer = (): ReactElement | null => {
   const navigation = useActivityLogNavigation();
   const { canView } = usePagePermission("/activity-log");
 
-  if (!canView) return null;
+  if (!canView) {
+    return null;
+  }
 
   return <ActivityLogComponent {...pagination} {...navigation} />;
 };

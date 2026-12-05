@@ -30,7 +30,9 @@ const usePaymentDetailNavigation = (
    * @returns {void} - Nothing
    */
   const handleStatus = (): void => {
-    if (id && payment) void navigate(`/document/payment/${id}/status`, { state: payment });
+    if (id && payment) {
+      void navigate(`/document/payment/${id}/status`, { state: payment });
+    }
   };
 
   return { goBack, handleStatus };

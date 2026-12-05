@@ -3,7 +3,9 @@ import { useNavigate, useParams } from "react-router-dom";
 
 import { useMasterActivityLog } from "@/hooks/useMasterActivityLog";
 
-import type { ChecklistCreateFormState, ChecklistLogicState } from "./ItemChecklistCreate.type";
+import type { ApiChecklist } from "../ItemChecklist.type";
+
+import type { ChecklistControls, ChecklistCreateFormState, ChecklistLogicState } from "./ItemChecklistCreate.type";
 import { useChecklistHandlers, useFilteredOrderItems, useItemChecklistData, useItemChecklistFormState } from "./ItemChecklistForm.hook";
 import { useItemChecklistSaveHandler } from "./ItemChecklistSave.hook";
 import { useItemChecklistScan } from "./ItemChecklistScan.hook";
@@ -15,6 +17,28 @@ import {
   useUpdateRentalChecklistMutation,
 } from "@/services/rental-checklist.service";
 import { useGetRentalOrderOptionsQuery } from "@/services/rental-order.service";
+
+/**
+ * Fill the form from the loaded checklist once per id.
+ * @param {ChecklistControls} form - Checklist form state
+ * @param {ApiChecklist | null} checklist - Loaded checklist
+ * @param {string} [id] - Checklist ID
+ * @returns {void} - No return value
+ */
+const useInitializeChecklist = (form: ChecklistControls, checklist: ApiChecklist | null, id?: string): void => {
+  const initializedChecklistId = useRef<string | null>(null);
+
+  useEffect((): void => {
+    if (!id || !checklist || initializedChecklistId.current === id) {
+      return;
+    }
+
+    initializedChecklistId.current = id;
+    form.setSelectedOrderId(checklist.order_id);
+    form.setMoveOutItemIds(checklist.items.filter((item) => item.move_out).map((item) => item.id));
+    form.setMoveInItemIds(checklist.items.filter((item) => item.move_in).map((item) => item.id));
+  }, [id, checklist, form]);
+};
 
 /**
  * Custom hook logic for ItemChecklist.
@@ -31,7 +55,6 @@ const useItemChecklistLogic = (): ChecklistLogicState => {
 
   const ordersQuery = useGetRentalOrderOptionsQuery();
   const itemsQuery = useGetAllItemsQuery();
-  const initializedChecklistId = useRef<string | null>(null);
   const form = useItemChecklistFormState();
   const data = useItemChecklistData({
     isEditMode,
@@ -45,20 +68,7 @@ const useItemChecklistLogic = (): ChecklistLogicState => {
 
   useItemChecklistScan({ orderItems: data.orderItems, focusAt: form.focusAt, setMoveInItemIds: form.setMoveInItemIds, setMoveOutItemIds: form.setMoveOutItemIds, setSearchTerm: form.setSearchTerm, setHighlightedRowId: form.setHighlightedRowId, setNotFoundItemCode: form.setNotFoundItemCode });
 
-  /**
-   * Initialize form state from the loaded checklist once per id.
-   * @returns {void} No return value
-   */
-  const initializeEffect = (): void => {
-    if (!id || !data.checklist || initializedChecklistId.current === id) return;
-
-    initializedChecklistId.current = id;
-    form.setSelectedOrderId(data.checklist.order_id);
-    form.setMoveOutItemIds(data.checklist.items.filter(i => i.move_out).map(i => i.id));
-    form.setMoveInItemIds(data.checklist.items.filter(i => i.move_in).map(i => i.id));
-  };
-
-  useEffect(initializeEffect, [id, data.checklist, form]);
+  useInitializeChecklist(form, data.checklist, id);
 
   const filteredOrderItems = useFilteredOrderItems(data.orderItems, form.searchTerm);
 
@@ -75,14 +85,18 @@ export const useItemChecklistCreate = (): ChecklistCreateFormState => {
   const logic = useItemChecklistLogic();
   const { navigate, id, isEditMode, detailQuery, ordersQuery, form, data } = logic;
   const loadError = useMemo(() => {
-    if (isEditMode && (!id || detailQuery.error || (detailQuery.data && !detailQuery.data.status))) return "Unable to load item checklist.";
+    if (isEditMode && (!id || detailQuery.error || (detailQuery.data && !detailQuery.data.status))) {
+      return "Unable to load item checklist.";
+    }
 
-    if (!isEditMode && ordersQuery.error) return "Unable to load rental orders.";
+    if (!isEditMode && ordersQuery.error) {
+      return "Unable to load rental orders.";
+    }
 
     return null;
   }, [isEditMode, id, detailQuery.error, detailQuery.data, ordersQuery.error]);
 
-  const handlers = useChecklistHandlers(form);
+  const handlers = useChecklistHandlers(form, isEditMode);
 
   /**
    * Return to the checklist list.

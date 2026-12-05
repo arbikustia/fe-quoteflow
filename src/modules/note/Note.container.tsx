@@ -13,7 +13,9 @@ const NoteContainer = (): ReactElement | null => {
   const state = useNote();
   const { canView } = usePagePermission("/note");
 
-  if (!canView) return null;
+  if (!canView) {
+    return null;
+  }
 
   return <NoteComponent {...state} />;
 };

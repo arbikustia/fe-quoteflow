@@ -2,11 +2,14 @@ import * as React from "react";
 import { FiDownload } from "react-icons/fi";
 import { useNavigate, useParams } from "react-router-dom";
 
-import { MOCK_QUOTES } from "../../../fixture/quotes";
-import { generateQuotePDF } from "../../../utils/pdfGenerator";
+import { MOCK_QUOTES } from "@/fixture/quotes";
+import { generateQuotePDF } from "@/utils/pdfGenerator";
 
 
-
+/**
+ * Render the order report detail page.
+ * @returns {React.ReactElement} - Report detail page
+ */
 export default function MobileReportOrderDetail(): React.ReactElement {
   const navigate = useNavigate();
   const { id } = useParams();
@@ -45,7 +48,7 @@ export default function MobileReportOrderDetail(): React.ReactElement {
           </div>
           <h2 className="text-[24px] font-extrabold text-text-primary leading-none mb-2 text-center">{order.name}</h2>
           <div className="mt-2 rounded-full px-4 py-1.5 text-[12px] font-bold tracking-wider uppercase text-white bg-[#4a64b8]">
-            {order.status || "Completed"}
+            {order.statusLabel}
           </div>
         </div>
 

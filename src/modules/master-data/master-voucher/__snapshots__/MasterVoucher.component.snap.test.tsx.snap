@@ -1776,7 +1776,7 @@ exports[`MasterVoucherComponent Snapshot Test MasterVoucherComponent Snapshots s
                   <span
                     class="min-w-0 break-words text-xl font-semibold text-text-primary"
                   >
-                    SLABC123
+                    Summer Promo
                   </span>
                   <span
                     class="rounded-full border border-current px-3 py-1 text-base font-semibold uppercase bg-success-subtle text-success-strong"
@@ -1787,6 +1787,20 @@ exports[`MasterVoucherComponent Snapshot Test MasterVoucherComponent Snapshots s
                 <span
                   class="mt-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-3 border-t border-border-default pt-4"
                 >
+                  <span
+                    class="min-w-0"
+                  >
+                    <span
+                      class="block text-lg text-text-tertiary"
+                    >
+                      Voucher Code
+                    </span>
+                    <span
+                      class="mt-1 block break-words text-lg font-medium text-text-primary"
+                    >
+                      SLABC123
+                    </span>
+                  </span>
                   <span
                     class="min-w-0"
                   >
@@ -1828,7 +1842,7 @@ exports[`MasterVoucherComponent Snapshot Test MasterVoucherComponent Snapshots s
                   <span
                     class="min-w-0 break-words text-xl font-semibold text-text-primary"
                   >
-                    WINTER25
+                    Winter Promo
                   </span>
                   <span
                     class="rounded-full border border-current px-3 py-1 text-base font-semibold uppercase bg-danger-subtle text-danger-strong"
@@ -1839,6 +1853,20 @@ exports[`MasterVoucherComponent Snapshot Test MasterVoucherComponent Snapshots s
                 <span
                   class="mt-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-3 border-t border-border-default pt-4"
                 >
+                  <span
+                    class="min-w-0"
+                  >
+                    <span
+                      class="block text-lg text-text-tertiary"
+                    >
+                      Voucher Code
+                    </span>
+                    <span
+                      class="mt-1 block break-words text-lg font-medium text-text-primary"
+                    >
+                      WINTER25
+                    </span>
+                  </span>
                   <span
                     class="min-w-0"
                   >
@@ -2671,7 +2699,7 @@ exports[`MasterVoucherComponent Snapshot Test MasterVoucherComponent Snapshots s
                   <span
                     class="min-w-0 break-words text-xl font-semibold text-text-primary"
                   >
-                    SLABC123
+                    Summer Promo
                   </span>
                   <span
                     class="rounded-full border border-current px-3 py-1 text-base font-semibold uppercase bg-success-subtle text-success-strong"
@@ -2682,6 +2710,20 @@ exports[`MasterVoucherComponent Snapshot Test MasterVoucherComponent Snapshots s
                 <span
                   class="mt-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-3 border-t border-border-default pt-4"
                 >
+                  <span
+                    class="min-w-0"
+                  >
+                    <span
+                      class="block text-lg text-text-tertiary"
+                    >
+                      Voucher Code
+                    </span>
+                    <span
+                      class="mt-1 block break-words text-lg font-medium text-text-primary"
+                    >
+                      SLABC123
+                    </span>
+                  </span>
                   <span
                     class="min-w-0"
                   >
@@ -2722,7 +2764,7 @@ exports[`MasterVoucherComponent Snapshot Test MasterVoucherComponent Snapshots s
                   <span
                     class="min-w-0 break-words text-xl font-semibold text-text-primary"
                   >
-                    WINTER25
+                    Winter Promo
                   </span>
                   <span
                     class="rounded-full border border-current px-3 py-1 text-base font-semibold uppercase bg-danger-subtle text-danger-strong"
@@ -2733,6 +2775,20 @@ exports[`MasterVoucherComponent Snapshot Test MasterVoucherComponent Snapshots s
                 <span
                   class="mt-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-3 border-t border-border-default pt-4"
                 >
+                  <span
+                    class="min-w-0"
+                  >
+                    <span
+                      class="block text-lg text-text-tertiary"
+                    >
+                      Voucher Code
+                    </span>
+                    <span
+                      class="mt-1 block break-words text-lg font-medium text-text-primary"
+                    >
+                      WINTER25
+                    </span>
+                  </span>
                   <span
                     class="min-w-0"
                   >

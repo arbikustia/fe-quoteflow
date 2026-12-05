@@ -2,6 +2,7 @@ import type { ChangeEvent, SyntheticEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+import { getApiErrorMessage } from "@/libs/ApiRtkServices/apiRequest.util";
 import { generateQuotationPdfBlob } from "@/utils/pdfGenerator";
 
 import type {
@@ -203,6 +204,7 @@ export const usePdfAttachment = (input: MailPdfInput): (() => Promise<File | und
         return file;
       }).catch((error: Error) => {
         attachmentField.handleAttachmentRemove();
+
         throw error;
       });
     } else if (hasDocumentId) {
@@ -297,8 +299,8 @@ export const useMailSend = (): MailSendState => {
       }
 
       return true;
-    } catch {
-      setErrorMessage("Unable to send mail. Please try again.");
+    } catch (error) {
+      setErrorMessage(getApiErrorMessage(error, "Unable to send mail. Please try again."));
 
       return false;
     }

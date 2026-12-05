@@ -2,11 +2,14 @@ import type { ChangeEvent } from "react";
 
 import { act, renderHook } from "@/libs/unit-test";
 
+import { notify } from "@/components/Notification";
+
 import { useMasterVoucher } from "./MasterVoucher.hook";
 import { downloadVoucherImage } from "./MasterVoucher.util";
 
 const mockNavigate = jest.fn();
 
+jest.mock("@/components/Notification", () => ({ notify: jest.fn() }));
 jest.mock("react-router-dom", () => ({
   useNavigate: (): jest.Mock => mockNavigate,
 }));
@@ -69,16 +72,15 @@ describe("useMasterVoucher", () => {
   });
 
   it("should download the voucher image and alert when it fails", async () => {
-    const alertSpy = jest.spyOn(window, "alert").mockImplementation(() => undefined);
     const { result } = renderHook(useMasterVoucher);
 
     jest.mocked(downloadVoucherImage).mockResolvedValueOnce();
     await act(async () => result.current.handleDownload(VOUCHER));
-    expect(alertSpy).not.toHaveBeenCalled();
+    expect(notify).not.toHaveBeenCalled();
 
     jest.mocked(downloadVoucherImage).mockRejectedValueOnce(new Error("failed"));
     await act(async () => result.current.handleDownload(VOUCHER));
     expect(downloadVoucherImage).toHaveBeenCalledWith(VOUCHER);
-    expect(alertSpy).toHaveBeenCalledWith("Unable to download voucher template.");
+    expect(notify).toHaveBeenCalledWith("error", "Unable to download voucher template.");
   });
 });

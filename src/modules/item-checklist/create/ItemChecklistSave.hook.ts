@@ -1,3 +1,5 @@
+import { notify } from "@/components/Notification";
+
 import type { ChecklistCreatePayload } from "../ItemChecklist.type";
 
 import type {
@@ -34,10 +36,16 @@ export const buildChecklistPayload = (params: ChecklistPayloadParams): Checklist
 const _getErrorMessage = (error: ChecklistSaveError): string => {
   let message: string | string[] | undefined;
 
-  if ("data" in error) message = error.data as string | string[];
-  else if ("message" in error) message = error.message;
+  if ("data" in error) {
+    message = error.data as string | string[];
+  }
+  else if ("message" in error) {
+    message = error.message;
+  }
 
-  if (Array.isArray(message)) return message.join(" ");
+  if (Array.isArray(message)) {
+    return message.join(" ");
+  }
 
   return typeof message === "string" ? message : "Unable to save item checklist.";
 };
@@ -48,9 +56,13 @@ const _getErrorMessage = (error: ChecklistSaveError): string => {
  * @returns {string | undefined} - validation error if any
  */
 const _getValidationError = (input: UseItemChecklistSaveInput): string | undefined => {
-  if (input.isEditMode && (!input.checklist || !input.id)) return "Unable to load item checklist.";
+  if (input.isEditMode && (!input.checklist || !input.id)) {
+    return "Unable to load item checklist.";
+  }
 
-  if (!input.isEditMode && !input.selectedOrder) return "Please select a rental order first.";
+  if (!input.isEditMode && !input.selectedOrder) {
+    return "Please select a rental order first.";
+  }
 
   return undefined;
 };
@@ -65,7 +77,9 @@ const _saveChecklist = async (
   input: UseItemChecklistSaveInput,
   payload: ChecklistCreatePayload,
 ): Promise<ChecklistSaveResult> => {
-  if (input.isEditMode && input.id) return await input.updateChecklist({ id: input.id, body: payload });
+  if (input.isEditMode && input.id) {
+    return await input.updateChecklist({ id: input.id, body: payload });
+  }
 
   return await input.createChecklist(payload);
 };
@@ -78,8 +92,12 @@ const _saveChecklist = async (
 const _logSave = async (input: UseItemChecklistSaveInput): Promise<void> => {
   const name = input.checklist?.checklist_no ?? input.selectedOrder?.order_no ?? input.id ?? "Item Checklist";
 
-  if (input.isEditMode) await input.logEdit(name);
-  else await input.logCreate(name);
+  if (input.isEditMode) {
+    await input.logEdit(name);
+  }
+  else {
+    await input.logCreate(name);
+  }
 };
 
 /**
@@ -94,6 +112,7 @@ export const useItemChecklistSaveHandler = (
 
   if (validationError) {
     input.setSaveErrorMessage(validationError);
+    notify("error", validationError);
 
     return;
   }

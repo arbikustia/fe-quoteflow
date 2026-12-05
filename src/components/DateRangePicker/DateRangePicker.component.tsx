@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, type ReactElement } from "react";
 import { DatePicker } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
+import type { ReactElement } from "react";
 
-import type { DateRangeFieldProps, DateRangePickerProps } from "./DateRangePicker.type";
+import type { DateRangeFieldProps, DateRangePickerComponentProps, DateRangePickerProps } from "./DateRangePicker.type";
 
 const DATE_FORMAT = "YYYY-MM-DD";
 const DATE_TIME_FORMAT = "YYYY-MM-DDTHH:mm";
@@ -13,7 +13,9 @@ const DATE_TIME_FORMAT = "YYYY-MM-DDTHH:mm";
  * @returns {Dayjs | null} parsed date
  */
 const _toDayjs = (value: string | undefined): Dayjs | null => {
-  if (!value) return null;
+  if (!value) {
+    return null;
+  }
 
   const date = dayjs(value);
 
@@ -157,55 +159,12 @@ const _renderRangeField = (fieldProps: DateRangeFieldProps): ReactElement => _re
 
 /**
  * Render date range picker.
- * @param {DateRangePickerProps} props - picker props
+ * @param {DateRangePickerComponentProps} props - picker props and popup state
  * @returns {ReactElement} date range picker
  */
-export const DateRangePicker = (props: DateRangePickerProps): ReactElement => {
+export const DateRangePickerComponent = (props: DateRangePickerComponentProps): ReactElement => {
   const startLabel = props.startLabel ?? "Start Date";
   const endLabel = props.endLabel ?? "End Date";
-  const [openStart, setOpenStart] = useState(false);
-  const [openEnd, setOpenEnd] = useState(false);
-  const touchStartY = useRef<number | null>(null);
-
-  // Setup mobile swipe to dismiss and backdrop click
-  useEffect(() => {
-    const handlePointerDown = (e: MouseEvent): void => {
-      const target = e.target as HTMLElement;
-      // If clicking directly on the popup backdrop
-      if (target.classList.contains("date-range-popup")) {
-        setOpenStart(false);
-        setOpenEnd(false);
-      }
-    };
-
-    const handleTouchStart = (e: TouchEvent): void => {
-      touchStartY.current = e.touches[0].clientY;
-    };
-
-    const handleTouchEnd = (e: TouchEvent): void => {
-      if (touchStartY.current === null) return;
-      const touchEndY = e.changedTouches[0].clientY;
-      const diffY = touchEndY - touchStartY.current;
-      // Hanya tutup jika swipe ke bawah dilakukan dari area header/kosong (bukan scroll list jam/menit)
-      const target = e.target as HTMLElement;
-      const isScrollArea = target.closest(".ant-picker-time-panel-column");
-      if (!isScrollArea && diffY > 60) {
-        setOpenStart(false);
-        setOpenEnd(false);
-      }
-      touchStartY.current = null;
-    };
-
-    document.addEventListener("click", handlePointerDown, true);
-    document.addEventListener("touchstart", handleTouchStart, { passive: true, capture: true });
-    document.addEventListener("touchend", handleTouchEnd, { passive: true, capture: true });
-
-    return () => {
-      document.removeEventListener("click", handlePointerDown, true);
-      document.removeEventListener("touchstart", handleTouchStart, true);
-      document.removeEventListener("touchend", handleTouchEnd, true);
-    };
-  }, []);
 
   return (
     <div className={`block ${props.className ?? ""}`}>
@@ -218,8 +177,8 @@ export const DateRangePicker = (props: DateRangePickerProps): ReactElement => {
           error: props.startError,
           errorMessage: props.startErrorMessage,
           onChange: props.onStartDateChange,
-          open: openStart,
-          onOpenChange: setOpenStart,
+          open: props.isOpenStart,
+          onOpenChange: props.onOpenStartChange,
           pickerProps: props,
         })}
         {_renderRangeField({
@@ -229,8 +188,8 @@ export const DateRangePicker = (props: DateRangePickerProps): ReactElement => {
           error: props.endError,
           errorMessage: props.endErrorMessage,
           onChange: props.onEndDateChange,
-          open: openEnd,
-          onOpenChange: setOpenEnd,
+          open: props.isOpenEnd,
+          onOpenChange: props.onOpenEndChange,
           pickerProps: props,
         })}
       </div>

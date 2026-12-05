@@ -13,7 +13,9 @@ const OrderCreateContainer = (): React.ReactElement | null => {
   const props = useOrderCreateLogic();
   const { canCreate } = usePagePermission("/order/create");
 
-  if (!canCreate) return null;
+  if (!canCreate) {
+    return null;
+  }
 
   return <OrderCreateComponent {...props} />;
 };

@@ -4,6 +4,8 @@ import type { Control, UseFormSetValue } from "react-hook-form";
 import { useForm, useWatch } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 
+import { getApiErrorMessage } from "@/libs/ApiRtkServices/apiRequest.util";
+
 import { MASTER_CUSTOMER_ROUTE } from "../MasterCustomer.config";
 
 import { CUSTOMER_FORM_MODE_TEXT } from "./MasterCustomerCreate.config";
@@ -125,8 +127,8 @@ const useCustomerSubmission = (params: MasterCustomerCreateParams): CustomerSubm
       }
 
       navigate(MASTER_CUSTOMER_ROUTE.LIST, { state: { successMessage: modeText.successMessage } });
-    } catch {
-      setErrorMessage(modeText.failureMessage);
+    } catch (error) {
+      setErrorMessage(getApiErrorMessage(error, modeText.failureMessage));
     }
   }, [createCustomer, id, mode, navigate, updateCustomer]);
 

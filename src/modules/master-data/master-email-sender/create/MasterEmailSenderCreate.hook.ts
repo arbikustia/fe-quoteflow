@@ -2,6 +2,8 @@ import { useCallback, useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 
+import { getApiErrorMessage } from "@/libs/ApiRtkServices/apiRequest.util";
+
 import { MASTER_EMAIL_SENDER_ROUTE } from "../MasterEmailSender.config";
 
 import { EMAIL_SENDER_FORM_MODE_TEXT } from "./MasterEmailSenderCreate.config";
@@ -53,8 +55,8 @@ const useEmailSenderSubmission = (params: MasterEmailSenderCreateParams): EmailS
       }
 
       navigate(MASTER_EMAIL_SENDER_ROUTE.LIST, { state: { successMessage: modeText.successMessage } });
-    } catch {
-      setErrorMessage(modeText.failureMessage);
+    } catch (error) {
+      setErrorMessage(getApiErrorMessage(error, modeText.failureMessage));
     }
   }, [createEmailSender, id, mode, navigate, updateEmailSender]);
 

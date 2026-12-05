@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { render } from "@/libs/unit-test";
 
 import { ButtonComponent } from "./Button.component";
 

@@ -29,7 +29,7 @@ describe("DashboardComponent snapshot", (): void => {
     { props: baseProps, desc: "should render the loaded dashboard" },
     { props: { ...baseProps, isLoading: true }, desc: "should render the loading skeleton" },
     { props: { ...baseProps, analyticsState: { ...MOCK_DASHBOARD_ANALYTICS_STATE, isLoading: true } }, desc: "should render the desktop analytics loading state" },
-    { props: { ...baseProps, analyticsState: { ...MOCK_DASHBOARD_ANALYTICS_STATE, isError: true } }, desc: "should render the desktop analytics error state" },
+    { props: { ...baseProps, analyticsState: { ...MOCK_DASHBOARD_ANALYTICS_STATE, errors: { overview: true, revenueTrend: true, rentalStatus: true, ordersPerMonth: true, topEquipment: true, upcomingReturns: true, utilization: true } } }, desc: "should render the desktop analytics error state" },
     { props: { ...baseProps, voucherCount: null, orderState: { isLoading: false, isError: true, chartData: [] } }, desc: "should render the chart error state" },
   ]);
 });

@@ -22,11 +22,17 @@ export const usePaymentPagination = (): PaymentPagination => {
   const totalCount = response?.status ? response.total_count : 0;
   let errorMessage: string | null = null;
 
-  if (query.error) errorMessage = "Unable to load payments.";
+  if (query.error) {
+    errorMessage = "Unable to load payments.";
+  }
 
-  if (isMissingData) errorMessage = "No response received from server.";
+  if (isMissingData) {
+    errorMessage = "No response received from server.";
+  }
 
-  if (isEnvelopeError) errorMessage = "Payment data is unavailable.";
+  if (isEnvelopeError) {
+    errorMessage = "Payment data is unavailable.";
+  }
 
   /**
    * Go to a page bounded by the total page count.

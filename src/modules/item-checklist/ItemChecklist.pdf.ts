@@ -213,7 +213,9 @@ const _drawTable = (document: jsPDF, rows: string[][]): number => {
      * @returns {void}
      */
     didParseCell: (data: CellHookData): void => {
-      if (data.cell.raw === CHECK_MARK) data.cell.text = [];
+      if (data.cell.raw === CHECK_MARK) {
+        data.cell.text = [];
+      }
     },
     /**
      * Draw cell.
@@ -257,7 +259,9 @@ export const createChecklistPdf = (checklist: ApiChecklist, order: ApiRentalOrde
     item.sign,
   ]);
 
-  while (rows.length < 27) rows.push(HEADERS.map((): string => ""));
+  while (rows.length < 27) {
+    rows.push(HEADERS.map((): string => ""));
+  }
 
   _drawFooter(document, _drawTable(document, rows));
 

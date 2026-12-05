@@ -13,6 +13,11 @@ import type { DocumentPageProps } from "./DocumentPage.type";
  */
 export const DocumentPage = ({ title }: DocumentPageProps): ReactElement => {
   const navigate = useNavigate();
+
+  /**
+   * Return to the document menu.
+   * @returns {void} - No return value
+   */
   const navigateBack = (): void => { void navigate("/document"); };
   const breadcrumbs = ["Document", title];
 

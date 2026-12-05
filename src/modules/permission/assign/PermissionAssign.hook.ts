@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
+import { getApiErrorMessage } from "@/libs/ApiRtkServices/apiRequest.util";
+
 import { PERMISSION_ALL_USERS, PERMISSION_SAVE_ERROR_MESSAGE, PERMISSION_SAVED_MESSAGE } from "../Permission.config";
 import { usePermissionUsers } from "../Permission.hook";
 import type { PermissionAction, PermissionFormPage, PermissionNavigate } from "../Permission.type";
@@ -107,8 +109,8 @@ export const usePermissionAssignSave = (username: string, formPages: PermissionF
       }
 
       await navigate("/permission", { state: { message: PERMISSION_SAVED_MESSAGE } });
-    } catch {
-      setFormMessage(PERMISSION_SAVE_ERROR_MESSAGE);
+    } catch (error) {
+      setFormMessage(getApiErrorMessage(error, PERMISSION_SAVE_ERROR_MESSAGE));
     }
   };
 

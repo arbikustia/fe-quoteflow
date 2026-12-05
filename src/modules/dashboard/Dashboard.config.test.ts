@@ -12,6 +12,6 @@ describe("Dashboard.config", (): void => {
   });
 
   it("should configure every rental status", (): void => {
-    expect(DASHBOARD_STATUS_ORDER.map((status) => DASHBOARD_STATUS_CONFIG[status].label)).toEqual(["Completed", "Ongoing", "Confirmed", "Cancelled"]);
+    expect(DASHBOARD_STATUS_ORDER.map((status) => DASHBOARD_STATUS_CONFIG[status].label)).toEqual(["Completed", "Ongoing", "Cancelled"]);
   });
 });

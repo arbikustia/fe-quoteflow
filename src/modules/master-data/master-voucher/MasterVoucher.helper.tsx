@@ -181,12 +181,16 @@ export const renderVoucherMobileCard = (props: VoucherMobileCardProps): React.Re
       className="group block w-full min-w-0 rounded-3xl border border-border-strong bg-background-surface p-5 text-left shadow-small transition-colors hover:border-border-strong hover:bg-background-subtle/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-primary disabled:cursor-default disabled:hover:bg-background-surface"
     >
       <span className="flex min-w-0 flex-wrap items-center justify-between gap-3">
-        <span className="min-w-0 break-words text-xl font-semibold text-text-primary">{voucher.code}</span>
+        <span className="min-w-0 break-words text-xl font-semibold text-text-primary">{voucher.name}</span>
         <span className={`rounded-full border border-current px-3 py-1 text-base font-semibold uppercase ${VOUCHER_STATUS_BADGE_CLASS[voucher.status]}`}>
           {voucher.status}
         </span>
       </span>
       <span className="mt-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-3 border-t border-border-default pt-4">
+        <span className="min-w-0">
+          <span className="block text-lg text-text-tertiary">Voucher Code</span>
+          <span className="mt-1 block break-words text-lg font-medium text-text-primary">{voucher.code}</span>
+        </span>
         <span className="min-w-0">
           <span className="block text-lg text-text-tertiary">Discount</span>
           <span className="mt-1 block text-lg font-medium text-text-primary">{`${voucher.discountPercent}%`}</span>

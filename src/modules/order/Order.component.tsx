@@ -206,7 +206,9 @@ const _renderOrderCard = (
 const _renderMobileCards = (props: OrderProps): React.ReactElement => {
   const listState = _renderListState(props);
 
-  if (listState) return listState;
+  if (listState) {
+    return listState;
+  }
 
   return (
     <div className="min-w-0 space-y-3">
@@ -225,26 +227,29 @@ const _renderMobileCards = (props: OrderProps): React.ReactElement => {
  * @returns {React.ReactElement | null} Active list state
  */
 const _renderListState = (props: OrderProps): React.ReactElement | null => {
-  if (props.isLoading)
+  if (props.isLoading) {
     return (
       <p className="py-10 text-center text-sm text-text-secondary">
         Loading orders…
       </p>
     );
+  }
 
-  if (props.errorMessage)
+  if (props.errorMessage) {
     return (
       <p className="py-10 text-center text-sm text-danger">
         {props.errorMessage}
       </p>
     );
+  }
 
-  if (props.isEmpty)
+  if (props.isEmpty) {
     return (
       <p className="py-10 text-center text-sm text-text-secondary">
         No orders found.
       </p>
     );
+  }
 
   return null;
 };

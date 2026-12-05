@@ -16,7 +16,9 @@ const ReportOrderContainer = (): ReactElement | null => {
   const confirmState = useReportOrderConfirm();
   const { canView } = usePagePermission("/report");
 
-  if (!canView) return null;
+  if (!canView) {
+    return null;
+  }
 
   return <ReportOrderComponent {...pagination} {...exportState} {...confirmState} onBack={goBack} />;
 };

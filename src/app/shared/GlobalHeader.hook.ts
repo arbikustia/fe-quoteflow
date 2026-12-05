@@ -16,22 +16,44 @@ export const useMobileProfileHeaderState = (): MobileProfileHeaderState => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
 
+  /**
+   * Open the profile drawer.
+   * @returns {void} - No return value
+   */
   const onOpenDrawer = useCallback((): void => setIsDrawerOpen(true), []);
+
+  /**
+   * Close the profile drawer.
+   * @returns {void} - No return value
+   */
   const onCloseDrawer = useCallback((): void => setIsDrawerOpen(false), []);
 
   const [createActivityLog] = useCreateActivityLogMutation();
 
+  /**
+   * Close the drawer and ask to confirm the logout.
+   * @returns {void} - No return value
+   */
   const onOpenLogoutConfirm = useCallback((): void => {
     setIsDrawerOpen(false);
     setIsLogoutConfirmOpen(true);
   }, []);
 
+  /**
+   * Close the logout confirmation.
+   * @returns {void} - No return value
+   */
   const onCloseLogoutConfirm = useCallback((): void => {
     setIsLogoutConfirmOpen(false);
   }, []);
 
+  /**
+   * Log the logout, clear the session and open the login page.
+   * @returns {void} - No return value
+   */
   const onConfirmLogout = useCallback((): void => {
     const username = getUsername();
+
     if (username) {
       void createActivityLog({
         user_name: username,

@@ -2,7 +2,11 @@ import type { SyntheticEvent } from "react";
 import { useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 
-import type { PaymentAmountLimit, PaymentCreateFormState, PaymentCreatePayload, PaymentData, PaymentInvoiceSelection, PaymentSubmitState } from "../Payment.type";
+import { getApiErrorMessage } from "@/libs/ApiRtkServices/apiRequest.util";
+
+import { notify } from "@/components/Notification";
+
+import type { PaymentAmountLimit, PaymentCreateFormState, PaymentCreatePayload, PaymentData, PaymentFormFields, PaymentInvoiceSelection, PaymentSubmitState } from "../Payment.type";
 
 import { formatPaymentPaidAt, getInvoiceGrandTotal, getInvoiceRemainingAmount, getPaymentAmountLimit, validateRequiredPaymentFields } from "./PaymentCreate.util";
 
@@ -58,6 +62,7 @@ const usePaymentSubmit = (id?: string): PaymentSubmitState => {
 
     if (validationMessage) {
       setErrorMessage(validationMessage);
+      notify("error", validationMessage);
 
       return validationMessage;
     }
@@ -76,8 +81,8 @@ const usePaymentSubmit = (id?: string): PaymentSubmitState => {
       }
 
       return null;
-    } catch {
-      const message = id ? "Unable to update payment. Please try again." : "Unable to create payment. Please try again.";
+    } catch (error) {
+      const message = getApiErrorMessage(error, id ? "Unable to update payment. Please try again." : "Unable to create payment. Please try again.");
 
       setErrorMessage(message);
 
@@ -112,6 +117,24 @@ const useInvoiceSelection = (invoiceId: string, isEditMode: boolean): PaymentInv
 };
 
 /**
+ * Manage the payment form fields.
+ * @param {PaymentData | null} routePayment - Payment being edited
+ * @returns {PaymentFormFields} - Field values and setters
+ */
+const usePaymentFields = (routePayment: PaymentData | null): PaymentFormFields => {
+  const [invoiceId, setInvoiceId] = useState(routePayment?.invoiceId ?? "");
+  const [paymentMethodId, setPaymentMethodId] = useState(routePayment?.paymentMethodId ?? "");
+  const [status, setStatus] = useState<string>(routePayment?.paymentStatus ? String(routePayment.paymentStatus) : "");
+  const [amount, setAmount] = useState<number | null>(routePayment?.amount ?? null);
+  const [paidAt, setPaidAt] = useState(routePayment?.paidAt ? routePayment.paidAt.slice(0, 16) : "");
+  const [referenceNo, setReferenceNo] = useState(routePayment?.referenceNo ?? "");
+  const [notes, setNotes] = useState(routePayment?.notes ?? "");
+  const [isActive, setIsActive] = useState(routePayment?.status === "active");
+
+  return { invoiceId, paymentMethodId, status, amount, paidAt, referenceNo, notes, isActive, setInvoiceId, setPaymentMethodId, setStatus, setAmount, setPaidAt, setReferenceNo, setNotes, handleStatusChange: setIsActive };
+};
+
+/**
  * Manage create and edit payment form state.
  * @returns {PaymentCreateFormState} - payment form state
  */
@@ -122,14 +145,8 @@ export const usePaymentCreate = (): PaymentCreateFormState => {
   const routePayment = location.state as PaymentData | null;
   const paymentMethodQuery = useGetAllPaymentMethodsQuery();
   const submission = usePaymentSubmit(id);
-  const [invoiceId, setInvoiceId] = useState(routePayment?.invoiceId ?? "");
-  const [paymentMethodId, setPaymentMethodId] = useState(routePayment?.paymentMethodId ?? "");
-  const [status, setStatus] = useState<string>(routePayment?.paymentStatus ? String(routePayment.paymentStatus) : "");
-  const [amount, setAmount] = useState<number | null>(routePayment?.amount ?? null);
-  const [paidAt, setPaidAt] = useState(routePayment?.paidAt ? routePayment.paidAt.slice(0, 16) : "");
-  const [referenceNo, setReferenceNo] = useState(routePayment?.referenceNo ?? "");
-  const [notes, setNotes] = useState(routePayment?.notes ?? "");
-  const [isActive, setIsActive] = useState(routePayment?.status === "active");
+  const fields = usePaymentFields(routePayment);
+  const { invoiceId, paymentMethodId, status, amount, paidAt, referenceNo, notes } = fields;
   const { invoices, selectedInvoice, grandTotal, amountLimit, isLoading: isLoadingInvoices } = useInvoiceSelection(invoiceId, Boolean(id));
   const paymentMethods = paymentMethodQuery.data?.status ? paymentMethodQuery.data.data : [];
   const isEditMode = Boolean(id);
@@ -147,7 +164,9 @@ export const usePaymentCreate = (): PaymentCreateFormState => {
   const handleSubmit = async (event: SyntheticEvent): Promise<void> => {
     event.preventDefault();
 
-    if (amount === null) return;
+    if (amount === null) {
+      return;
+    }
 
     const error = await submission.submit({
       invoice_id: invoiceId,
@@ -158,10 +177,12 @@ export const usePaymentCreate = (): PaymentCreateFormState => {
       notes,
     }, referenceNo, amountLimit);
 
-    if (error) return;
+    if (error) {
+      return;
+    }
 
     void navigate("/document/payment", { state: { successMessage: isEditMode ? "Payment updated successfully." : "Payment created successfully." } });
   };
 
-  return { id, isEditMode, isActive, invoices, paymentMethods, selectedInvoice, grandTotal, amountLimit, invoiceId, paymentMethodId, status, amount, paidAt, referenceNo, notes, isLoadingOptions: isLoadingInvoices || paymentMethodQuery.isLoading, isSubmitting: submission.isSubmitting, errorMessage: submission.errorMessage, isSubmitted: false, handleSubmit, setInvoiceId, setPaymentMethodId, setStatus, setAmount, setPaidAt, setReferenceNo, setNotes, goBack, handleStatusChange: setIsActive };
+  return { ...fields, id, isEditMode, invoices, paymentMethods, selectedInvoice, grandTotal, amountLimit, isLoadingOptions: isLoadingInvoices || paymentMethodQuery.isLoading, isSubmitting: submission.isSubmitting, errorMessage: submission.errorMessage, isSubmitted: false, handleSubmit, goBack };
 };

@@ -43,6 +43,7 @@ const mockReturn: ApiReturn = {
 jest.mock("@/services/rental-return.service", () => ({
   useCreateRentalReturnMutation: () => [mockCreate, { isLoading: false }],
   useUpdateRentalReturnMutation: () => [mockUpdate, { isLoading: false }],
+  useGetRentalReturnsPagedQuery: () => ({ data: { status: true, data: [{ order_id: "order-with-return" }] } }),
   useGetRentalReturnByIdQuery: () => ({ data: { status: true, data: mockReturn }, isLoading: false }),
 }));
 
@@ -230,7 +231,7 @@ describe("ItemReturnCreate.hook", () => {
         order_id: "order-1",
         notes: "Catatan kembalian",
         status: 1,
-        return_date: expect.stringMatching(/^\d{2}-\d{2}-\d{4} 12:00:00$/),
+        return_date: expect.stringMatching(/^\d{4}-\d{2}-\d{2} 12:00:00$/),
         items: [
           {
             item_id: "item-1",
@@ -273,7 +274,7 @@ describe("ItemReturnCreate.hook", () => {
         order_id: "order-1",
         notes: "",
         status: 1,
-        return_date: expect.stringMatching(/^\d{2}-\d{2}-\d{4} 12:00:00$/),
+        return_date: expect.stringMatching(/^\d{4}-\d{2}-\d{2} 12:00:00$/),
         items: [
           { item_id: "item-1", qty: 2, condition: "Good", notes: "", file_url: "", file_name: "", images: [], status: 0 },
           { item_id: "item-2", qty: 1, condition: "Good", notes: "", file_url: "", file_name: "", images: [], status: 0 },

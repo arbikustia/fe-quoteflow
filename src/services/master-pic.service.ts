@@ -32,11 +32,11 @@ export const masterPicService = apiRtkClient.injectEndpoints({
       providesTags: [PIC_TAG],
     }),
     createPic: builder.mutation<PicMutationResponse, PicCreatePayload>({
-      query: (body) => ({ url: ENDPOINT.MASTER_PIC.CREATE, method: "POST", data: body }),
+      query: (body) => ({ url: ENDPOINT.MASTER_PIC.CREATE, method: "POST", data: body, unique: { url: ENDPOINT.MASTER_PIC.PAGED, fields: ["name"] } }),
       invalidatesTags: [PIC_TAG],
     }),
     updatePic: builder.mutation<PicMutationResponse, PicUpdatePayload>({
-      query: ({ id, ...body }) => ({ url: `${ENDPOINT.MASTER_PIC.DETAIL}/${id}`, method: "PUT", data: body }),
+      query: ({ id, ...body }) => ({ url: `${ENDPOINT.MASTER_PIC.DETAIL}/${id}`, method: "PUT", data: body, unique: { url: ENDPOINT.MASTER_PIC.PAGED, fields: ["name"], id } }),
       invalidatesTags: [PIC_TAG],
     }),
   }),

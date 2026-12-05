@@ -165,6 +165,14 @@ describe("submitOrder", (): void => {
     expect(params.navigate).toHaveBeenCalledWith("/document/quotation");
   });
 
+  it("should stay on the form with the reason when the backend rejects the order", async (): Promise<void> => {
+    const rejected = { unwrap: jest.fn().mockResolvedValue({ status: false, data: null, messages: ["Stock is not enough."] }) };
+    const params = buildParams({ createOrder: jest.fn().mockReturnValue(rejected) });
+
+    await expect(submitOrder(params)).rejects.toThrow("Stock is not enough.");
+    expect(params.navigate).not.toHaveBeenCalled();
+  });
+
   it("should update the order when editing and ignore activity log failures", async (): Promise<void> => {
     const params = buildParams({ id: "order-1", createActivityLog: jest.fn().mockReturnValue({ unwrap: jest.fn().mockRejectedValue(new Error("log")) }) });
 

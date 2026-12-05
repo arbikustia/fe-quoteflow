@@ -211,9 +211,13 @@ const _getColumns = (props: InvoiceProps): TableColumn<InvoiceData>[] => {
  * @returns {React.ReactElement | null} State message element
  */
 const _renderListState = (props: InvoiceProps): React.ReactElement | null => {
-  if (props.errorMessage) return <p className="py-10 text-center text-lg text-danger">{props.errorMessage}</p>;
+  if (props.errorMessage) {
+    return <p className="py-10 text-center text-lg text-danger">{props.errorMessage}</p>;
+  }
 
-  if (props.isEmpty) return <p className="py-10 text-center text-lg text-text-secondary">No invoices found.</p>;
+  if (props.isEmpty) {
+    return <p className="py-10 text-center text-lg text-text-secondary">No invoices found.</p>;
+  }
 
   return null;
 };

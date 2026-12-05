@@ -154,9 +154,13 @@ const _renderTableLoading = (columns: TableColumn<ChecklistRow>[]): ReactElement
  * @returns {ReactElement | null} - State message
  */
 const _renderListState = (props: ChecklistListState): ReactElement | null => {
-  if (props.errorMessage) return <p role="alert" className="py-10 text-center text-lg text-danger">{props.errorMessage}</p>;
+  if (props.errorMessage) {
+    return <p role="alert" className="py-10 text-center text-lg text-danger">{props.errorMessage}</p>;
+  }
 
-  if (props.isEmpty) return <p className="py-10 text-center text-lg text-text-secondary">No item checklists found.</p>;
+  if (props.isEmpty) {
+    return <p className="py-10 text-center text-lg text-text-secondary">No item checklists found.</p>;
+  }
 
   return null;
 };

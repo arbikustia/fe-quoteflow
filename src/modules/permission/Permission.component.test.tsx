@@ -14,15 +14,10 @@ describe("PermissionComponent", () => {
   it("should render permission response columns", () => {
     render(<PermissionComponent {...createProps()} />);
 
-    expect(screen.getByText("Menu")).toBeInTheDocument();
-    expect(screen.getByText("Page")).toBeInTheDocument();
-    expect(screen.getByText("URL")).toBeInTheDocument();
-    expect(screen.getByText("Permission")).toBeInTheDocument();
-    expect(screen.getByText("Document")).toBeInTheDocument();
-    expect(screen.getByText("Quotation")).toBeInTheDocument();
-    expect(screen.getByText("/quotation")).toBeInTheDocument();
-    expect(screen.getByText("view")).toBeInTheDocument();
-    expect(screen.getByText("create")).toBeInTheDocument();
+    const texts = ["Menu", "Page", "URL", "Permission", "Document", "Quotation", "/quotation", "view", "create"];
+
+    // Each text appears in the desktop table and in the mobile card
+    texts.forEach((text) => expect(screen.getAllByText(text)).toHaveLength(2));
   });
 
   it("should request user selection before fetching data", () => {

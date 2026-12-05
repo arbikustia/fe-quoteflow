@@ -56,11 +56,11 @@ describe("PaymentCreate util", () => {
     expect(getInvoiceGrandTotal(null)).toBeNull();
   });
 
-  it("should format date string into MM-DD-YYYY 00:00:00 for payment payload", (): void => {
-    expect(formatPaymentPaidAt("2026-10-28")).toBe("10-28-2026 00:00:00");
-    expect(formatPaymentPaidAt("2026-10-28T14:30:00.000Z")).toBe("10-28-2026 00:00:00");
-    expect(formatPaymentPaidAt("2026-05-09")).toBe("05-09-2026 00:00:00");
-    expect(formatPaymentPaidAt("11-03-2026")).toBe("11-03-2026 00:00:00");
+  it("should format date string into YYYY-MM-DD 00:00:00 for payment payload", (): void => {
+    expect(formatPaymentPaidAt("2026-10-28")).toBe("2026-10-28 00:00:00");
+    expect(formatPaymentPaidAt("2026-10-28T14:30:00.000Z")).toBe("2026-10-28 00:00:00");
+    expect(formatPaymentPaidAt("2026-05-09")).toBe("2026-05-09 00:00:00");
+    expect(formatPaymentPaidAt("11-03-2026")).toBe("2026-11-03 00:00:00");
     expect(formatPaymentPaidAt("")).toBe("");
   });
 });

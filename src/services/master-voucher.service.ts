@@ -37,12 +37,12 @@ export const masterVoucherService = apiRtkClient.injectEndpoints({
       transformResponse: (response: VoucherRawResponse): VoucherMutationResponse => normalizeVoucherResponse(response),
     }),
     createVoucher: builder.mutation<VoucherMutationResponse, VoucherCreatePayload>({
-      query: (body) => ({ url: ENDPOINT.MASTER_VOUCHER.CREATE, method: "POST", data: body }),
+      query: (body) => ({ url: ENDPOINT.MASTER_VOUCHER.CREATE, method: "POST", data: body, unique: { url: ENDPOINT.MASTER_VOUCHER.PAGED, fields: ["code"] } }),
       transformResponse: (response: VoucherRawResponse): VoucherMutationResponse => normalizeVoucherResponse(response),
       invalidatesTags: ["Voucher"],
     }),
     updateVoucher: builder.mutation<VoucherMutationResponse, VoucherUpdatePayload>({
-      query: ({ id, ...body }) => ({ url: `${ENDPOINT.MASTER_VOUCHER.DETAIL}/${id}`, method: "PUT", data: body }),
+      query: ({ id, ...body }) => ({ url: `${ENDPOINT.MASTER_VOUCHER.DETAIL}/${id}`, method: "PUT", data: body, unique: { url: ENDPOINT.MASTER_VOUCHER.PAGED, fields: ["code"], id } }),
       transformResponse: (response: VoucherRawResponse): VoucherMutationResponse => normalizeVoucherResponse(response),
       invalidatesTags: ["Voucher"],
     }),

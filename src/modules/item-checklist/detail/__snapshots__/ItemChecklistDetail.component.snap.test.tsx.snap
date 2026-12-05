@@ -327,9 +327,9 @@ exports[`ItemChecklistDetailComponent snapshot ItemChecklistDetailComponent Snap
                   CI20261101210842
                 </h2>
                 <span
-                  class="w-fit rounded-full px-3.5 py-1 text-lg font-semibold bg-background-subtle text-text-secondary"
+                  class="inline-flex rounded-full border border-current px-3 py-1 text-base font-semibold uppercase bg-warning-subtle text-warning-strong"
                 >
-                  Unavailable
+                  Pending
                 </span>
               </div>
               <dl

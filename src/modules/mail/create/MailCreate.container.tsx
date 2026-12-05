@@ -14,9 +14,11 @@ import Layout from "@/app/layout";
  */
 const MailCreateContainer = (): ReactElement => {
   const formState = useMailCreate();
-  const { canCreate } = usePagePermission("/mail");
+  const { canCreate, isLoading } = usePagePermission("/mail");
 
-  if (!canCreate) return <Navigate to="/mail" replace />;
+  if (!isLoading && !canCreate) {
+    return <Navigate to="/mail" replace />;
+  }
 
   return (
     <Layout>

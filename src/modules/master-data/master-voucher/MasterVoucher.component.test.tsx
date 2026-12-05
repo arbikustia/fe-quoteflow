@@ -42,7 +42,7 @@ describe("MasterVoucherComponent", () => {
   it("should render vouchers in the table and mobile cards", () => {
     render(<MasterVoucherComponent {...createProps()} />);
 
-    expect(screen.getByText("Summer Promo")).toBeInTheDocument();
+    expect(screen.getAllByText("Summer Promo")).toHaveLength(2);
     expect(screen.getAllByText("SLABC123")).toHaveLength(2);
     expect(screen.getAllByText("10%")).toHaveLength(2);
   });

@@ -12,6 +12,10 @@ export type UseSidebarCollapse = {
 export const useSidebarCollapse = (): UseSidebarCollapse => {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
 
+  /**
+   * Collapse or expand the sidebar.
+   * @returns {void} - No return value
+   */
   const onToggleSidebarCollapsed = useCallback((): void => {
     setIsSidebarCollapsed((isCollapsed: boolean) => !isCollapsed);
   }, []);

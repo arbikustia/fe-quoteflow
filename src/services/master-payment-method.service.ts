@@ -27,11 +27,11 @@ export const masterPaymentMethodService = apiRtkClient.injectEndpoints({
       providesTags: [PAYMENT_METHOD_TAG],
     }),
     createPaymentMethod: builder.mutation<PaymentMethodMutationResponse, PaymentMethodCreatePayload>({
-      query: (body) => ({ url: ENDPOINT.MASTER_PAYMENT_METHOD.CREATE, method: "POST", data: body }),
+      query: (body) => ({ url: ENDPOINT.MASTER_PAYMENT_METHOD.CREATE, method: "POST", data: body, unique: { url: ENDPOINT.MASTER_PAYMENT_METHOD.PAGED, fields: ["name"] } }),
       invalidatesTags: [PAYMENT_METHOD_TAG],
     }),
     updatePaymentMethod: builder.mutation<PaymentMethodMutationResponse, PaymentMethodUpdatePayload>({
-      query: ({ id, ...body }) => ({ url: `${ENDPOINT.MASTER_PAYMENT_METHOD.DETAIL}/${id}`, method: "PUT", data: body }),
+      query: ({ id, ...body }) => ({ url: `${ENDPOINT.MASTER_PAYMENT_METHOD.DETAIL}/${id}`, method: "PUT", data: body, unique: { url: ENDPOINT.MASTER_PAYMENT_METHOD.PAGED, fields: ["name"], id } }),
       invalidatesTags: [PAYMENT_METHOD_TAG],
     }),
   }),

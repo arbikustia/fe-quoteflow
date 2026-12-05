@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen } from "@/libs/unit-test";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 import Layout from "./layout";

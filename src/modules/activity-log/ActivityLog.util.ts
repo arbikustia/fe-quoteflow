@@ -10,7 +10,9 @@ const MONTH_NAMES = ["jan", "feb", "mar", "apr", "mei", "jun", "jul", "agu", "se
 export const formatActivityDateTime = (createdAt: string): string => {
   const date = new Date(createdAt);
 
-  if (Number.isNaN(date.getTime())) return createdAt;
+  if (Number.isNaN(date.getTime())) {
+    return createdAt;
+  }
 
   return `${date.getDate()} ${MONTH_NAMES[date.getMonth()]} ${date.getFullYear()} ${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
 };

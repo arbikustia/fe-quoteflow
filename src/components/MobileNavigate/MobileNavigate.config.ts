@@ -1,6 +1,5 @@
-import { Icons } from "../Icons";
-
 import type { MobileNavigateItem } from "./MobileNavigate.type";
+import { Icons } from "../Icons";
 
 /**
  * Static mobile navigation items.

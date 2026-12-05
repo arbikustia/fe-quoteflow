@@ -8,9 +8,19 @@ import OrderMenuIcon from "@/assets/icon-order-menu.png";
 import ReportMenuIcon from "@/assets/icon-report-menu.png";
 import ReturnMenuIcon from "@/assets/icon-return-menu.png";
 
-import type { DashboardEquipmentIconKey, DashboardMenuItem, DashboardQueryParams, DashboardRentalStatus, DashboardRevenuePeriodOption, DashboardStatusConfig, DashboardTone, DashboardToneConfig } from "./Dashboard.type";
+import type { DashboardBadgeConfig, DashboardCardSource, DashboardEquipmentIconKey, DashboardMenuItem, DashboardQueryParams, DashboardRentalStatus, DashboardReturnStatus, DashboardRevenuePeriodOption, DashboardStatusConfig, DashboardTone, DashboardToneConfig } from "./Dashboard.type";
 
 export const DASHBOARD_BANNER: string = BannerApp;
+
+/** Name of the data in each card, used by its loading and error state. */
+export const DASHBOARD_CARD_LABELS: Record<DashboardCardSource, string> = {
+  revenueTrend: "pendapatan",
+  rentalStatus: "status rental",
+  ordersPerMonth: "order bulanan",
+  topEquipment: "alat terlaris",
+  utilization: "utilisasi alat",
+  upcomingReturns: "pengembalian",
+};
 
 export const DASHBOARD_MENU_ITEMS: DashboardMenuItem[] = [
   { route: "/order/create", label: "Create Order", icon: OrderMenuIcon, backgroundClassName: "bg-action-primary-subtle" },
@@ -36,8 +46,6 @@ export const DASHBOARD_ACTIVE_VOUCHER_STATUS = 1;
 export const DASHBOARD_ORDER_STATUS = { CANCELLED: 0, ACTIVE: 1, DONE: 2 } as const;
 
 export const DASHBOARD_RETURN_QUERY: DashboardQueryParams = { pageNumber: 1, pageSize: 1000, searchTerm: "" };
-
-export const DASHBOARD_UPCOMING_RETURN_DAYS = 7;
 
 export const DASHBOARD_UPCOMING_RETURN_LIMIT = 5;
 
@@ -70,13 +78,18 @@ export const DASHBOARD_REVENUE_PERIODS: DashboardRevenuePeriodOption[] = [
   { value: "yearly", label: "Tahunan" },
 ];
 
-export const DASHBOARD_STATUS_ORDER: DashboardRentalStatus[] = ["completed", "ongoing", "confirmed", "cancelled"];
+export const DASHBOARD_STATUS_ORDER: DashboardRentalStatus[] = ["completed", "ongoing", "cancelled"];
 
 export const DASHBOARD_STATUS_CONFIG: Record<DashboardRentalStatus, DashboardStatusConfig> = {
-  completed: { label: "Completed", dotClassName: "bg-success", strokeClassName: "stroke-success", badgeClassName: "bg-success-subtle text-success-strong" },
-  ongoing: { label: "Ongoing", dotClassName: "bg-action-primary", strokeClassName: "stroke-action-primary", badgeClassName: "bg-action-primary-subtle text-action-primary" },
-  confirmed: { label: "Confirmed", dotClassName: "bg-warning", strokeClassName: "stroke-warning", badgeClassName: "bg-warning-subtle text-warning-strong" },
-  cancelled: { label: "Cancelled", dotClassName: "bg-danger", strokeClassName: "stroke-danger", badgeClassName: "bg-danger-subtle text-danger-strong" },
+  completed: { label: "Completed", dotClassName: "bg-success", strokeClassName: "stroke-success" },
+  ongoing: { label: "Ongoing", dotClassName: "bg-action-primary", strokeClassName: "stroke-action-primary" },
+  cancelled: { label: "Cancelled", dotClassName: "bg-danger", strokeClassName: "stroke-danger" },
+};
+
+export const DASHBOARD_RETURN_STATUS_CONFIG: Record<DashboardReturnStatus, DashboardBadgeConfig> = {
+  returned: { label: "Returned", badgeClassName: "bg-success-subtle text-success-strong" },
+  ongoing: { label: "Ongoing", badgeClassName: "bg-action-primary-subtle text-action-primary" },
+  overdue: { label: "Overdue", badgeClassName: "bg-danger-subtle text-danger-strong" },
 };
 
 export const DASHBOARD_TONE_CONFIG: Record<DashboardTone, DashboardToneConfig> = {

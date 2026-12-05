@@ -234,3 +234,10 @@ export type FormFieldValue = Parameters<OrderCreateState["onChange"]>[1];
 export type OrderItemField = Parameters<OrderCreateState["onItemChange"]>[1];
 export type OrderItemFieldValue = Parameters<OrderCreateState["onItemChange"]>[2];
 export type VoucherSelection = Parameters<OrderCreateState["onVoucherChange"]>[0];
+
+export type OrderFieldConfig = {
+  field: keyof OrderCreateFormState;
+  label: string;
+  placeholder: string;
+  type?: "text" | "tel";
+};

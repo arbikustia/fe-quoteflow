@@ -3,6 +3,8 @@ import { useCallback, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 
+import { getApiErrorMessage } from "@/libs/ApiRtkServices/apiRequest.util";
+
 import { MASTER_PAYMENT_METHOD_ROUTE } from "../MasterPaymentMethod.config";
 
 import { PAYMENT_METHOD_FORM_MODE_TEXT } from "./MasterPaymentMethodCreate.config";
@@ -45,8 +47,8 @@ const usePaymentMethodSubmission = (params: MasterPaymentMethodCreateParams): Pa
       }
 
       navigate(MASTER_PAYMENT_METHOD_ROUTE.LIST, { state: { successMessage: modeText.successMessage } });
-    } catch {
-      setErrorMessage(modeText.failureMessage);
+    } catch (error) {
+      setErrorMessage(getApiErrorMessage(error, modeText.failureMessage));
     }
   }, [createPaymentMethod, id, mode, navigate, updatePaymentMethod]);
 

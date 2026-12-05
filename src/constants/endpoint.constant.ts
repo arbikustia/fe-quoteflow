@@ -75,9 +75,9 @@ const ENDPOINT = {
   MASTER_EMAIL_SENDER: {
     PAGED: "/api/email-sender/paged",
     BY_ID: "/api/email-sender",
-    ALL: "/api/master-email-sender",
-    CREATE: "/api/master-email-sender",
-    DETAIL: "/api/master-email-sender",
+    ALL: "/api/email-sender",
+    CREATE: "/api/email-sender",
+    DETAIL: "/api/email-sender",
   },
   MAIL: {
     PAGED: "/api/email-history/paged",
@@ -138,6 +138,12 @@ const ENDPOINT = {
   },
   DASHBOARD: {
     CALENDAR: "/api/dashboard/calendar",
+    OVERVIEW: "/api/dashboard/overview",
+    REVENUE_TREND: "/api/dashboard/revenue-trend",
+    RENTAL_STATUS: "/api/dashboard/rental-status",
+    ORDERS_PER_MONTH: "/api/dashboard/orders-per-month",
+    TOP_EQUIPMENT: "/api/dashboard/top-equipment",
+    UPCOMING_RETURNS: "/api/dashboard/upcoming-returns",
   },
 } as const;
 

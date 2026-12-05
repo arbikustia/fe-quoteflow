@@ -4,6 +4,8 @@ import { Provider } from "react-redux";
 
 import "./index.css";
 
+import { NotificationContainer } from "@/components/Notification";
+
 import App from "./App.tsx";
 import { store } from "./store";
 import { ThemeProvider } from "./store/ThemeProvider";
@@ -13,6 +15,7 @@ createRoot(document.getElementById("root")!).render(
     <Provider store={store}>
       <ThemeProvider>
         <App />
+        <NotificationContainer />
       </ThemeProvider>
     </Provider>
   </StrictMode>,

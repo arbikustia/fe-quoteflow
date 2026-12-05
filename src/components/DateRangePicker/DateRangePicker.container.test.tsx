@@ -1,6 +1,6 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@/libs/unit-test";
 
-import { DateRangePicker } from "./DateRangePicker.component";
+import { DateRangePicker } from "./DateRangePicker.container";
 
 describe("DateRangePicker", () => {
   it("should render custom calendar buttons", (): void => {

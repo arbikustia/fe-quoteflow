@@ -12,10 +12,10 @@ import Layout from "@/app/layout";
 import { PageLayout } from "@/app/shared/PageLayout";
 
 const COLUMNS: TableColumn<PermissionRow>[] = [
-  { key: "menu", header: "Menu", render: renderMenu },
-  { key: "page", header: "Page", render: renderPage },
-  { key: "url", header: "URL", render: renderUrl },
-  { key: "permission", header: "Permission", render: renderPermissions },
+  { key: "menu", header: "Menu", render: renderMenu, mobile: { primary: true } },
+  { key: "page", header: "Page", render: renderPage, mobile: { primary: true } },
+  { key: "url", header: "URL", render: renderUrl, mobile: { primary: true } },
+  { key: "permission", header: "Permission", render: renderPermissions, mobile: { primary: true } },
 ];
 
 /**

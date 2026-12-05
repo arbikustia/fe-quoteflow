@@ -1,7 +1,11 @@
 import { useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 
+import { getApiErrorMessage } from "@/libs/ApiRtkServices/apiRequest.util";
+
 import { useMasterActivityLog } from "@/hooks/useMasterActivityLog";
+
+import { notify } from "@/components/Notification";
 
 import type { NoteCard, NoteCreateProps, NoteSubmitContext } from "./Note.type";
 
@@ -25,6 +29,7 @@ const _submitNote = async (context: NoteSubmitContext): Promise<void> => {
 
   if (!plainText) {
     context.setErrorMessage("Note content is required.");
+    notify("error", "Note content is required.");
 
     return;
   }
@@ -57,8 +62,8 @@ const _submitNote = async (context: NoteSubmitContext): Promise<void> => {
     }
 
     context.navigate("/note");
-  } catch {
-    context.setErrorMessage("Unable to save note.");
+  } catch (error) {
+    context.setErrorMessage(getApiErrorMessage(error, "Unable to save note."));
   }
 };
 

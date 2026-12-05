@@ -30,11 +30,11 @@ export const masterProjectService = apiRtkClient.injectEndpoints({
       providesTags: ["Project"],
     }),
     createProject: builder.mutation<ProjectDetailResponse, ProjectCreatePayload>({
-      query: (body) => ({ url: ENDPOINT.MASTER_PROJECT.CREATE, method: "POST", data: body }),
+      query: (body) => ({ url: ENDPOINT.MASTER_PROJECT.CREATE, method: "POST", data: body, unique: { url: ENDPOINT.MASTER_PROJECT.PAGED, fields: ["name"] } }),
       invalidatesTags: ["Project"],
     }),
     updateProject: builder.mutation<ProjectDetailResponse, ProjectUpdatePayload>({
-      query: ({ id, ...body }) => ({ url: `${ENDPOINT.MASTER_PROJECT.DETAIL}/${id}`, method: "PUT", data: body }),
+      query: ({ id, ...body }) => ({ url: `${ENDPOINT.MASTER_PROJECT.DETAIL}/${id}`, method: "PUT", data: body, unique: { url: ENDPOINT.MASTER_PROJECT.PAGED, fields: ["name"], id } }),
       invalidatesTags: ["Project"],
     }),
   }),

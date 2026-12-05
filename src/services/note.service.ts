@@ -6,6 +6,11 @@ import type { NoteApiRecord, NoteCreatePayload, NoteDeletePayload, NoteListRespo
 
 const NOTE_TAG = "Note";
 
+/**
+ * Map an API note to the note used by the UI.
+ * @param {NoteApiRecord} note - API note
+ * @returns {NoteApiRecord} - Note
+ */
 const _mapNote = (note: NoteApiRecord): NoteApiRecord => note;
 
 export const noteService = apiRtkClient.injectEndpoints({

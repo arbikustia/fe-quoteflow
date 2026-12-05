@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 
 import { useMasterActivityLog } from "@/hooks/useMasterActivityLog";
 
+import { notify } from "@/components/Notification";
 import type { SelectOption } from "@/components/Select";
 
 import type {
@@ -24,6 +25,7 @@ import {
   buildItemCategoryMap,
   buildSubmitPayload,
   filterReturnItems,
+  formatReturnDate,
   getActivityName,
   getOrderItems,
   getOrderOptions,
@@ -39,8 +41,11 @@ import { useGetRentalOrderOptionsQuery } from "@/services/rental-order.service";
 import {
   useCreateRentalReturnMutation,
   useGetRentalReturnByIdQuery,
+  useGetRentalReturnsPagedQuery,
   useUpdateRentalReturnMutation,
 } from "@/services/rental-return.service";
+
+const ALL_RETURNS_PARAMS = { pageNumber: 1, pageSize: 1000, searchTerm: "" };
 
 /**
  * Manage return form fields state.
@@ -48,7 +53,7 @@ import {
  */
 export const useReturnFields = (): ReturnFieldsState => {
   const [selectedOrderId, setSelectedOrderId] = useState("");
-  const [returnDate, setReturnDate] = useState("");
+  const [returnDate, setReturnDate] = useState(() => formatReturnDate(new Date()));
   const [returnNotes, setReturnNotes] = useState("");
   const [itemOverrides, setItemOverrides] = useState<ReturnItemOverrides>({});
   const [photoOverrides, setPhotoOverrides] = useState<ReturnPhotoOverrides>(new Map());
@@ -239,6 +244,7 @@ export const useReturnSave = (input: ReturnSaveInput): (() => Promise<void>) => 
 
     if (validationError) {
       fields.setErrorMessage(validationError);
+      notify("error", validationError);
 
       return;
     }
@@ -258,7 +264,10 @@ export const useReturnSave = (input: ReturnSaveInput): (() => Promise<void>) => 
       await submitState.recordActivity(input);
       navigate("/item-return");
     } catch (error) {
-      fields.setErrorMessage(getSaveErrorMessage(error as ReturnSaveError));
+      const message = getSaveErrorMessage(error as ReturnSaveError);
+
+      fields.setErrorMessage(message);
+      notify("error", message);
     } finally {
       photos.guards.saving.current = false;
       fields.setUploadingItemId(null);
@@ -325,6 +334,25 @@ export const useReturnHandlers = (fields: ReturnFieldsState, photos: ReturnPhoto
 };
 
 /**
+ * Build the order change handler, which also tells the user when the order already has a return.
+ * @param {ReturnHandlersState["handleOrderChange"]} onOrderChange - Order change handler of the form
+ * @param {boolean} isEditMode - Whether an existing return is edited
+ * @returns {ReturnHandlersState["handleOrderChange"]} - Order change handler
+ */
+const useReturnOrderChange = (onOrderChange: ReturnHandlersState["handleOrderChange"], isEditMode: boolean): ReturnHandlersState["handleOrderChange"] => {
+  const returnsQuery = useGetRentalReturnsPagedQuery(ALL_RETURNS_PARAMS, { skip: isEditMode });
+  const itemReturns = returnsQuery.data?.status ? returnsQuery.data.data : [];
+
+  return (orderId: string): void => {
+    onOrderChange(orderId);
+
+    if (itemReturns.some((itemReturn) => itemReturn.order_id === orderId)) {
+      notify("warning", "This order already has an item return. Check the Item Return list before adding another one.");
+    }
+  };
+};
+
+/**
  * Manage create and edit item return state.
  * @returns {ReturnCreateFormState} Return form state
  */
@@ -338,6 +366,7 @@ export const useItemReturnCreate = (): ReturnCreateFormState => {
   const photos: ReturnPhotosState = useReturnPhotos(fields, items.orderItems);
   const submitState = useReturnSubmit();
   const handlers = useReturnHandlers(fields, photos, navigate);
+  const handleOrderChange = useReturnOrderChange(handlers.handleOrderChange, isEditMode);
   const handleSave = useReturnSave({ id, source, fields, orderItems: items.orderItems, photos, submitState, navigate });
 
   useReturnInit(id, source, fields);
@@ -346,6 +375,7 @@ export const useItemReturnCreate = (): ReturnCreateFormState => {
     ...photos.view,
     ...items,
     ...handlers,
+    handleOrderChange,
     orderOptions: source.orderOptions,
     isOrdersLoading: source.isOrdersLoading,
     isLoadingInitialData: source.isLoadingInitialData,

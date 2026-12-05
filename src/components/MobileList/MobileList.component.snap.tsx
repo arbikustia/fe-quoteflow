@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { render } from "@/libs/unit-test";
 
 import { MobileList } from "./MobileList.component";
 

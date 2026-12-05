@@ -13,3 +13,18 @@ export type ProfileProps = {
   onCloseLogoutConfirm: () => void;
   onConfirmLogout: () => void;
 };
+
+export type InstallPromptState = {
+  canInstall: boolean;
+  onInstall: () => Promise<void>;
+};
+
+export type InstallChoice = {
+  outcome: "accepted" | "dismissed";
+  platform: string;
+};
+
+export type BeforeInstallPromptEvent = Event & {
+  prompt: () => Promise<void>;
+  userChoice: Promise<InstallChoice>;
+};

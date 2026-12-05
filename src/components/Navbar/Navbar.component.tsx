@@ -1,8 +1,7 @@
 import * as React from "react";
 
-import { Icons } from "../Icons";
-
 import type { NavbarProps } from "./Navbar.type";
+import { Icons } from "../Icons";
 
 /**
  * Render Navbar Component.

@@ -10,6 +10,7 @@ import type { OrderItemPayload } from "../Order.type";
 import type {
   OrderCreateFormState,
   OrderCreateProps,
+  OrderFieldConfig,
   OrderItemOption,
   OrderProjectOption,
   SelectOption,
@@ -26,7 +27,9 @@ const RUPIAH_FORMATTER = new Intl.NumberFormat("id-ID");
  * @returns {string} Formatted date.
  */
 const _formatReviewDate = (value?: string): string => {
-  if (!value) return "-";
+  if (!value) {
+    return "-";
+  }
 
   const date = new Date(value);
 
@@ -294,17 +297,12 @@ const _renderDateRange = (props: OrderCreateProps): React.ReactElement => {
 /**
  * Render a form input field.
  * @param {OrderCreateProps} props - Component properties.
- * @param {OrderCreateFormState} config - Field configuration.
+ * @param {OrderFieldConfig} config - Field configuration.
  * @returns {React.ReactElement} Rendered field.
  */
 const _renderField = (
   props: OrderCreateProps,
-  config: {
-    field: keyof OrderCreateFormState;
-    label: string;
-    placeholder: string;
-    type?: "text" | "tel";
-  },
+  config: OrderFieldConfig,
 ): React.ReactElement => {
   /**
    * Handle input change.
@@ -981,9 +979,13 @@ const _getStepTabClass = (
   step: number,
   hasError: boolean,
 ): string => {
-  if (hasError) return "text-danger";
+  if (hasError) {
+    return "text-danger";
+  }
 
-  if (step === index + 1) return "font-semibold text-text-primary";
+  if (step === index + 1) {
+    return "font-semibold text-text-primary";
+  }
 
   return "font-normal text-text-secondary";
 };
@@ -1528,6 +1530,7 @@ const _renderReviewProjectSection = (
   const projectItems = props.form.rental_transaction_items.filter(
     (item) => item.project_id === project.id,
   );
+  const itemCount = projectItems.filter((item) => item.item_id !== project.id).length;
 
   return (
     <section key={project.id} className="border-b border-border-default py-3">
@@ -1536,7 +1539,7 @@ const _renderReviewProjectSection = (
           {project.name}
         </h4>
         <span className="shrink-0 text-lg font-semibold text-text-secondary lg:text-lg">
-          {projectItems.length} items
+          {itemCount} items
         </span>
       </div>
       <div className="divide-y divide-border-default">

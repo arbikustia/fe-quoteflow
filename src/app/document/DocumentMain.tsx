@@ -36,6 +36,10 @@ const _getDocumentIllustration = (path: string): string => {
  * @returns {ReactElement} Document navigation card
  */
 const _renderDocumentCard = (item: MasterNavigationItem, onNavigate: (path: string) => void): ReactElement => {
+  /**
+   * Open the document page of this card.
+   * @returns {void} - No return value
+   */
   const handleClick = (): void => onNavigate(item.path);
   const illustration = _getDocumentIllustration(item.path);
 
@@ -79,7 +83,18 @@ const DocumentMain = (): ReactElement => {
   const navigate = useNavigate();
   const isIllustrationsLoaded = useDocumentIllustrationsLoaded();
   const skeletonKeys = DOCUMENT_ITEMS.map((_item, index) => index);
+
+  /**
+   * Open a document page.
+   * @param {string} path - Document route
+   * @returns {void} - No return value
+   */
   const navigateToDocument = (path: string): void => { void navigate(path); };
+
+  /**
+   * Return to the dashboard.
+   * @returns {void} - No return value
+   */
   const navigateBack = (): void => { void navigate("/home"); };
 
   return (

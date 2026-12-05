@@ -2,6 +2,8 @@ import type { ChangeEvent } from "react";
 import { useCallback, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+import { notify } from "@/components/Notification";
+
 import { MASTER_VOUCHER_CONFIG, MASTER_VOUCHER_ROUTE, VOUCHER_DOWNLOAD_FAILED_MESSAGE } from "./MasterVoucher.config";
 import type {
   MasterVoucherController,
@@ -98,7 +100,7 @@ const useVoucherNavigation = (): VoucherNavigation => {
  * @returns {void}
  */
 const _alertDownloadFailure = (): void => {
-  window.alert(VOUCHER_DOWNLOAD_FAILED_MESSAGE);
+  notify("error", VOUCHER_DOWNLOAD_FAILED_MESSAGE);
 };
 
 /**

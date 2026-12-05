@@ -217,3 +217,8 @@ export type QuotationApprovalState = {
   closeConfirm: () => void;
   approve: () => Promise<void>;
 };
+
+export type ApprovalPresentation = {
+  approveLabel: string;
+  isApproved: boolean;
+};

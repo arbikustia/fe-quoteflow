@@ -31,11 +31,11 @@ export const emailSenderService = apiRtkClient.injectEndpoints({
       providesTags: [EMAIL_SENDER_TAG],
     }),
     createEmailSender: builder.mutation<EmailSenderMutationResponse, EmailSenderCreatePayload>({
-      query: (body) => ({ url: ENDPOINT.MASTER_EMAIL_SENDER.CREATE, method: "POST", data: body }),
+      query: (body) => ({ url: ENDPOINT.MASTER_EMAIL_SENDER.CREATE, method: "POST", data: body, unique: { url: ENDPOINT.MASTER_EMAIL_SENDER.PAGED, fields: ["email"] } }),
       invalidatesTags: [EMAIL_SENDER_TAG],
     }),
     updateEmailSender: builder.mutation<EmailSenderMutationResponse, EmailSenderUpdatePayload>({
-      query: ({ id, ...body }) => ({ url: `${ENDPOINT.MASTER_EMAIL_SENDER.DETAIL}/${id}`, method: "PUT", data: body }),
+      query: ({ id, ...body }) => ({ url: `${ENDPOINT.MASTER_EMAIL_SENDER.DETAIL}/${id}`, method: "PUT", data: body, unique: { url: ENDPOINT.MASTER_EMAIL_SENDER.PAGED, fields: ["email"], id } }),
       invalidatesTags: [EMAIL_SENDER_TAG],
     }),
   }),

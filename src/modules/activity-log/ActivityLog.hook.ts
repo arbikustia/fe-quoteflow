@@ -1,9 +1,23 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import type { ActivityLogData, ActivityLogNavigation, ActivityLogPageData, ActivityLogPagination } from "./ActivityLog.type";
+import type { ActivityLogData, ActivityLogListResponse, ActivityLogNavigation, ActivityLogPageData, ActivityLogPagination } from "./ActivityLog.type";
 
 import { mapActivityLog, useGetActivityLogsQuery } from "@/services/activity-log.service";
+
+/**
+ * Get the activity log error message.
+ * @param {boolean} hasError - Whether the request failed
+ * @param {ActivityLogListResponse} [response] - Activity log response
+ * @returns {string | null} - Error message
+ */
+const _getErrorMessage = (hasError: boolean, response?: ActivityLogListResponse): string | null => {
+  if (response && !response.status) {
+    return response.messages.join(" ") || "Activity log data is unavailable.";
+  }
+
+  return hasError ? "Unable to load activity logs." : null;
+};
 
 /**
  * Fetch activity logs and expose pagination state.
@@ -22,11 +36,7 @@ export const useActivityLogPagination = (): ActivityLogPagination => {
     totalCount: response?.total_count ?? 0,
   };
   const paginatedData: ActivityLogData[] = pageData.paginatedData;
-  let errorMessage: string | null = null;
-
-  if (query.error) errorMessage = "Unable to load activity logs.";
-
-  if (response && !response.status) errorMessage = response.messages.join(" ") || "Activity log data is unavailable.";
+  const errorMessage = _getErrorMessage(Boolean(query.error), response);
 
   /**
    * Change activity log page.

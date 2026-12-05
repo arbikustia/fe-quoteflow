@@ -1,16 +1,17 @@
 import * as React from "react";
 
-import categoryIllustration from "../../../assets/category-illustration.png";
-import customerIllustration from "../../../assets/customer-illustration.png";
-import emailSenderIllustration from "../../../assets/email-sender-illustration.webp";
-import itemIllustration from "../../../assets/item-illustration.png";
-import paymentMethodIllustration from "../../../assets/payment-method-illustration.png";
-import picIllustration from "../../../assets/pic-illustration.png";
-import projectIllustration from "../../../assets/project-illustration.png";
-import roleIllustration from "../../../assets/role-illustration.png";
-import userIllustration from "../../../assets/user-illustration.png";
-import voucherIllustration from "../../../assets/voucher-illustration.png";
-import { MASTER_DATA_ITEMS } from "../../../components/Sidebar/Sidebar.config";
+import { MASTER_DATA_ITEMS } from "@/components/Sidebar/Sidebar.config";
+
+import categoryIllustration from "@/assets/category-illustration.png";
+import customerIllustration from "@/assets/customer-illustration.png";
+import emailSenderIllustration from "@/assets/email-sender-illustration.webp";
+import itemIllustration from "@/assets/item-illustration.png";
+import paymentMethodIllustration from "@/assets/payment-method-illustration.png";
+import picIllustration from "@/assets/pic-illustration.png";
+import projectIllustration from "@/assets/project-illustration.png";
+import roleIllustration from "@/assets/role-illustration.png";
+import userIllustration from "@/assets/user-illustration.png";
+import voucherIllustration from "@/assets/voucher-illustration.png";
 
 import type { MasterMainCardProps } from "./MasterMain.type";
 

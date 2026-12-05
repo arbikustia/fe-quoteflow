@@ -56,7 +56,9 @@ const _renderNoteCard = (note: NoteCard, onOpen: (note: NoteCard) => void, onEdi
     tabIndex={0}
     onClick={(): void => onOpen(note)}
     onKeyDown={(event): void => {
-      if (event.key === "Enter" || event.key === " ") onOpen(note);
+      if (event.key === "Enter" || event.key === " ") {
+        onOpen(note);
+      }
     }}
     className="group relative flex h-60 min-w-0 cursor-pointer flex-col overflow-visible rounded-3xl border border-border-default bg-background-surface text-left shadow-xs transition-all duration-200 hover:border-action-primary/60 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring lg:h-[296px] lg:rounded-3xl"
   >
@@ -126,7 +128,7 @@ export const NoteComponent = (props: NoteProps): ReactElement => (
     <PageLayout title="Note" subtitle="Create and manage notes for quick operational reference." mobileHeaderClassName="px-0" mobileTitleClassName="text-4xl" showBackButton={false}>
       {_renderNoteGrid(props)}
     </PageLayout>
-    {props.errorMessage && <AlertComponent type="error" message={props.errorMessage} toast closable />}
+    {props.errorMessage && <AlertComponent type="error" message={props.errorMessage} />}
     {_renderNoteModal(props)}
     {_renderDeleteModal(props)}
   </Layout>

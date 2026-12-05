@@ -2,6 +2,8 @@ import type { SyntheticEvent } from "react";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
+import { getApiErrorMessage } from "@/libs/ApiRtkServices/apiRequest.util";
+
 import type { QuotationUpdateResponse } from "../Quotation.type";
 
 import type { QuotationStatusFormProps } from "./QuotationStatus.type";
@@ -16,9 +18,13 @@ import { useApproveQuotationMutation, useGetQuotationByIdQuery } from "@/service
  * @returns {string | null} Query error message
  */
 const _getQueryError = (id: string | undefined, hasError: boolean, hasInvalidData: boolean): string | null => {
-  if (!id) return "Quotation ID is unavailable.";
+  if (!id) {
+    return "Quotation ID is unavailable.";
+  }
 
-  if (hasError || hasInvalidData) return "Unable to load quotation data.";
+  if (hasError || hasInvalidData) {
+    return "Unable to load quotation data.";
+  }
 
   return null;
 };
@@ -31,9 +37,13 @@ const _getQueryError = (id: string | undefined, hasError: boolean, hasInvalidDat
  * @returns {string | null} Validation error message
  */
 const _getSubmitError = (id: string | undefined, hasQuotation: boolean, isApproved: boolean): string | null => {
-  if (!id || !hasQuotation) return "Quotation data is unavailable.";
+  if (!id || !hasQuotation) {
+    return "Quotation data is unavailable.";
+  }
 
-  if (!isApproved) return "Approve this quotation before submitting.";
+  if (!isApproved) {
+    return "Approve this quotation before submitting.";
+  }
 
   return null;
 };
@@ -44,7 +54,9 @@ const _getSubmitError = (id: string | undefined, hasQuotation: boolean, isApprov
  * @returns {string | null} Response error message
  */
 const _getResponseError = (response: QuotationUpdateResponse): string | null => {
-  if (response.status) return null;
+  if (response.status) {
+    return null;
+  }
 
   return response.messages.join(" ") || "Unable to update quotation status.";
 };
@@ -69,7 +81,7 @@ const _submitApproval = async (
  * @param {boolean} hasQuotation - Quotation presence
  * @param {boolean} isApproved - Approval state
  * @param {string} [id] - Quotation ID
- * @returns {{errorMessage: string | null; isSubmitting: boolean; handleSubmit: (event: SyntheticEvent<HTMLFormElement>) => Promise<void>}} Submission state
+ * @returns {Pick<QuotationStatusFormProps, "errorMessage" | "isSubmitting" | "handleSubmit">} Submission state
  */
 const useQuotationStatusSubmit = (
   hasQuotation: boolean,
@@ -100,9 +112,11 @@ const useQuotationStatusSubmit = (
 
       setErrorMessage(responseError);
 
-      if (!responseError) void navigate("/document/invoice", { state: { successMessage: "Quotation approved successfully." } });
-    } catch {
-      setErrorMessage("Unable to update quotation status.");
+      if (!responseError) {
+        void navigate("/document/invoice", { state: { successMessage: "Quotation approved successfully." } });
+      }
+    } catch (error) {
+      setErrorMessage(getApiErrorMessage(error, "Unable to update quotation status."));
     }
   };
 

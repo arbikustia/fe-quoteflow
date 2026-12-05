@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { render } from '@/libs/unit-test';
 
 import { LoginPageComponent } from './LoginPage.component';
 
@@ -9,6 +9,8 @@ it('LoginPageComponent matches snapshot', () => {
       password="password"
       isPasswordVisible={false}
       isRemembered
+      isSubmitting={false}
+      errorMessage={null}
       onIdentifierChange={jest.fn()}
       onPasswordChange={jest.fn()}
       onTogglePasswordVisibility={jest.fn()}

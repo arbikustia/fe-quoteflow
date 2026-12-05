@@ -74,7 +74,9 @@ export const hasItemQtyWithinStock = (
   items.every((item) => {
     const option = options.find((entry) => entry.id === item.item_id);
 
-    if (!option || option.stock === null) return true;
+    if (!option || option.stock === null) {
+      return true;
+    }
 
     return item.qty <= option.stock;
   });
@@ -360,11 +362,17 @@ export const buildEditForm = (order: ApiRentalTransactionDetail): OrderCreateFor
 export const validateOrderStep = (step: number, form: OrderCreateFormState, options: OrderOptionsState): OrderStepValidation => {
   const isHandover = Boolean(options.orderTypes.find((orderType) => orderType.id === form.order_type_id)?.is_handover);
 
-  if (step === 1 && !isOrderInformationValid(form, isHandover)) return { isValid: false, section: "information", message: "Please complete all required Order Information fields." };
+  if (step === 1 && !isOrderInformationValid(form, isHandover)) {
+    return { isValid: false, section: "information", message: "Please complete all required Order Information fields." };
+  }
 
-  if (step === 2 && !hasSelectedOrderItem(form.rental_transaction_items)) return { isValid: false, section: "items", message: "Please select at least one item." };
+  if (step === 2 && !hasSelectedOrderItem(form.rental_transaction_items)) {
+    return { isValid: false, section: "items", message: "Please select at least one item." };
+  }
 
-  if (step === 2 && !hasItemQtyWithinStock(form.rental_transaction_items, options.items)) return { isValid: false, section: "items", message: "Item quantity cannot exceed available stock." };
+  if (step === 2 && !hasItemQtyWithinStock(form.rental_transaction_items, options.items)) {
+    return { isValid: false, section: "items", message: "Item quantity cannot exceed available stock." };
+  }
 
   return { isValid: true };
 };

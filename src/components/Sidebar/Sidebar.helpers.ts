@@ -93,18 +93,29 @@ export const getNavigationSectionsForRole = (
   items: section.items,
 }));
 
+/**
+ * Keep only the menu items the user may view.
+ * @param {NavigationSection[]} sections - Sidebar sections
+ * @param {PermissionRow[]} rows - Permissions of the user
+ * @returns {NavigationSection[]} - Sections with visible items
+ */
 export const filterNavigationByPermission = (sections: NavigationSection[], rows: PermissionRow[]): NavigationSection[] => sections.map((section) => ({
   ...section,
   items: section.items.map((item) => {
     if (!item.children) {
-      if (!item.path) return item;
+      if (!item.path) {
+        return item;
+      }
       const row = rows.find((r) => r.url === item.path);
+
       return row?.permission.includes("view") ? item : null;
     }
     const filteredChildren = item.children.filter((child) => {
       const row = rows.find((r) => r.url === child.path);
+
       return row?.permission.includes("view");
     });
+
     return filteredChildren.length > 0 ? { ...item, children: filteredChildren } : null;
   }).filter((item): item is NavigationItem => item !== null),
 }));

@@ -2,7 +2,7 @@ import LogoMark from "@/assets/logo.png";
 
 import type { ApiInvoice } from "@/modules/invoice/Invoice.type";
 import { MAIL_CONFIG } from "@/modules/mail/Mail.config";
-import type { MailTemplate, MailTemplateContent } from "@/modules/mail/Mail.type";
+import type { MailDocument, MailTemplate, MailTemplateContent } from "@/modules/mail/Mail.type";
 import { formatCurrency } from "@/modules/quotation/detail/QuotationDetail.util";
 import type { ApiQuotation } from "@/modules/quotation/Quotation.type";
 
@@ -88,7 +88,9 @@ const _shortDate = (value?: string): string => (value ? new Date(value).toLocale
 const _renderSummaryRows = (rows: [string, string][]): string => {
   const visibleRows = rows.filter(([, value]) => Boolean(value));
 
-  if (!visibleRows.length) return "";
+  if (!visibleRows.length) {
+    return "";
+  }
 
   return [
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 0;border-top:1px solid #E5E7EB;font-family:${FONT};font-size:13px;color:${TEXT};">`,
@@ -139,10 +141,10 @@ const _renderInvoiceSummary = (invoice: ApiInvoice): string => {
 /**
  * Render the white content area with the composed body and document summary.
  * @param {string} body - Escaped compose body
- * @param {{ quotation?: ApiQuotation; invoice?: ApiInvoice }} document - Selected document
+ * @param {MailDocument} document - Selected document
  * @returns {string} Content markup
  */
-const _renderBody = (body: string, document: { quotation?: ApiQuotation; invoice?: ApiInvoice }): string => {
+const _renderBody = (body: string, document: MailDocument): string => {
   let summary = "";
 
   if (document.invoice) {

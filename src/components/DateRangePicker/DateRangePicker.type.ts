@@ -38,8 +38,10 @@ export type DateRangeFieldProps = {
 };
 
 export type DateRangePickerState = {
-  activeField: "start" | "end" | null;
-  visibleMonth: Date;
-  setActiveField: (field: "start" | "end" | null) => void;
-  setVisibleMonth: (date: Date) => void;
+  isOpenStart: boolean;
+  isOpenEnd: boolean;
+  onOpenStartChange: (isOpen: boolean) => void;
+  onOpenEndChange: (isOpen: boolean) => void;
 };
+
+export type DateRangePickerComponentProps = DateRangePickerProps & DateRangePickerState;

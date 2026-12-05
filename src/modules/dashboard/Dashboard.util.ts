@@ -1,5 +1,7 @@
-import { DASHBOARD_ACTIVE_VOUCHER_STATUS, DASHBOARD_CHART_DAYS, DASHBOARD_DAILY_MAX_BUCKETS, DASHBOARD_DAY_MS, DASHBOARD_DEFAULT_ROLE, DASHBOARD_EQUIPMENT_KEYWORDS, DASHBOARD_MONTH_LABELS, DASHBOARD_ORDER_STATUS, DASHBOARD_RANK_LIMIT, DASHBOARD_STATUS_ORDER, DASHBOARD_UPCOMING_RETURN_DAYS, DASHBOARD_UPCOMING_RETURN_LIMIT, DASHBOARD_WEEKLY_BUCKETS, DASHBOARD_YEARLY_BUCKETS } from "./Dashboard.config";
-import type { DashboardAccess, DashboardAnalytics, DashboardAnalyticsInput, DashboardBucket, DashboardChartDatum, DashboardChartPoint, DashboardChartScale, DashboardChartSummary, DashboardDateRange, DashboardDonutSegment, DashboardEquipmentIconKey, DashboardEquipmentRank, DashboardEquipmentUsage, DashboardItemStock, DashboardItemStockListInput, DashboardKpis, DashboardMenuItem, DashboardOrderItem, DashboardOrderRecord, DashboardRangeBounds, DashboardRentalOrder, DashboardRentalOrderList, DashboardRentalOrderListInput, DashboardRentalStatus, DashboardReturn, DashboardReturnListInput, DashboardRevenuePeriod, DashboardSeriesPoint, DashboardStatusSlice, DashboardUpcomingReturn } from "./Dashboard.type";
+import type { z } from "zod";
+
+import { DASHBOARD_ACTIVE_VOUCHER_STATUS, DASHBOARD_CHART_DAYS, DASHBOARD_DAILY_MAX_BUCKETS, DASHBOARD_DAY_MS, DASHBOARD_DEFAULT_ROLE, DASHBOARD_EQUIPMENT_KEYWORDS, DASHBOARD_MONTH_LABELS, DASHBOARD_ORDER_STATUS, DASHBOARD_RANK_LIMIT, DASHBOARD_STATUS_ORDER, DASHBOARD_WEEKLY_BUCKETS, DASHBOARD_YEARLY_BUCKETS } from "./Dashboard.config";
+import type { DashboardAccess, DashboardAnalytics, DashboardAnalyticsInput, DashboardChartDatum, DashboardChartPoint, DashboardChartScale, DashboardChartSummary, DashboardDateRange, DashboardDonutSegment, DashboardEquipmentIconKey, DashboardEquipmentUsage, DashboardItemStock, DashboardItemStockListInput, DashboardKpis, DashboardMenuItem, DashboardOrderItem, DashboardOrderRecord, DashboardOverviewResponse, DashboardRangeBounds, DashboardRangeParams, DashboardRentalOrder, DashboardRentalOrderList, DashboardRentalOrderListInput, DashboardRentalStatusResponse, DashboardReturn, DashboardReturnListInput, DashboardReturnStatus, DashboardRevenueParams, DashboardRevenuePeriod, DashboardStatusSlice } from "./Dashboard.type";
 import { DashboardItemStockListSchema, DashboardRentalOrderListSchema, DashboardReturnListSchema } from "./Dashboard.type";
 
 import type { ApiVoucher } from "@/modules/master-data/master-voucher/MasterVoucher.type";
@@ -70,7 +72,7 @@ export const _parseDate = (value: string): Date | null => {
     return null;
   }
 
-  const date = new Date(value);
+  const date = new Date(value.replace(" ", "T"));
 
   return Number.isNaN(date.getTime()) ? null : date;
 };
@@ -140,25 +142,6 @@ export const _toRangeBounds = (range: DashboardDateRange): DashboardRangeBounds 
  * @returns {number} - Day count (min 1)
  */
 export const _getDayCount = (bounds: DashboardRangeBounds): number => Math.max(Math.round((_startOfDay(bounds.end).getTime() - _startOfDay(bounds.start).getTime()) / DASHBOARD_DAY_MS) + 1, 1);
-
-/**
- * Build the range of equal length right before the given one.
- * @param {DashboardRangeBounds} bounds - Current range
- * @returns {DashboardRangeBounds} - Previous range
- */
-export const _getPreviousBounds = (bounds: DashboardRangeBounds): DashboardRangeBounds => {
-  const lastDay = _addDays(bounds.start, -1);
-
-  return { start: _addDays(lastDay, -(_getDayCount(bounds) - 1)), end: _endOfDay(lastDay) };
-};
-
-/**
- * Check whether a date falls inside a range.
- * @param {Date | null} date - Date
- * @param {DashboardRangeBounds} bounds - Range bounds
- * @returns {boolean} - True when inside
- */
-export const _isWithin = (date: Date | null, bounds: DashboardRangeBounds): boolean => date !== null && date >= bounds.start && date <= bounds.end;
 
 /**
  * Describe the comparison period of the KPI change.
@@ -247,15 +230,10 @@ export const normalizeOrders = (orders: DashboardRentalOrder[], returns: Dashboa
     const { transaction } = order.invoice.quotation;
 
     return {
-      id: order.id,
-      orderNo: order.order_no,
-      customerName: transaction.customer_name || transaction.customer.name,
-      orderDate: _parseDate(order.order_date) ?? _parseDate(order.created_at),
       startDate: _parseDate(transaction.start_at),
       endDate: _parseDate(transaction.end_at),
       returnDate: returnByOrder.get(order.id) ?? null,
       status: order.status,
-      revenue: order.invoice.grand_total ?? transaction.grand_total,
       items: _getOrderItems(order),
     };
   });
@@ -267,246 +245,6 @@ export const normalizeOrders = (orders: DashboardRentalOrder[], returns: Dashboa
  * @returns {boolean} - True when cancelled
  */
 export const _isCancelled = (record: DashboardOrderRecord): boolean => record.status === DASHBOARD_ORDER_STATUS.CANCELLED;
-
-/**
- * Derive the rental lifecycle status of an order.
- * @param {DashboardOrderRecord} record - Order record
- * @param {Date} now - Reference time
- * @returns {DashboardRentalStatus} - Lifecycle status
- */
-export const _getRentalStatus = (record: DashboardOrderRecord, now: Date): DashboardRentalStatus => {
-  if (_isCancelled(record)) {
-    return "cancelled";
-  }
-
-  if (record.status === DASHBOARD_ORDER_STATUS.DONE || (record.returnDate !== null && record.returnDate <= now)) {
-    return "completed";
-  }
-
-  if (record.startDate && record.startDate > now) {
-    return "confirmed";
-  }
-
-  return "ongoing";
-};
-
-/**
- * Check whether an order is being rented on a day.
- * @param {DashboardOrderRecord} record - Order record
- * @param {Date} day - Day
- * @returns {boolean} - True when the rental covers the day and was not returned before it
- */
-export const _isActiveOn = (record: DashboardOrderRecord, day: Date): boolean => {
-  if (_isCancelled(record) || !record.startDate || !record.endDate) {
-    return false;
-  }
-
-  const dayStart = _startOfDay(day);
-  const returnedBefore = record.returnDate !== null && record.returnDate < dayStart;
-
-  return record.startDate <= _endOfDay(day) && record.endDate >= dayStart && !returnedBefore;
-};
-
-/**
- * Check whether an order is past its return date and still not returned on a day.
- * @param {DashboardOrderRecord} record - Order record
- * @param {Date} day - Reference time
- * @returns {boolean} - True when overdue
- */
-export const _isOverdueOn = (record: DashboardOrderRecord, day: Date): boolean => {
-  if (_isCancelled(record) || record.status === DASHBOARD_ORDER_STATUS.DONE || !record.endDate) {
-    return false;
-  }
-
-  const isReturned = record.returnDate !== null && record.returnDate <= day;
-
-  return record.endDate < day && !isReturned;
-};
-
-/**
- * List the days of a range, keeping at most the last `maxDays`.
- * @param {DashboardRangeBounds} bounds - Range bounds
- * @param {number} maxDays - Maximum days to keep
- * @returns {Date[]} - Day starts, oldest first
- */
-export const _getRangeDays = (bounds: DashboardRangeBounds, maxDays: number): Date[] => {
-  const count = Math.min(_getDayCount(bounds), maxDays);
-  const lastDay = _startOfDay(bounds.end);
-
-  return Array.from({ length: count }, (_, index) => _addDays(lastDay, index - (count - 1)));
-};
-
-/**
- * Compute the percentage change between two values.
- * @param {number} current - Current value
- * @param {number} previous - Previous value
- * @returns {number | null} - Change in percent, null when there is nothing to compare to
- */
-export const _getChangePercent = (current: number, previous: number): number | null => {
-  if (previous === 0) {
-    return current === 0 ? 0 : null;
-  }
-
-  return Math.round(((current - previous) / previous) * 1000) / 10;
-};
-
-/**
- * Sum order revenue (cancelled excluded).
- * @param {DashboardOrderRecord[]} records - Order records
- * @returns {number} - Revenue
- */
-export const _sumRevenue = (records: DashboardOrderRecord[]): number => records.filter((record) => !_isCancelled(record)).reduce((sum, record) => sum + record.revenue, 0);
-
-/**
- * Build the four headline KPIs.
- * @param {DashboardOrderRecord[]} records - Order records
- * @param {DashboardRangeBounds} bounds - Selected range
- * @param {Date} now - Reference time
- * @returns {DashboardKpis} - KPI values, changes and sparklines
- */
-export const _buildKpis = (records: DashboardOrderRecord[], bounds: DashboardRangeBounds, now: Date): DashboardKpis => {
-  const previousBounds = _getPreviousBounds(bounds);
-  const current = records.filter((record) => _isWithin(record.orderDate, bounds));
-  const previous = records.filter((record) => _isWithin(record.orderDate, previousBounds));
-  const elapsedEnd = now < bounds.end && now >= bounds.start ? _endOfDay(now) : bounds.end;
-  const days = _getRangeDays({ start: bounds.start, end: elapsedEnd }, DASHBOARD_DAILY_MAX_BUCKETS);
-  /**
-   *
-   * @param day
-   */
-  /**
-   * Keep the in-range orders placed on a day.
-   * @param {Date} day - Day
-   * @returns {DashboardOrderRecord[]} - Orders of that day
-   */
-  const ordersOn = (day: Date): DashboardOrderRecord[] => current.filter((record) => record.orderDate !== null && isSameDay(record.orderDate, day));
-
-  return {
-    revenue: {
-      value: _sumRevenue(current),
-      changePercent: _getChangePercent(_sumRevenue(current), _sumRevenue(previous)),
-      sparkline: days.map((day) => _sumRevenue(ordersOn(day))),
-    },
-    orders: {
-      value: current.length,
-      changePercent: _getChangePercent(current.length, previous.length),
-      sparkline: days.map((day) => ordersOn(day).length),
-    },
-    activeRentals: {
-      value: records.filter((record) => _getRentalStatus(record, now) === "ongoing").length,
-      changePercent: null,
-      sparkline: days.map((day) => records.filter((record) => _isActiveOn(record, day)).length),
-    },
-    overdueReturns: {
-      value: records.filter((record) => _isOverdueOn(record, now)).length,
-      changePercent: null,
-      sparkline: days.map((day) => records.filter((record) => _isOverdueOn(record, _endOfDay(day))).length),
-    },
-  };
-};
-
-/**
- * Build one bucket per month from January to the anchor month.
- * @param {Date} anchor - Last day of the chart
- * @returns {DashboardBucket[]} - Monthly buckets
- */
-export const _getMonthBuckets = (anchor: Date): DashboardBucket[] => Array.from({ length: anchor.getMonth() + 1 }, (_, month) => ({
-  label: DASHBOARD_MONTH_LABELS[month],
-  start: new Date(anchor.getFullYear(), month, 1),
-  end: _endOfDay(new Date(anchor.getFullYear(), month + 1, 0)),
-}));
-
-/**
- * Build the time buckets of the revenue chart.
- * @param {DashboardRevenuePeriod} period - Chart granularity
- * @param {DashboardRangeBounds} bounds - Selected range (its end anchors the chart)
- * @returns {DashboardBucket[]} - Buckets, oldest first
- */
-export const _getRevenueBuckets = (period: DashboardRevenuePeriod, bounds: DashboardRangeBounds): DashboardBucket[] => {
-  const anchor = _startOfDay(bounds.end);
-
-  switch (period) {
-    case "daily":
-      return _getRangeDays(bounds, DASHBOARD_DAILY_MAX_BUCKETS).map((day) => ({
-        label: `${day.getDate()} ${DASHBOARD_MONTH_LABELS[day.getMonth()]}`,
-        start: day,
-        end: _endOfDay(day),
-      }));
-    case "weekly":
-      return Array.from({ length: DASHBOARD_WEEKLY_BUCKETS }, (_, index) => {
-        const weekEnd = _addDays(anchor, -7 * (DASHBOARD_WEEKLY_BUCKETS - 1 - index));
-        const weekStart = _addDays(weekEnd, -6);
-
-        return { label: `${weekStart.getDate()} ${DASHBOARD_MONTH_LABELS[weekStart.getMonth()]}`, start: weekStart, end: _endOfDay(weekEnd) };
-      });
-    case "monthly":
-      return _getMonthBuckets(anchor);
-    case "yearly":
-      return Array.from({ length: DASHBOARD_YEARLY_BUCKETS }, (_, index) => {
-        const year = anchor.getFullYear() - (DASHBOARD_YEARLY_BUCKETS - 1 - index);
-
-        return { label: String(year), start: new Date(year, 0, 1), end: _endOfDay(new Date(year, 11, 31)) };
-      });
-    default: {
-      const exhaustive: never = period;
-
-      return exhaustive;
-    }
-  }
-};
-
-/**
- * Build the revenue series for the selected granularity.
- * @param {DashboardOrderRecord[]} records - Order records
- * @param {DashboardRevenuePeriod} period - Chart granularity
- * @param {DashboardRangeBounds} bounds - Selected range
- * @returns {DashboardSeriesPoint[]} - Revenue per bucket
- */
-export const _buildRevenueSeries = (records: DashboardOrderRecord[], period: DashboardRevenuePeriod, bounds: DashboardRangeBounds): DashboardSeriesPoint[] => _getRevenueBuckets(period, bounds).map((bucket) => ({
-  label: bucket.label,
-  value: _sumRevenue(records.filter((record) => _isWithin(record.orderDate, bucket))),
-}));
-
-/**
- * Count orders per month from January to the range end month.
- * @param {DashboardOrderRecord[]} records - Order records
- * @param {DashboardRangeBounds} bounds - Selected range
- * @returns {DashboardSeriesPoint[]} - Orders per month
- */
-export const _buildMonthlyOrders = (records: DashboardOrderRecord[], bounds: DashboardRangeBounds): DashboardSeriesPoint[] => _getMonthBuckets(_startOfDay(bounds.end)).map((bucket) => ({
-  label: bucket.label,
-  value: records.filter((record) => _isWithin(record.orderDate, bucket)).length,
-}));
-
-/**
- * Distribute orders over the rental lifecycle statuses.
- * @param {DashboardOrderRecord[]} records - Orders in the selected range
- * @param {Date} now - Reference time
- * @returns {DashboardStatusSlice[]} - One slice per status
- */
-export const _buildStatusSlices = (records: DashboardOrderRecord[], now: Date): DashboardStatusSlice[] => DASHBOARD_STATUS_ORDER.map((status) => {
-  const count = records.filter((record) => _getRentalStatus(record, now) === status).length;
-
-  return { status, count, percent: records.length > 0 ? Math.round((count / records.length) * 1000) / 10 : 0 };
-});
-
-/**
- * Rank equipment by rented quantity.
- * @param {DashboardOrderRecord[]} records - Orders in the selected range
- * @returns {DashboardEquipmentRank[]} - Most rented equipment
- */
-export const _buildTopEquipment = (records: DashboardOrderRecord[]): DashboardEquipmentRank[] => {
-  const totals = new Map<string, number>();
-
-  records.filter((record) => !_isCancelled(record)).forEach((record) => {
-    record.items.forEach((item) => totals.set(item.name, (totals.get(item.name) ?? 0) + item.qty));
-  });
-
-  return [...totals.entries()]
-    .map(([name, qty]) => ({ name, qty }))
-    .sort((first, second) => second.qty - first.qty)
-    .slice(0, DASHBOARD_RANK_LIMIT);
-};
 
 /**
  * Count the days a rental overlaps a range.
@@ -528,13 +266,14 @@ export const _getOverlapDays = (record: DashboardOrderRecord, bounds: DashboardR
 };
 
 /**
- * Compute how much of each item's stock was rented during the range.
+ * Compute how much of each item's stock was rented during the range (no dashboard endpoint covers this).
  * @param {DashboardOrderRecord[]} records - Order records
  * @param {DashboardItemStock[]} items - Item stocks
- * @param {DashboardRangeBounds} bounds - Selected range
+ * @param {DashboardDateRange} range - Selected range
  * @returns {DashboardEquipmentUsage[]} - Most utilized equipment
  */
-export const _buildUtilization = (records: DashboardOrderRecord[], items: DashboardItemStock[], bounds: DashboardRangeBounds): DashboardEquipmentUsage[] => {
+export const buildUtilization = (records: DashboardOrderRecord[], items: DashboardItemStock[], range: DashboardDateRange): DashboardEquipmentUsage[] => {
+  const bounds = _toRangeBounds(range);
   const dayCount = _getDayCount(bounds);
   const rentals = records.filter((record) => !_isCancelled(record));
 
@@ -557,51 +296,156 @@ export const _buildUtilization = (records: DashboardOrderRecord[], items: Dashbo
 };
 
 /**
- * List rentals due back within the next days.
- * @param {DashboardOrderRecord[]} records - Order records
- * @param {Date} now - Reference time
- * @returns {DashboardUpcomingReturn[]} - Upcoming returns, soonest first
+ * Parse a dashboard endpoint response; an unreadable one becomes the schema defaults (`status: false`).
+ * @param {TSchema} schema - Response schema
+ * @param {z.input<TSchema>} [rawData] - Raw response, undefined while the query is loading
+ * @returns {z.infer<TSchema>} - Parsed response
  */
-export const _buildUpcomingReturns = (records: DashboardOrderRecord[], now: Date): DashboardUpcomingReturn[] => {
-  const limit = _endOfDay(_addDays(now, DASHBOARD_UPCOMING_RETURN_DAYS));
+export const parseResponse = <TSchema extends z.ZodType>(schema: TSchema, rawData?: z.input<TSchema>): z.infer<TSchema> => {
+  const result = schema.safeParse(rawData ?? {});
 
-  return records
-    .filter((record) => record.endDate !== null && record.endDate >= now && record.endDate <= limit)
-    .map((record) => ({ record, status: _getRentalStatus(record, now) }))
-    .filter(({ status }) => status === "ongoing" || status === "confirmed")
-    .sort((first, second) => (first.record.endDate?.getTime() ?? 0) - (second.record.endDate?.getTime() ?? 0))
-    .slice(0, DASHBOARD_UPCOMING_RETURN_LIMIT)
-    .map(({ record, status }) => ({
-      id: record.id,
-      orderNo: record.orderNo,
-      customerName: record.customerName,
-      equipment: [...new Set(record.items.map((item) => item.name))].join(", ") || "-",
-      startDate: _formatDisplayDate(record.startDate),
-      endDate: _formatDisplayDate(record.endDate),
-      status,
-    }));
+  return result.success ? result.data : schema.parse({});
 };
 
 /**
- * Build every desktop dashboard figure from normalized data.
- * @param {DashboardAnalyticsInput} input - Orders, item stocks, range, revenue granularity and reference time
+ * Convert the selected range to dashboard query params.
+ * @param {DashboardDateRange} range - Selected range
+ * @returns {DashboardRangeParams} - `dateFrom` / `dateTo`
+ */
+export const toRangeParams = (range: DashboardDateRange): DashboardRangeParams => ({ dateFrom: range.startDate, dateTo: range.endDate });
+
+/**
+ * Widen the range so each revenue tab shows its usual history, anchored at the range end.
+ * @param {DashboardDateRange} range - Selected range
+ * @param {DashboardRevenuePeriod} period - Chart granularity
+ * @returns {DashboardRevenueParams} - Revenue trend query params
+ */
+export const getRevenueParams = (range: DashboardDateRange, period: DashboardRevenuePeriod): DashboardRevenueParams => {
+  const bounds = _toRangeBounds(range);
+  const anchor = _startOfDay(bounds.end);
+
+  switch (period) {
+    case "daily": {
+      const earliest = _addDays(anchor, -(DASHBOARD_DAILY_MAX_BUCKETS - 1));
+
+      return { period, dateFrom: _toDateKey(bounds.start > earliest ? bounds.start : earliest), dateTo: range.endDate };
+    }
+    case "weekly": {
+      // The API buckets weeks from Monday; start on one so the first bucket is a full week.
+      const monday = _addDays(anchor, -((anchor.getDay() + 6) % 7));
+
+      return { period, dateFrom: _toDateKey(_addDays(monday, -7 * (DASHBOARD_WEEKLY_BUCKETS - 1))), dateTo: range.endDate };
+    }
+    case "monthly":
+      return { period, dateFrom: _toDateKey(new Date(anchor.getFullYear(), 0, 1)), dateTo: range.endDate };
+    case "yearly":
+      return { period, dateFrom: _toDateKey(new Date(anchor.getFullYear() - (DASHBOARD_YEARLY_BUCKETS - 1), 0, 1)), dateTo: range.endDate };
+    default: {
+      const exhaustive: never = period;
+
+      return exhaustive;
+    }
+  }
+};
+
+/**
+ * Label a revenue point by its period start.
+ * @param {Date | null} start - Period start
+ * @param {DashboardRevenuePeriod} period - Chart granularity
+ * @returns {string} - "1 Nov", "Nov" or "2026"; "-" when missing
+ */
+export const _getRevenueLabel = (start: Date | null, period: DashboardRevenuePeriod): string => {
+  if (!start) {
+    return "-";
+  }
+
+  switch (period) {
+    case "daily":
+    case "weekly":
+      return `${start.getDate()} ${DASHBOARD_MONTH_LABELS[start.getMonth()]}`;
+    case "monthly":
+      return DASHBOARD_MONTH_LABELS[start.getMonth()];
+    case "yearly":
+      return String(start.getFullYear());
+    default: {
+      const exhaustive: never = period;
+
+      return exhaustive;
+    }
+  }
+};
+
+/**
+ * Map the overview response to the four KPIs.
+ * @param {DashboardOverviewResponse} overview - Overview response
+ * @returns {DashboardKpis} - KPI values, changes and sparklines
+ */
+export const _mapKpis = (overview: DashboardOverviewResponse): DashboardKpis => {
+  const { total_revenue: revenue, total_orders: orders, active_rentals: activeRentals, overdue_returns: overdueReturns } = overview.data;
+
+  return {
+    revenue: { value: revenue.value, changePercent: revenue.change_percent, sparkline: revenue.trend },
+    orders: { value: orders.value, changePercent: orders.change_percent, sparkline: orders.trend },
+    activeRentals: { value: activeRentals, changePercent: null, sparkline: [] },
+    overdueReturns: { value: overdueReturns, changePercent: null, sparkline: [] },
+  };
+};
+
+/**
+ * Map the rental status response to the donut slices, in display order.
+ * @param {DashboardRentalStatusResponse} rentalStatus - Rental status response
+ * @returns {DashboardStatusSlice[]} - One slice per known status
+ */
+export const _mapStatusSlices = (rentalStatus: DashboardRentalStatusResponse): DashboardStatusSlice[] => DASHBOARD_STATUS_ORDER.map((status) => {
+  const slice = rentalStatus.data.slices.find((item) => item.key === status);
+
+  return { status, count: slice?.count ?? 0, percent: slice?.percentage ?? 0 };
+});
+
+/**
+ * Derive the return state of an upcoming return.
+ * @param {boolean} isReturned - Already returned
+ * @param {boolean} isOverdue - Past its return date
+ * @returns {DashboardReturnStatus} - Return state
+ */
+export const _getReturnStatus = (isReturned: boolean, isOverdue: boolean): DashboardReturnStatus => {
+  if (isReturned) {
+    return "returned";
+  }
+
+  return isOverdue ? "overdue" : "ongoing";
+};
+
+/**
+ * Map every dashboard endpoint response to the desktop analytics.
+ * @param {DashboardAnalyticsInput} input - Parsed responses, utilization and range
  * @returns {DashboardAnalytics} - Dashboard analytics
  */
 export const buildDashboardAnalytics = (input: DashboardAnalyticsInput): DashboardAnalytics => {
-  const { records, items, range, period, now } = input;
-  const bounds = _toRangeBounds(range);
-  const inRange = records.filter((record) => _isWithin(record.orderDate, bounds));
+  const { responses, utilization, range } = input;
+  const { period, points } = responses.revenueTrend.data;
+  const endMonth = _toRangeBounds(range).end.getMonth() + 1;
 
   return {
-    kpis: _buildKpis(records, bounds, now),
-    comparisonLabel: _getComparisonLabel(bounds),
-    revenueSeries: _buildRevenueSeries(records, period, bounds),
-    totalOrders: inRange.length,
-    statusSlices: _buildStatusSlices(inRange, now),
-    monthlyOrders: _buildMonthlyOrders(records, bounds),
-    topEquipment: _buildTopEquipment(inRange),
-    utilization: _buildUtilization(records, items, bounds),
-    upcomingReturns: _buildUpcomingReturns(records, now),
+    kpis: _mapKpis(responses.overview),
+    comparisonLabel: _getComparisonLabel(_toRangeBounds(range)),
+    revenueSeries: points.map((point) => ({ label: _getRevenueLabel(_parseDate(point.period_start), period), value: point.revenue })),
+    totalOrders: responses.rentalStatus.data.total,
+    statusSlices: _mapStatusSlices(responses.rentalStatus),
+    monthlyOrders: responses.ordersPerMonth.data.months
+      .filter((item) => item.month >= 1 && item.month <= endMonth)
+      .map((item) => ({ label: DASHBOARD_MONTH_LABELS[item.month - 1], value: item.orders })),
+    topEquipment: responses.topEquipment.data.map((item) => ({ name: item.name, qty: item.total_rented })),
+    utilization,
+    upcomingReturns: responses.upcomingReturns.data.map((item) => ({
+      id: item.order_id,
+      orderNo: item.order_no,
+      customerName: item.customer_name,
+      eventName: item.event_name,
+      startDate: _formatDisplayDate(_parseDate(item.start_at)),
+      returnDate: _formatDisplayDate(_parseDate(item.return_date)),
+      status: _getReturnStatus(item.is_returned, item.is_overdue),
+    })),
   };
 };
 

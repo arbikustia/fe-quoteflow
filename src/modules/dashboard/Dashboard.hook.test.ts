@@ -1,4 +1,5 @@
 import { act, renderHook } from "@/libs/unit-test";
+import { useGetDashboardOrdersPerMonthQuery, useGetDashboardOverviewQuery, useGetDashboardRentalStatusQuery, useGetDashboardRevenueTrendQuery, useGetDashboardTopEquipmentQuery, useGetDashboardUpcomingReturnsQuery } from "@/services/dashboard.service";
 import { useGetAllItemsQuery } from "@/services/master-item.service";
 import { useGetAllVouchersQuery } from "@/services/master-voucher.service";
 import { useGetRentalOrdersQuery } from "@/services/rental-order.service";
@@ -7,7 +8,7 @@ import { useGetRentalReturnsPagedQuery } from "@/services/rental-return.service"
 import { DASHBOARD_ORDER_QUERY, DASHBOARD_RETURN_QUERY } from "./Dashboard.config";
 import { useDashboardAnalytics, useDashboardAssetLoading, useDashboardFilters, useDashboardMenuItems, useDashboardNavigation, useDashboardOrders, useDashboardProfile, useDashboardVoucherCount } from "./Dashboard.hook";
 
-import { buildDashboardRentalOrder, MOCK_DASHBOARD_ITEM, MOCK_DASHBOARD_RANGE } from "@/fixture/dashboard";
+import { buildDashboardRentalOrder, MOCK_DASHBOARD_ITEM, MOCK_DASHBOARD_RANGE, MOCK_DASHBOARD_RESPONSES } from "@/fixture/dashboard";
 
 const mockNavigate = jest.fn();
 const mockLogView = jest.fn();
@@ -23,6 +24,14 @@ jest.mock("@/services/master-voucher.service", () => ({ useGetAllVouchersQuery: 
 jest.mock("@/services/rental-order.service", () => ({ useGetRentalOrdersQuery: jest.fn() }));
 jest.mock("@/services/rental-return.service", () => ({ useGetRentalReturnsPagedQuery: jest.fn() }));
 jest.mock("@/services/master-item.service", () => ({ useGetAllItemsQuery: jest.fn() }));
+jest.mock("@/services/dashboard.service", () => ({
+  useGetDashboardOverviewQuery: jest.fn(),
+  useGetDashboardRevenueTrendQuery: jest.fn(),
+  useGetDashboardRentalStatusQuery: jest.fn(),
+  useGetDashboardOrdersPerMonthQuery: jest.fn(),
+  useGetDashboardTopEquipmentQuery: jest.fn(),
+  useGetDashboardUpcomingReturnsQuery: jest.fn(),
+}));
 jest.mock("@/components/Sidebar/Sidebar.helpers", () => ({
   getUsername: (): string => mockUsername(),
   getAccessTokenRoles: (): string[] => ["Administrator"],
@@ -34,6 +43,12 @@ const mockOrders = jest.mocked(useGetRentalOrdersQuery);
 const mockAllVouchers = jest.mocked(useGetAllVouchersQuery);
 const mockReturns = jest.mocked(useGetRentalReturnsPagedQuery);
 const mockItems = jest.mocked(useGetAllItemsQuery);
+const mockOverview = jest.mocked(useGetDashboardOverviewQuery);
+const mockRevenue = jest.mocked(useGetDashboardRevenueTrendQuery);
+const mockStatus = jest.mocked(useGetDashboardRentalStatusQuery);
+const mockMonthly = jest.mocked(useGetDashboardOrdersPerMonthQuery);
+const mockEquipment = jest.mocked(useGetDashboardTopEquipmentQuery);
+const mockUpcoming = jest.mocked(useGetDashboardUpcomingReturnsQuery);
 
 describe("Dashboard.hook", (): void => {
   beforeEach((): void => {
@@ -104,31 +119,69 @@ describe("Dashboard.hook", (): void => {
   });
 
   describe("useDashboardAnalytics", (): void => {
-    it("should query orders, returns and items and derive analytics", (): void => {
-      mockOrders.mockReturnValue({ isLoading: false, isError: false, data: { status: true, data: [buildDashboardRentalOrder("o1", 1)] } } as never);
+    /**
+     * Mock every dashboard endpoint with the given state.
+     * @param {object} state - Query state returned by each endpoint hook
+     * @returns {void}
+     */
+    const mockEndpoints = (state: object): void => {
+      [mockOverview, mockRevenue, mockStatus, mockMonthly, mockEquipment, mockUpcoming].forEach((mock) => mock.mockReturnValue(state as never));
+    };
+
+    it("should query every endpoint with the selected range and map the responses", (): void => {
+      mockOverview.mockReturnValue({ isLoading: false, isError: false, data: MOCK_DASHBOARD_RESPONSES.overview } as never);
+      mockRevenue.mockReturnValue({ isLoading: false, isError: false, data: MOCK_DASHBOARD_RESPONSES.revenueTrend } as never);
+      mockStatus.mockReturnValue({ isLoading: false, isError: false, data: MOCK_DASHBOARD_RESPONSES.rentalStatus } as never);
+      mockMonthly.mockReturnValue({ isLoading: false, isError: false, data: MOCK_DASHBOARD_RESPONSES.ordersPerMonth } as never);
+      mockEquipment.mockReturnValue({ isLoading: false, isError: false, data: MOCK_DASHBOARD_RESPONSES.topEquipment } as never);
+      mockUpcoming.mockReturnValue({ isLoading: false, isError: false, data: MOCK_DASHBOARD_RESPONSES.upcomingReturns } as never);
+      mockOrders.mockReturnValue({ isLoading: false, data: { status: true, data: [buildDashboardRentalOrder("o1", 1)] } } as never);
       mockReturns.mockReturnValue({ isLoading: false, data: { data: [] } } as never);
       mockItems.mockReturnValue({ isLoading: false, data: { data: [MOCK_DASHBOARD_ITEM] } } as never);
 
       const { result } = renderHook(() => useDashboardAnalytics(MOCK_DASHBOARD_RANGE, "monthly"));
+      const range = { dateFrom: "2026-11-01", dateTo: "2026-11-30" };
 
+      expect(mockOverview).toHaveBeenCalledWith(range);
+      expect(mockRevenue).toHaveBeenCalledWith({ period: "monthly", dateFrom: "2026-01-01", dateTo: "2026-11-30" });
+      expect(mockMonthly).toHaveBeenCalledWith({ year: 2026 });
+      expect(mockEquipment).toHaveBeenCalledWith({ ...range, limit: 5 });
+      expect(mockUpcoming).toHaveBeenCalledWith({ ...range, limit: 5 });
       expect(mockOrders).toHaveBeenCalledWith(DASHBOARD_ORDER_QUERY);
       expect(mockReturns).toHaveBeenCalledWith(DASHBOARD_RETURN_QUERY);
       expect(result.current.isLoading).toBe(false);
-      expect(result.current.isError).toBe(false);
-      expect(result.current.analytics.totalOrders).toBe(1);
-      expect(result.current.analytics.topEquipment[0]).toEqual({ name: "Speaker", qty: 4 });
+      expect(Object.values(result.current.errors)).not.toContain(true);
+      expect(result.current.analytics.totalOrders).toBe(2);
+      expect(result.current.analytics.utilization[0].name).toBe("Drum Set");
     });
 
-    it("should report loading and API failure", (): void => {
-      mockOrders.mockReturnValue({ isLoading: false, isError: false, data: { status: false, data: null } } as never);
-      mockReturns.mockReturnValue({ isLoading: true, data: undefined } as never);
+    it("should report loading while any query loads", (): void => {
+      mockEndpoints({ isLoading: true, isError: false, data: undefined });
+      mockOrders.mockReturnValue({ isLoading: false, data: undefined } as never);
+      mockReturns.mockReturnValue({ isLoading: false, data: undefined } as never);
       mockItems.mockReturnValue({ isLoading: false, data: undefined } as never);
 
       const { result } = renderHook(() => useDashboardAnalytics(MOCK_DASHBOARD_RANGE, "daily"));
 
       expect(result.current.isLoading).toBe(true);
-      expect(result.current.isError).toBe(true);
       expect(result.current.analytics.totalOrders).toBe(0);
+    });
+
+    it("should report an error when an endpoint fails or returns status false", (): void => {
+      mockEndpoints({ isLoading: false, isError: false, data: { status: false, data: null } });
+      mockOrders.mockReturnValue({ isLoading: false, data: undefined } as never);
+      mockReturns.mockReturnValue({ isLoading: false, data: undefined } as never);
+      mockItems.mockReturnValue({ isLoading: false, data: undefined } as never);
+
+      const failed = renderHook(() => useDashboardAnalytics(MOCK_DASHBOARD_RANGE, "weekly"));
+
+      expect(failed.result.current.errors.overview).toBe(true);
+
+      mockEndpoints({ isLoading: false, isError: true, data: undefined });
+
+      const { result } = renderHook(() => useDashboardAnalytics(MOCK_DASHBOARD_RANGE, "yearly"));
+
+      expect(result.current.errors.overview).toBe(true);
     });
   });
 

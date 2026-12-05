@@ -324,7 +324,89 @@ exports[`PermissionComponent snapshot PermissionComponent Snapshots should rende
                 >
                   <div
                     class="flex flex-col gap-3 px-4 py-4 bg-transparent transition-colors "
-                  />
+                  >
+                    <div
+                      class="flex items-center justify-between gap-2"
+                    >
+                      <span
+                        class="text-xs font-medium text-text-tertiary uppercase tracking-wider"
+                      >
+                        Menu
+                      </span>
+                      <span
+                        class="flex-1 text-sm font-medium text-text-primary text-right truncate"
+                      >
+                        <span
+                          class="text-lg font-medium"
+                        >
+                          Document
+                        </span>
+                      </span>
+                    </div>
+                    <div
+                      class="flex items-center justify-between gap-2"
+                    >
+                      <span
+                        class="text-xs font-medium text-text-tertiary uppercase tracking-wider"
+                      >
+                        Page
+                      </span>
+                      <span
+                        class="flex-1 text-sm font-medium text-text-primary text-right truncate"
+                      >
+                        <span
+                          class="text-lg"
+                        >
+                          Quotation
+                        </span>
+                      </span>
+                    </div>
+                    <div
+                      class="flex items-center justify-between gap-2"
+                    >
+                      <span
+                        class="text-xs font-medium text-text-tertiary uppercase tracking-wider"
+                      >
+                        URL
+                      </span>
+                      <span
+                        class="flex-1 text-sm font-medium text-text-primary text-right truncate"
+                      >
+                        <code
+                          class="text-base text-text-secondary"
+                        >
+                          /quotation
+                        </code>
+                      </span>
+                    </div>
+                    <div
+                      class="flex items-center justify-between gap-2"
+                    >
+                      <span
+                        class="text-xs font-medium text-text-tertiary uppercase tracking-wider"
+                      >
+                        Permission
+                      </span>
+                      <span
+                        class="flex-1 text-sm font-medium text-text-primary text-right truncate"
+                      >
+                        <div
+                          class="flex flex-wrap gap-2"
+                        >
+                          <span
+                            class="rounded-full border px-3 py-1 text-sm font-semibold border-information bg-information-subtle text-information-strong"
+                          >
+                            view
+                          </span>
+                          <span
+                            class="rounded-full border px-3 py-1 text-sm font-semibold border-success bg-success-subtle text-success-strong"
+                          >
+                            create
+                          </span>
+                        </div>
+                      </span>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

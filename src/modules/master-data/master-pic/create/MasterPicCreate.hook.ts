@@ -3,6 +3,8 @@ import { useCallback, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 
+import { getApiErrorMessage } from "@/libs/ApiRtkServices/apiRequest.util";
+
 import { MASTER_PIC_ROUTE } from "../MasterPic.config";
 
 import { PIC_FORM_MODE_TEXT } from "./MasterPicCreate.config";
@@ -45,8 +47,8 @@ const usePicSubmission = (params: MasterPicCreateParams): PicSubmission => {
       }
 
       navigate(MASTER_PIC_ROUTE.LIST, { state: { successMessage: modeText.successMessage } });
-    } catch {
-      setErrorMessage(modeText.failureMessage);
+    } catch (error) {
+      setErrorMessage(getApiErrorMessage(error, modeText.failureMessage));
     }
   }, [createPic, id, mode, navigate, updatePic]);
 

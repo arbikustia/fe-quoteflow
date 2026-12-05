@@ -12,11 +12,17 @@ import type { QuoteData } from "@/modules/order/Order.type";
 export const getPaymentStatusBadgeClass = (paymentStatus: string): string => {
   const normalized = paymentStatus.trim().toLowerCase();
 
-  if (normalized === "lunas") return "bg-success-subtle text-success-strong";
+  if (normalized === "lunas") {
+    return "bg-success-subtle text-success-strong";
+  }
 
-  if (normalized === "belum lunas") return "bg-danger-subtle text-danger-strong";
+  if (normalized === "belum lunas") {
+    return "bg-danger-subtle text-danger-strong";
+  }
 
-  if (normalized === "-" || !normalized) return "bg-background-muted text-text-tertiary";
+  if (normalized === "-" || !normalized) {
+    return "bg-background-muted text-text-tertiary";
+  }
 
   return "bg-warning-subtle text-warning-strong";
 };

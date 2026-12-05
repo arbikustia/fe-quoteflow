@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
 
-import { MASTER_MAIN_CONFIG, MASTER_MAIN_IMAGES } from "./MasterMain.config";
+import { MASTER_MAIN_IMAGES } from "./MasterMain.config";
 
 /**
  * Preload master illustrations before displaying master cards.
@@ -36,7 +35,9 @@ export const useMasterIllustrationsLoaded = (): boolean => {
       image.onerror = markLoaded;
       image.src = source;
 
-      if (image.complete) markLoaded();
+      if (image.complete) {
+        markLoaded();
+      }
     });
 
     return (): void => {
@@ -45,28 +46,4 @@ export const useMasterIllustrationsLoaded = (): boolean => {
   }, []);
 
   return isLoaded;
-};
-
-/**
- * Master Main state hook
- *
- * @returns {object} state and handlers
- */
-export const useMasterMainState = (): {
-  cards: typeof MASTER_MAIN_CONFIG;
-  onCardClick: (path: string) => void;
-} => {
-  const navigate = useNavigate();
-
-  const onCardClick = useCallback(
-    (path: string): void => {
-      navigate(path);
-    },
-    [navigate],
-  );
-
-  return {
-    cards: MASTER_MAIN_CONFIG,
-    onCardClick,
-  };
 };

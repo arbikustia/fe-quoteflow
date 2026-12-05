@@ -19,6 +19,11 @@ const assertSnapshots = <T extends object>(
   Component: React.ComponentType<T>,
   configs: SnapshotConfig<T>[],
 ): void => {
+  /**
+   * Render one config and compare it with its snapshot.
+   * @param {SnapshotConfig<T>} config - Snapshot config
+   * @returns {void} - No return value
+   */
   const snapshot = (config: SnapshotConfig<T>): void => {
     const { asFragment } = render(
       React.createElement(

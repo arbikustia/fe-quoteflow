@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
+import { notify } from "@/components/Notification";
+
 import type { StagedPhoto } from "../ItemReturn.type";
 
 import type {
@@ -266,7 +268,10 @@ export const useReturnCaptureItem = (input: ReturnCaptureInput): ReturnCaptureHa
         preview.showPreview({ itemId, itemName: item.itemName, url: photos[0].url }, photos);
       }
     } catch (error) {
-      fields.setErrorMessage(getThrownMessage(error as Error, "Photo processing failed. Retry capture."));
+      const message = getThrownMessage(error as Error, "Photo processing failed. Retry capture.");
+
+      fields.setErrorMessage(message);
+      notify("error", message);
     } finally {
       guards.upload.current = false;
       fields.setUploadingItemId(null);

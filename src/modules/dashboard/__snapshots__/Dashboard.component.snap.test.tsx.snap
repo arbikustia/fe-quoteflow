@@ -895,18 +895,8 @@ exports[`DashboardComponent snapshot DashboardComponent Snapshots should render 
                     cy="21"
                     fill="none"
                     r="15.9155"
-                    stroke-dasharray="34.35625 65.64375"
+                    stroke-dasharray="53.8875 46.1125"
                     stroke-dashoffset="-35.15625"
-                    stroke-width="7"
-                  />
-                  <circle
-                    class="stroke-warning"
-                    cx="21"
-                    cy="21"
-                    fill="none"
-                    r="15.9155"
-                    stroke-dasharray="18.73125 81.26875"
-                    stroke-dashoffset="-70.3125"
                     stroke-width="7"
                   />
                   <circle
@@ -971,25 +961,7 @@ exports[`DashboardComponent snapshot DashboardComponent Snapshots should render 
                   <span
                     class="whitespace-nowrap tabular-nums text-text-primary"
                   >
-                    45 (35,2%)
-                  </span>
-                </li>
-                <li
-                  class="flex items-center justify-between gap-3 text-xs xl:text-sm"
-                >
-                  <span
-                    class="flex items-center gap-2.5 text-text-primary"
-                  >
-                    <span
-                      aria-hidden="true"
-                      class="h-3 w-3 rounded-full bg-warning"
-                    />
-                    Confirmed
-                  </span>
-                  <span
-                    class="whitespace-nowrap tabular-nums text-text-primary"
-                  >
-                    25 (19,5%)
+                    70 (54,7%)
                   </span>
                 </li>
                 <li
@@ -1499,7 +1471,7 @@ exports[`DashboardComponent snapshot DashboardComponent Snapshots should render 
                 <p
                   class="text-xs text-text-secondary"
                 >
-                  Jadwal pengembalian dalam 7 hari ke depan
+                  Jadwal pengembalian pada periode terpilih
                 </p>
               </div>
             </div>
@@ -1578,7 +1550,7 @@ exports[`DashboardComponent snapshot DashboardComponent Snapshots should render 
                     class="py-2 pr-4 font-semibold"
                     scope="col"
                   >
-                    Equipment
+                    Event
                   </th>
                   <th
                     class="py-2 pr-4 font-semibold"
@@ -1627,9 +1599,9 @@ exports[`DashboardComponent snapshot DashboardComponent Snapshots should render 
                   </td>
                   <td
                     class="truncate py-2.5 pr-4 text-text-primary"
-                    title="Drum Set, Speaker"
+                    title="Resepsi"
                   >
-                    Drum Set, Speaker
+                    Resepsi
                   </td>
                   <td
                     class="py-2.5 pr-4 text-text-primary"
@@ -1645,9 +1617,9 @@ exports[`DashboardComponent snapshot DashboardComponent Snapshots should render 
                     class="py-2.5 pr-4"
                   >
                     <span
-                      class="inline-flex rounded-md px-2.5 py-0.5 text-xs font-medium bg-action-primary-subtle text-action-primary"
+                      class="inline-flex rounded-md px-2.5 py-0.5 text-xs font-medium bg-danger-subtle text-danger-strong"
                     >
-                      Ongoing
+                      Overdue
                     </span>
                   </td>
                   <td
@@ -2345,7 +2317,7 @@ exports[`DashboardComponent snapshot DashboardComponent Snapshots should render 
             <p
               class="mt-1 truncate text-xl font-bold tabular-nums tracking-tight xl:text-2xl text-text-primary"
             >
-              Rp 45.800.000
+              -
             </p>
             <p
               class="mt-1 flex items-center gap-1 text-xs text-text-secondary"
@@ -2442,7 +2414,7 @@ exports[`DashboardComponent snapshot DashboardComponent Snapshots should render 
             <p
               class="mt-1 truncate text-xl font-bold tabular-nums tracking-tight xl:text-2xl text-text-primary"
             >
-              128
+              -
             </p>
             <p
               class="mt-1 flex items-center gap-1 text-xs text-text-secondary"
@@ -2562,7 +2534,7 @@ exports[`DashboardComponent snapshot DashboardComponent Snapshots should render 
             <p
               class="mt-1 truncate text-xl font-bold tabular-nums tracking-tight xl:text-2xl text-text-primary"
             >
-              24
+              -
             </p>
             <p
               class="mt-1 text-xs text-text-secondary"
@@ -2631,7 +2603,7 @@ exports[`DashboardComponent snapshot DashboardComponent Snapshots should render 
             <p
               class="mt-1 truncate text-xl font-bold tabular-nums tracking-tight xl:text-2xl text-danger"
             >
-              3
+              -
             </p>
             <p
               class="mt-1 text-xs text-danger"
@@ -3074,7 +3046,7 @@ exports[`DashboardComponent snapshot DashboardComponent Snapshots should render 
                 <p
                   class="text-xs text-text-secondary"
                 >
-                  Jadwal pengembalian dalam 7 hari ke depan
+                  Jadwal pengembalian pada periode terpilih
                 </p>
               </div>
             </div>
@@ -4546,7 +4518,7 @@ exports[`DashboardComponent snapshot DashboardComponent Snapshots should render 
                 <p
                   class="text-xs text-text-secondary"
                 >
-                  Jadwal pengembalian dalam 7 hari ke depan
+                  Jadwal pengembalian pada periode terpilih
                 </p>
               </div>
             </div>
@@ -5922,18 +5894,8 @@ exports[`DashboardComponent snapshot DashboardComponent Snapshots should render 
                     cy="21"
                     fill="none"
                     r="15.9155"
-                    stroke-dasharray="34.35625 65.64375"
+                    stroke-dasharray="53.8875 46.1125"
                     stroke-dashoffset="-35.15625"
-                    stroke-width="7"
-                  />
-                  <circle
-                    class="stroke-warning"
-                    cx="21"
-                    cy="21"
-                    fill="none"
-                    r="15.9155"
-                    stroke-dasharray="18.73125 81.26875"
-                    stroke-dashoffset="-70.3125"
                     stroke-width="7"
                   />
                   <circle
@@ -5998,25 +5960,7 @@ exports[`DashboardComponent snapshot DashboardComponent Snapshots should render 
                   <span
                     class="whitespace-nowrap tabular-nums text-text-primary"
                   >
-                    45 (35,2%)
-                  </span>
-                </li>
-                <li
-                  class="flex items-center justify-between gap-3 text-xs xl:text-sm"
-                >
-                  <span
-                    class="flex items-center gap-2.5 text-text-primary"
-                  >
-                    <span
-                      aria-hidden="true"
-                      class="h-3 w-3 rounded-full bg-warning"
-                    />
-                    Confirmed
-                  </span>
-                  <span
-                    class="whitespace-nowrap tabular-nums text-text-primary"
-                  >
-                    25 (19,5%)
+                    70 (54,7%)
                   </span>
                 </li>
                 <li
@@ -6526,7 +6470,7 @@ exports[`DashboardComponent snapshot DashboardComponent Snapshots should render 
                 <p
                   class="text-xs text-text-secondary"
                 >
-                  Jadwal pengembalian dalam 7 hari ke depan
+                  Jadwal pengembalian pada periode terpilih
                 </p>
               </div>
             </div>
@@ -6605,7 +6549,7 @@ exports[`DashboardComponent snapshot DashboardComponent Snapshots should render 
                     class="py-2 pr-4 font-semibold"
                     scope="col"
                   >
-                    Equipment
+                    Event
                   </th>
                   <th
                     class="py-2 pr-4 font-semibold"
@@ -6654,9 +6598,9 @@ exports[`DashboardComponent snapshot DashboardComponent Snapshots should render 
                   </td>
                   <td
                     class="truncate py-2.5 pr-4 text-text-primary"
-                    title="Drum Set, Speaker"
+                    title="Resepsi"
                   >
-                    Drum Set, Speaker
+                    Resepsi
                   </td>
                   <td
                     class="py-2.5 pr-4 text-text-primary"
@@ -6672,9 +6616,9 @@ exports[`DashboardComponent snapshot DashboardComponent Snapshots should render 
                     class="py-2.5 pr-4"
                   >
                     <span
-                      class="inline-flex rounded-md px-2.5 py-0.5 text-xs font-medium bg-action-primary-subtle text-action-primary"
+                      class="inline-flex rounded-md px-2.5 py-0.5 text-xs font-medium bg-danger-subtle text-danger-strong"
                     >
-                      Ongoing
+                      Overdue
                     </span>
                   </td>
                   <td

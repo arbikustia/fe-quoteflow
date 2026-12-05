@@ -15,7 +15,9 @@ import { PageLayout } from "@/app/shared/PageLayout";
  * @returns {string} Submit button text
  */
 const _getSubmitText = (props: NoteCreateProps): string => {
-  if (props.isSubmitting) return "Saving…";
+  if (props.isSubmitting) {
+    return "Saving…";
+  }
 
   return props.isEditMode ? "Update Note" : "Create Note";
 };
@@ -78,7 +80,7 @@ export const NoteCreateComponent = (props: NoteCreateProps): ReactElement => {
   const handleSubmit = (event: SyntheticEvent<HTMLFormElement>): void => _handleSubmit(event, props);
 
   return <Layout pageTitle={title}>
-    {props.errorMessage && <AlertComponent type="error" message={props.errorMessage} toast closable />}
+    {props.errorMessage && <AlertComponent type="error" message={props.errorMessage} />}
     <PageLayout title={title} subtitle={subtitle} mobileHeaderClassName="px-0" mobileTitleClassName="text-4xl" onBack={props.onBack}>
       <form noValidate onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col justify-between rounded-3xl border border-border-default bg-background-surface p-6 shadow-medium lg:p-8">
         {_renderFields(props)}

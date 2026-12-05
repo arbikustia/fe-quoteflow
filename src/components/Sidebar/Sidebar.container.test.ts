@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { render } from "@/libs/unit-test";
 import React from "react";
 import { MemoryRouter } from "react-router-dom";
 
@@ -20,6 +20,10 @@ jest.mock("./Sidebar.hook", () => ({
     closeLogoutConfirm: jest.fn(),
     confirmLogout: jest.fn(),
   }),
+}));
+
+jest.mock("@/services/permission.service", () => ({
+  useGetUserPermissionQuery: () => ({ data: undefined }),
 }));
 
 jest.mock("@/services/master-role.service", () => ({

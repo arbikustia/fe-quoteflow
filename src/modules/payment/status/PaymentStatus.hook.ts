@@ -2,6 +2,8 @@ import type { SyntheticEvent } from "react";
 import { useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 
+import { getApiErrorMessage } from "@/libs/ApiRtkServices/apiRequest.util";
+
 import { formatPaymentPaidAt } from "../create/PaymentCreate.util";
 import type { PaymentData } from "../Payment.type";
 
@@ -63,10 +65,12 @@ const usePaymentStatusSubmit = (
       setSubmissionError(message);
 
       return message;
-    } catch {
-      setSubmissionError(UPDATE_ERROR);
+    } catch (error) {
+      const message = getApiErrorMessage(error, UPDATE_ERROR);
 
-      return UPDATE_ERROR;
+      setSubmissionError(message);
+
+      return message;
     }
   };
 
@@ -111,7 +115,9 @@ export const usePaymentStatusForm = (): PaymentStatusFormProps => {
 
     const error = await submission.submit(isActive);
 
-    if (error) return;
+    if (error) {
+      return;
+    }
 
     void navigate("/document/payment", { state: { successMessage: "Payment status updated successfully." } });
   };

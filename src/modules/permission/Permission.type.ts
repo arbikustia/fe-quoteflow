@@ -100,3 +100,8 @@ export type PermissionState = {
   onOpenForm: () => void;
   onBack: () => void;
 };
+
+export type PermissionRequest = {
+  url: string;
+  method: string;
+};

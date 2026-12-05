@@ -4,6 +4,8 @@ import type { Resolver, UseFormSetValue } from "react-hook-form";
 import { useForm, useWatch } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 
+import { getApiErrorMessage } from "@/libs/ApiRtkServices/apiRequest.util";
+
 import { MASTER_USER_ROUTE } from "../MasterUser.config";
 
 import { USER_FORM_MODE_TEXT } from "./MasterUserCreate.config";
@@ -49,8 +51,8 @@ const useUserSubmission = (params: MasterUserCreateParams): UserSubmission => {
       }
 
       navigate(MASTER_USER_ROUTE.LIST, { state: { successMessage: modeText.successMessage } });
-    } catch {
-      setErrorMessage(modeText.failureMessage);
+    } catch (error) {
+      setErrorMessage(getApiErrorMessage(error, modeText.failureMessage));
     }
   }, [createUser, id, mode, navigate, updateUser]);
 

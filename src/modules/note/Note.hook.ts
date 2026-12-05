@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+import { getApiErrorMessage } from "@/libs/ApiRtkServices/apiRequest.util";
+
 import { useMasterActivityLog } from "@/hooks/useMasterActivityLog";
 
 import type { DeleteNoteContext, NoteApiRecord, NoteCard, NoteProps } from "./Note.type";
@@ -27,7 +29,9 @@ const _mapNote = (note: NoteApiRecord): NoteCard => ({
 const _deleteSelectedNote = async (context: DeleteNoteContext): Promise<void> => {
   const { note, deleteNote, logDelete, setDeletingNote, setErrorMessage } = context;
 
-  if (!note) return;
+  if (!note) {
+    return;
+  }
 
   setErrorMessage(null);
 
@@ -42,8 +46,8 @@ const _deleteSelectedNote = async (context: DeleteNoteContext): Promise<void> =>
 
     await logDelete(note.content.slice(0, 30));
     setDeletingNote(null);
-  } catch {
-    setErrorMessage("Unable to delete note.");
+  } catch (error) {
+    setErrorMessage(getApiErrorMessage(error, "Unable to delete note."));
   }
 };
 

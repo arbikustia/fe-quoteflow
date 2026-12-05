@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { FiArrowLeft } from 'react-icons/fi';
+
 import type { Props as BackButtonProps } from './BackButton.type';
 
 /**

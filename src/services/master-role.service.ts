@@ -2,6 +2,8 @@ import { apiRtkClient } from "@/libs/ApiRtkServices/apiRtkClient";
 
 import ENDPOINT from "@/constants/endpoint.constant";
 
+import { ALL_RECORDS_PARAMS, pickRecordById } from "./detail.util";
+
 import type {
   RoleAllResponse,
   RoleCreatePayload,
@@ -28,17 +30,17 @@ export const masterRoleService = apiRtkClient.injectEndpoints({
       providesTags: ["Role"],
     }),
     getRoleById: builder.query<RoleMutationResponse, string>({
-      query: (id) => ({ url: `${ENDPOINT.MASTER_ROLE.DETAIL}/${id}`, method: "GET" }),
-      transformResponse: (response: RoleRawResponse): RoleMutationResponse => normalizeRoleResponse(response),
+      query: () => ({ url: ENDPOINT.MASTER_ROLE.LIST, method: "GET", params: ALL_RECORDS_PARAMS }),
+      transformResponse: (response: RoleRawResponse, _meta, id): RoleMutationResponse => pickRecordById(response, id),
       providesTags: (_result, _error, id) => [{ type: "Role", id }],
     }),
     createRole: builder.mutation<RoleMutationResponse, RoleCreatePayload>({
-      query: (body) => ({ url: ENDPOINT.MASTER_ROLE.CREATE, method: "POST", data: body }),
+      query: (body) => ({ url: ENDPOINT.MASTER_ROLE.CREATE, method: "POST", data: body, unique: { url: ENDPOINT.MASTER_ROLE.LIST, fields: ["role"] } }),
       transformResponse: (response: RoleRawResponse): RoleMutationResponse => normalizeRoleResponse(response),
       invalidatesTags: ["Role"],
     }),
     updateRole: builder.mutation<RoleMutationResponse, RoleUpdatePayload>({
-      query: ({ id, ...body }) => ({ url: `${ENDPOINT.MASTER_ROLE.DETAIL}/${id}`, method: "PUT", data: body }),
+      query: ({ id, ...body }) => ({ url: `${ENDPOINT.MASTER_ROLE.DETAIL}/${id}`, method: "PUT", data: body, unique: { url: ENDPOINT.MASTER_ROLE.LIST, fields: ["role"], id } }),
       transformResponse: (response: RoleRawResponse): RoleMutationResponse => normalizeRoleResponse(response),
       invalidatesTags: ["Role"],
     }),

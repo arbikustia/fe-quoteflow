@@ -2,6 +2,8 @@ import type { SyntheticEvent } from "react";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
+import { getApiErrorMessage } from "@/libs/ApiRtkServices/apiRequest.util";
+
 import type { InvoiceStatusFormProps, InvoiceStatusSubmitState } from "./InvoiceStatus.type";
 
 import { useGetInvoiceByIdQuery, useUpdateInvoiceMutation } from "@/services/invoice.service";
@@ -60,8 +62,8 @@ const useInvoiceStatusSubmit = (
       }
 
       void navigate("/document/invoice", { state: { successMessage: "Invoice status updated successfully." } });
-    } catch {
-      setSubmissionError("Unable to update invoice status.");
+    } catch (error) {
+      setSubmissionError(getApiErrorMessage(error, "Unable to update invoice status."));
     }
   };
 

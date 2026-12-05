@@ -216,9 +216,13 @@ const _renderDetailSkeleton = (): ReactElement => (
  * @returns {string} Button label
  */
 const _getApproveLabel = (isApproved: boolean, isApproving: boolean): string => {
-  if (isApproved) return "Approved";
+  if (isApproved) {
+    return "Approved";
+  }
 
-  if (isApproving) return "Approving...";
+  if (isApproving) {
+    return "Approving...";
+  }
 
   return "Approve";
 };
@@ -230,7 +234,9 @@ const _getApproveLabel = (isApproved: boolean, isApproving: boolean): string => 
  * @returns {ReactElement | null} Header actions menu
  */
 const _renderHeaderActions = (props: InvoiceDetailState, approveLabel: string): ReactElement | null => {
-  if (!props.invoice) return null;
+  if (!props.invoice) {
+    return null;
+  }
 
   const invoice = props.invoice;
 
@@ -279,9 +285,9 @@ export const InvoiceDetailComponent = (props: InvoiceDetailState): ReactElement 
       <PageLayout title="Invoice Detail" subtitle="View invoice details and transaction information" breadcrumbs={["Document", "Invoice", "Detail"]} headerRight={headerActions} mobileHeaderClassName="px-0" mobileTitleClassName="text-4xl" onBack={props.goBack}>
         <div className="relative flex h-full flex-col bg-background-page px-0 pb-18 lg:-mt-4 lg:bg-transparent lg:px-0 lg:pb-0">
           {props.isLoading && _renderDetailSkeleton()}
-          {!props.isLoading && props.errorMessage && <div role="alert" className="rounded-3xl border border-danger bg-danger-subtle p-5 text-lg font-medium text-danger-strong">{props.errorMessage}</div>}
+          {!props.isLoading && props.errorMessage && <div role="alert" className="mb-4 rounded-3xl border border-danger bg-danger-subtle p-5 text-lg font-medium text-danger-strong">{props.errorMessage}</div>}
           {!props.isLoading && !props.errorMessage && !props.invoice && <div className="rounded-3xl border border-border-default bg-background-surface p-8 text-center text-lg text-text-secondary">Invoice detail is unavailable.</div>}
-          {!props.isLoading && !props.errorMessage && props.invoice && _renderDetails(props.invoice)}
+          {!props.isLoading && props.invoice && _renderDetails(props.invoice)}
         </div>
       </PageLayout>
       <ConfirmModal

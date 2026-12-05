@@ -209,11 +209,17 @@ const _getColumns = (props: QuotationProps): TableColumn<QuotationData>[] => {
  * @returns {React.ReactElement | null} - State message, or null when rows render
  */
 const _renderListState = (props: QuotationProps): React.ReactElement | null => {
-  if (props.isMissingData) return <p className="py-10 text-center text-lg text-danger">Quotation data is unavailable. Please try again.</p>;
+  if (props.isMissingData) {
+    return <p className="py-10 text-center text-lg text-danger">Quotation data is unavailable. Please try again.</p>;
+  }
 
-  if (props.errorMessage) return <p className="py-10 text-center text-lg text-danger">{props.errorMessage}</p>;
+  if (props.errorMessage) {
+    return <p className="py-10 text-center text-lg text-danger">{props.errorMessage}</p>;
+  }
 
-  if (props.isEmpty) return <p className="py-10 text-center text-lg text-text-secondary">No quotations found.</p>;
+  if (props.isEmpty) {
+    return <p className="py-10 text-center text-lg text-text-secondary">No quotations found.</p>;
+  }
 
   return null;
 };

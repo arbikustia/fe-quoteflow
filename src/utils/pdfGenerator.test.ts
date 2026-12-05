@@ -4,7 +4,7 @@ import autoTable from "jspdf-autotable";
 import type { QuoteData } from "@/modules/order/Order.type";
 import { generateInvoicePDF, generateQuotationPDF, generateQuotePDF } from "./pdfGenerator";
 
-const mockSave = jest.fn();
+const mockDownload = jest.fn();
 const mockText = jest.fn();
 const mockAddImage = jest.fn();
 const mockSetFontSize = jest.fn();
@@ -14,7 +14,6 @@ const mockAutoTable = jest.mocked(autoTable);
 
 jest.mock("jspdf", () => {
   return jest.fn().mockImplementation(() => ({
-    save: mockSave,
     text: mockText,
     addImage: mockAddImage,
     setFontSize: mockSetFontSize,
@@ -25,6 +24,7 @@ jest.mock("jspdf", () => {
 });
 
 URL.createObjectURL = jest.fn(() => "blob:pdf");
+HTMLAnchorElement.prototype.click = function (): void { mockDownload(this.download); };
 
 jest.mock("jspdf-autotable", () => jest.fn());
 
@@ -60,10 +60,10 @@ describe("pdfGenerator", () => {
     };
   });
 
-  it("generateQuotePDF should save as Invoice by default with PENAWARAN HARGA title", async () => {
+  it("generateQuotePDF should save as Quote by default with PENAWARAN HARGA title", async () => {
     await generateQuotePDF(mockQuote);
 
-    expect(mockSave).toHaveBeenCalledWith("Invoice-Q-123.pdf");
+    expect(mockDownload).toHaveBeenCalledWith("Quote-Q-123.pdf");
     expect(mockText).toHaveBeenCalledWith("PENAWARAN HARGA", 105, 40, { align: "center" });
   });
 
@@ -77,7 +77,7 @@ describe("pdfGenerator", () => {
       ],
     });
 
-    expect(mockSave).toHaveBeenCalledWith("Quotation-Q-123.pdf");
+    expect(mockDownload).toHaveBeenCalledWith("Quotation-Q-123.pdf");
     expect(mockText).toHaveBeenCalledWith("QUOTATION", 105, 40, { align: "center" });
     expect(mockText).toHaveBeenCalledWith(": Bpk/ Ibu Citra Bunga Lestari", 45, 58);
     expect(mockText).toHaveBeenCalledWith(": 1 November 2026 - 2 November 2026", 45, 68);
@@ -122,7 +122,7 @@ describe("pdfGenerator", () => {
   it("generateInvoicePDF should save as Invoice with INVOICE title", async () => {
     await generateInvoicePDF(mockQuote);
 
-    expect(mockSave).toHaveBeenCalledWith("Invoice-Q-123.pdf");
+    expect(mockDownload).toHaveBeenCalledWith("Invoice-Q-123.pdf");
     expect(mockText).toHaveBeenCalledWith("INVOICE", 105, 40, { align: "center" });
   });
 });

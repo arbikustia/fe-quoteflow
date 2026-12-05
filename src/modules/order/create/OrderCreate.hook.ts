@@ -2,6 +2,10 @@ import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 
+import { getApiErrorMessage } from "@/libs/ApiRtkServices/apiRequest.util";
+
+import { notify } from "@/components/Notification";
+
 import { EMPTY_ITEM } from "./OrderCreate.config";
 import { createFormActions, submitOrder } from "./OrderCreate.helper";
 import type { ErrorMessageSetter, FormSetter, OrderCreateFormState, OrderCreateState, OrderLocationState, OrderOptionsState, OrderSubmitHookParams, OrderSubmitState, StepNavigationState, VoucherOptionsState } from "./OrderCreate.type";
@@ -105,13 +109,17 @@ const useEditFormInit = (setForm: FormSetter, id?: string): void => {
   const hasInitializedEdit = useRef(false);
 
   useEffect(() => {
-    if (!id || hasInitializedEdit.current) return;
+    if (!id || hasInitializedEdit.current) {
+      return;
+    }
 
     const quotation = quotationDetailQuery.data?.data;
     const quotationOrder = quotation ? mapQuotationToOrderDetail(quotation) : null;
     const order = quotationId ? quotationOrder : orderDetailQuery.data?.data;
 
-    if (!order) return;
+    if (!order) {
+      return;
+    }
 
     setForm(buildEditForm(order));
     hasInitializedEdit.current = true;
@@ -137,10 +145,15 @@ const useStepNavigation = (form: OrderCreateFormState, options: OrderOptionsStat
     const validation = validateOrderStep(step, form, options);
 
     if (!validation.isValid) {
-      if (validation.section === "information") setShowInformationErrors(true);
-      else setShowItemErrors(true);
+      if (validation.section === "information") {
+        setShowInformationErrors(true);
+      }
+      else {
+        setShowItemErrors(true);
+      }
 
       setErrorMessage(validation.message);
+      notify("error", validation.message);
 
       return;
     }
@@ -168,7 +181,7 @@ const useOrderSubmit = (params: OrderSubmitHookParams): OrderSubmitState => {
   const location = useLocation();
   const returnUrl: OrderLocationState["returnUrl"] = location.state?.returnUrl;
   const [createOrder, createMutation] = useCreateOrderMutation();
-  const [createProjectOrder] = useCreateProjectOrderMutation();
+  const [createProjectOrder, createProjectMutation] = useCreateProjectOrderMutation();
   const [updateOrder, updateMutation] = useUpdateOrderMutation();
   const [createActivityLog] = useCreateActivityLogMutation();
   const mutation = params.id ? updateMutation : createMutation; // Edit quotation transaction when route carries transaction_id.
@@ -184,11 +197,11 @@ const useOrderSubmit = (params: OrderSubmitHookParams): OrderSubmitState => {
     try {
       await submitOrder({ ...params, createOrder, createProjectOrder, updateOrder, createActivityLog, returnUrl });
     } catch (error) {
-      params.setErrorMessage(error instanceof Error ? `Unable to save order: ${error.message}` : "Unable to save order. Please review the form and try again.");
+      params.setErrorMessage(error instanceof Error ? `Unable to save order: ${error.message}` : getApiErrorMessage(error, "Unable to save order. Please review the form and try again."));
     }
   };
 
-  return { isEdit: Boolean(params.id), isSubmitting: mutation.isLoading, onSubmit };
+  return { isEdit: Boolean(params.id), isSubmitting: mutation.isLoading || createProjectMutation.isLoading, onSubmit };
 };
 
 /**

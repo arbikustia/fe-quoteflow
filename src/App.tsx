@@ -63,6 +63,10 @@ import Report from "./app/report";
 import ReportDetail from "./app/report/detail";
 import ReportMain from "./app/report/main";
 
+/**
+ * Render the application routes.
+ * @returns {React.ReactElement} - Application router
+ */
 function App(): React.ReactElement {
   return (
     <BrowserRouter>

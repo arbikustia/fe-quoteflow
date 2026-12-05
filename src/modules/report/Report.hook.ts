@@ -58,13 +58,21 @@ const _createListState = (isLoading: boolean, isMissingData: boolean, errorMessa
 const _deriveReportOrderListState = (queryResult: ReturnType<typeof useGetRentalOrdersQuery>): ReportOrderListState => {
   const { data, error, isLoading } = queryResult;
 
-  if (isLoading) return _createListState(true, false, null);
+  if (isLoading) {
+    return _createListState(true, false, null);
+  }
 
-  if (error) return _createListState(false, false, "Unable to load orders.");
+  if (error) {
+    return _createListState(false, false, "Unable to load orders.");
+  }
 
-  if (!data) return _createListState(false, true, "No response received from server.");
+  if (!data) {
+    return _createListState(false, true, "No response received from server.");
+  }
 
-  if (!data.data) return _createListState(false, true, "Response is missing data payload.");
+  if (!data.data) {
+    return _createListState(false, true, "Response is missing data payload.");
+  }
 
   return {
     isLoading: false,
@@ -102,11 +110,11 @@ export const useReportOrderExport = (): ReportOrderExport => {
    * @returns {void} - Nothing
    */
   const onExport = (): void => {
-    if (isExporting) return;
+    if (isExporting) {
+      return;
+    }
 
-    void exportRentalOrders().unwrap().then(_downloadFile).catch(() => {
-      window.alert("Unable to export order report. Please try again.");
-    });
+    void exportRentalOrders().unwrap().then(_downloadFile).catch(() => undefined);
   };
 
   return { isExporting, onExport };
@@ -132,11 +140,13 @@ export const useReportOrderConfirm = (): ReportOrderConfirm => {
    * @returns {void} - Nothing
    */
   const onConfirm = (): void => {
-    if (!confirmOrder) return;
+    if (!confirmOrder) {
+      return;
+    }
 
     void updateRentalOrder(buildOrderUpdateRequest(confirmOrder, REPORT_CONFIG.STATUS_DONE))
       .unwrap()
-      .then(() => logEdit(confirmOrder.orderNo))
+      .then((response) => (response.status ? logEdit(confirmOrder.orderNo) : undefined))
       .catch(() => undefined);
   };
 

@@ -52,9 +52,13 @@ export const getInvoiceRemainingAmount = (summaries: ApiPaymentSummary[], invoic
  * @returns {PaymentAmountLimit | null} Amount limit, or null when no limit is known
  */
 export const getPaymentAmountLimit = (remainingAmount: number | null, grandTotal: number | null): PaymentAmountLimit | null => {
-  if (remainingAmount !== null) return { value: remainingAmount, label: "remaining amount" };
+  if (remainingAmount !== null) {
+    return { value: remainingAmount, label: "remaining amount" };
+  }
 
-  if (grandTotal !== null) return { value: grandTotal, label: "grand total" };
+  if (grandTotal !== null) {
+    return { value: grandTotal, label: "grand total" };
+  }
 
   return null;
 };
@@ -66,7 +70,9 @@ export const getPaymentAmountLimit = (remainingAmount: number | null, grandTotal
  * @returns {string | null} Error message or null
  */
 export const getAmountLimitMessage = (amount: number | null, limit?: PaymentAmountLimit | null): string | null => {
-  if (amount === null || !limit || amount <= limit.value) return null;
+  if (amount === null || !limit || amount <= limit.value) {
+    return null;
+  }
 
   return `Amount cannot be higher than ${limit.label} (${formatRupiahInput(String(limit.value)) || "Rp 0"}).`;
 };
@@ -77,57 +83,50 @@ export const getAmountLimitMessage = (amount: number | null, limit?: PaymentAmou
  * @returns {string | null} Error message or null
  */
 export const validateRequiredPaymentFields = (fields: PaymentRequiredFields): string | null => {
-  if (!fields.invoiceId) return "Invoice is required.";
+  if (!fields.invoiceId) {
+    return "Invoice is required.";
+  }
 
-  if (!fields.paymentMethodId) return "Payment method is required.";
+  if (!fields.paymentMethodId) {
+    return "Payment method is required.";
+  }
 
-  if (!fields.status) return "Payment status is required.";
+  if (!fields.status) {
+    return "Payment status is required.";
+  }
 
-  if (!fields.amount || fields.amount <= 0) return "Amount must be greater than Rp 0.";
+  if (!fields.amount || fields.amount <= 0) {
+    return "Amount must be greater than Rp 0.";
+  }
 
   const amountLimitMessage = getAmountLimitMessage(fields.amount, fields.amountLimit);
 
-  if (amountLimitMessage) return amountLimitMessage;
+  if (amountLimitMessage) {
+    return amountLimitMessage;
+  }
 
-  if (!fields.paidAt) return "Paid at is required.";
+  if (!fields.paidAt) {
+    return "Paid at is required.";
+  }
 
   return null;
 };
 
 /**
- * Format date string into MM-DD-YYYY 00:00:00 for payment payload.
- * @param {string} value - Date string
- * @returns {string} MM-DD-YYYY 00:00:00 formatted string
+ * Format date string into YYYY-MM-DD 00:00:00 for payment payload (the API reads `12-04-2026` as 12 April).
+ * @param {string} value - Date string, `YYYY-MM-DD` or `MM-DD-YYYY` with an optional time
+ * @returns {string} YYYY-MM-DD 00:00:00 formatted string, the value itself when it is not a date
  */
 export const formatPaymentPaidAt = (value: string): string => {
-  if (!value) {
-    return "";
+  const [first = "", second = "", third = ""] = value.split(/[T ]/)[0].split("-");
+
+  if (first.length === 4 && third) {
+    return `${first}-${second.padStart(2, "0")}-${third.padStart(2, "0")} 00:00:00`;
   }
 
-  const datePart = value.split("T")[0].split(" ")[0];
-  const parts = datePart.split("-");
-
-  if (parts.length === 3) {
-    if (parts[0].length === 4) {
-      const [year, month, day] = parts;
-
-      return `${month.padStart(2, "0")}-${day.padStart(2, "0")}-${year} 00:00:00`;
-    }
-
-    if (parts[2].length === 4) {
-      return `${datePart} 00:00:00`;
-    }
+  if (third.length === 4) {
+    return `${third}-${first.padStart(2, "0")}-${second.padStart(2, "0")} 00:00:00`;
   }
 
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return value;
-  }
-
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  const year = date.getFullYear();
-
-  return `${month}-${day}-${year} 00:00:00`;
+  return value;
 };

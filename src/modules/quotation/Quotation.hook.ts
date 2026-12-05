@@ -43,17 +43,27 @@ const _createListState = (
 const _deriveListState = (
   query: ReturnType<typeof useGetQuotationsQuery>,
 ): QuotationListApiState => {
-  if (query.isLoading) return _createListState(null, true, false);
+  if (query.isLoading) {
+    return _createListState(null, true, false);
+  }
 
-  if (query.error) return _createListState("Unable to load quotations.", false, false);
+  if (query.error) {
+    return _createListState("Unable to load quotations.", false, false);
+  }
 
   const response: QuotationListResponse | undefined = query.data;
 
-  if (!response) return _createListState("No response received from server.", false, true);
+  if (!response) {
+    return _createListState("No response received from server.", false, true);
+  }
 
-  if (!response.data) return _createListState("Response is missing data payload.", false, true);
+  if (!response.data) {
+    return _createListState("Response is missing data payload.", false, true);
+  }
 
-  if (!response.status) return _createListState("Quotation data is unavailable.", false, false);
+  if (!response.status) {
+    return _createListState("Quotation data is unavailable.", false, false);
+  }
 
   return {
     isLoading: false,

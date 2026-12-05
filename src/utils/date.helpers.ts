@@ -8,7 +8,9 @@ const INDONESIAN_MONTHS = ["Januari", "Februari", "Maret", "April", "Mei", "Juni
 export const formatIndonesianDateTime = (dateString: string): string => {
   const date = new Date(dateString);
 
-  if (Number.isNaN(date.getTime())) return dateString;
+  if (Number.isNaN(date.getTime())) {
+    return dateString;
+  }
 
   return `${String(date.getDate()).padStart(2, "0")} ${INDONESIAN_MONTHS[date.getMonth()]} ${date.getFullYear()} ${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
 };

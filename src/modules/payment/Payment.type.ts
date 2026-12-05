@@ -177,6 +177,8 @@ export type PaymentFormFieldsConfig = PaymentFieldErrors &
     props: PaymentCreateFormState;
   };
 
+export type PaymentFormFields = Required<Pick<PaymentCreateFormState, "invoiceId" | "paymentMethodId" | "status" | "amount" | "paidAt" | "referenceNo" | "notes" | "isActive" | "setInvoiceId" | "setPaymentMethodId" | "setStatus" | "setAmount" | "setPaidAt" | "setReferenceNo" | "setNotes" | "handleStatusChange">>;
+
 export type PaymentEditFormState = PaymentCreateFormState & {
   id: string;
   isEditMode: boolean;

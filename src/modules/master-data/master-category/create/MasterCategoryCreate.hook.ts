@@ -3,6 +3,8 @@ import { useCallback, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 
+import { getApiErrorMessage } from "@/libs/ApiRtkServices/apiRequest.util";
+
 import { MASTER_CATEGORY_ROUTE } from "../MasterCategory.config";
 
 import { CATEGORY_FORM_MODE_TEXT } from "./MasterCategoryCreate.config";
@@ -39,8 +41,8 @@ const useCategorySubmission = (params: MasterCategoryCreateParams): CategorySubm
       }
 
       navigate(MASTER_CATEGORY_ROUTE.LIST, { state: { successMessage: modeText.successMessage } });
-    } catch {
-      setErrorMessage(modeText.failureMessage);
+    } catch (error) {
+      setErrorMessage(getApiErrorMessage(error, modeText.failureMessage));
     }
   }, [createCategory, id, mode, navigate, updateCategory]);
 

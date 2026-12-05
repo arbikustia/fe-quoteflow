@@ -1,4 +1,6 @@
 import { act, renderHook, waitFor } from "@/libs/unit-test";
+
+import { notify } from "@/components/Notification";
 import { useGetRentalChecklistsQuery, useLazyGetRentalChecklistByIdQuery } from "@/services/rental-checklist.service";
 import { useGetRentalOrderOptionsQuery } from "@/services/rental-order.service";
 import { useNavigate } from "react-router-dom";
@@ -6,6 +8,7 @@ import { useNavigate } from "react-router-dom";
 import { downloadChecklistPdf } from "./ItemChecklist.pdf";
 import { useItemChecklistList, useItemChecklistNavigation, useItemChecklistState } from "./ItemChecklist.hook";
 
+jest.mock("@/components/Notification", () => ({ notify: jest.fn() }));
 jest.mock("react-router-dom", () => ({
   useNavigate: jest.fn(),
 }));
@@ -126,15 +129,13 @@ describe("ItemChecklist.hook", () => {
   });
 
   it("should alert when the order is unavailable for download", async () => {
-    const alert = jest.spyOn(window, "alert").mockImplementation(() => undefined);
 
     (useGetRentalOrderOptionsQuery as jest.Mock).mockReturnValue({ data: { status: true, data: [] } });
     const { result } = renderHook(() => useItemChecklistNavigation());
 
     act(() => result.current.onDownload({ id: "1" } as never));
 
-    await waitFor(() => expect(alert).toHaveBeenCalledWith("Unable to download item checklist. Please try again."));
-    alert.mockRestore();
+    await waitFor(() => expect(notify).toHaveBeenCalledWith("error", "Unable to download item checklist. Please try again."));
   });
 
   it("should report query errors and unsuccessful responses", () => {

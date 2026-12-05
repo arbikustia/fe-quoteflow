@@ -1,0 +1,382 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`NoteComponent snapshot NoteComponent Snapshots should render the empty state 1`] = `
+<DocumentFragment>
+  <div
+    class="flex min-h-full flex-col"
+  >
+    <header
+      class="mb-6 shrink-0"
+    >
+      <div
+        class="hidden items-start justify-between gap-4 lg:flex"
+      >
+        <div
+          class="min-w-0"
+        >
+          <h1
+            class="truncate text-4xl font-semibold leading-tight tracking-tight text-text-primary"
+          >
+            Note
+          </h1>
+          <p
+            class="mt-2 text-sm text-text-secondary"
+          >
+            Create and manage notes for quick operational reference.
+          </p>
+        </div>
+      </div>
+      <div
+        class="flex items-center justify-between gap-3 lg:hidden px-0"
+      >
+        <div
+          class="flex items-center gap-3 min-w-0 flex-1"
+        >
+          <div
+            class="min-w-0 flex-1"
+          >
+            <h1
+              class="truncate text-left text-3xl font-semibold tracking-tight text-text-primary text-4xl"
+            >
+              Note
+            </h1>
+            <p
+              class="mt-1 truncate text-sm text-text-secondary"
+            >
+              Create and manage notes for quick operational reference.
+            </p>
+          </div>
+        </div>
+        <span
+          aria-hidden="true"
+          class="h-12 w-12 shrink-0"
+        />
+      </div>
+    </header>
+    <main
+      class="min-w-0 flex-1"
+    >
+      <div
+        class="relative mb-8 flex flex-col rounded-3xl border border-border-default bg-background-surface p-5 shadow-medium sm:p-6 lg:mb-10 lg:p-8"
+      >
+        <div
+          class="grid grid-cols-2 gap-4 lg:grid-cols-5 lg:gap-5"
+        >
+          <button
+            class="group flex h-60 min-w-0 cursor-pointer flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-border-strong bg-background-surface p-5 text-center transition-all duration-200 hover:-translate-y-1 hover:border-action-primary hover:bg-action-primary-subtle/15 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring lg:h-[296px] lg:rounded-3xl"
+            type="button"
+          >
+            <div
+              class="flex h-12 w-12 items-center justify-center rounded-2xl bg-action-primary-subtle text-action-primary lg:h-14 lg:w-14"
+            >
+              <svg
+                aria-hidden="true"
+                class="h-6 w-6"
+                fill="none"
+                height="1em"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="1em"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <line
+                  x1="12"
+                  x2="12"
+                  y1="5"
+                  y2="19"
+                />
+                <line
+                  x1="5"
+                  x2="19"
+                  y1="12"
+                  y2="12"
+                />
+              </svg>
+            </div>
+            <div
+              class="flex flex-col items-center gap-0.5"
+            >
+              <span
+                class="text-xl font-bold text-text-primary lg:text-base"
+              >
+                New note
+              </span>
+              <span
+                class="hidden text-xs text-text-tertiary lg:inline"
+              >
+                Create a quick note
+              </span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+</DocumentFragment>
+`;
+
+exports[`NoteComponent snapshot NoteComponent Snapshots should render the notes 1`] = `
+<DocumentFragment>
+  <div
+    class="flex min-h-full flex-col"
+  >
+    <header
+      class="mb-6 shrink-0"
+    >
+      <div
+        class="hidden items-start justify-between gap-4 lg:flex"
+      >
+        <div
+          class="min-w-0"
+        >
+          <h1
+            class="truncate text-4xl font-semibold leading-tight tracking-tight text-text-primary"
+          >
+            Note
+          </h1>
+          <p
+            class="mt-2 text-sm text-text-secondary"
+          >
+            Create and manage notes for quick operational reference.
+          </p>
+        </div>
+      </div>
+      <div
+        class="flex items-center justify-between gap-3 lg:hidden px-0"
+      >
+        <div
+          class="flex items-center gap-3 min-w-0 flex-1"
+        >
+          <div
+            class="min-w-0 flex-1"
+          >
+            <h1
+              class="truncate text-left text-3xl font-semibold tracking-tight text-text-primary text-4xl"
+            >
+              Note
+            </h1>
+            <p
+              class="mt-1 truncate text-sm text-text-secondary"
+            >
+              Create and manage notes for quick operational reference.
+            </p>
+          </div>
+        </div>
+        <span
+          aria-hidden="true"
+          class="h-12 w-12 shrink-0"
+        />
+      </div>
+    </header>
+    <main
+      class="min-w-0 flex-1"
+    >
+      <div
+        class="relative mb-8 flex flex-col rounded-3xl border border-border-default bg-background-surface p-5 shadow-medium sm:p-6 lg:mb-10 lg:p-8"
+      >
+        <div
+          class="grid grid-cols-2 gap-4 lg:grid-cols-5 lg:gap-5"
+        >
+          <button
+            class="group flex h-60 min-w-0 cursor-pointer flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-border-strong bg-background-surface p-5 text-center transition-all duration-200 hover:-translate-y-1 hover:border-action-primary hover:bg-action-primary-subtle/15 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring lg:h-[296px] lg:rounded-3xl"
+            type="button"
+          >
+            <div
+              class="flex h-12 w-12 items-center justify-center rounded-2xl bg-action-primary-subtle text-action-primary lg:h-14 lg:w-14"
+            >
+              <svg
+                aria-hidden="true"
+                class="h-6 w-6"
+                fill="none"
+                height="1em"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="1em"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <line
+                  x1="12"
+                  x2="12"
+                  y1="5"
+                  y2="19"
+                />
+                <line
+                  x1="5"
+                  x2="19"
+                  y1="12"
+                  y2="12"
+                />
+              </svg>
+            </div>
+            <div
+              class="flex flex-col items-center gap-0.5"
+            >
+              <span
+                class="text-xl font-bold text-text-primary lg:text-base"
+              >
+                New note
+              </span>
+              <span
+                class="hidden text-xs text-text-tertiary lg:inline"
+              >
+                Create a quick note
+              </span>
+            </div>
+          </button>
+          <article
+            class="group relative flex h-60 min-w-0 cursor-pointer flex-col overflow-visible rounded-3xl border border-border-default bg-background-surface text-left shadow-xs transition-all duration-200 hover:border-action-primary/60 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring lg:h-[296px] lg:rounded-3xl"
+            role="button"
+            tabindex="0"
+          >
+            <div
+              class="relative min-h-0 flex-1 overflow-visible px-4 pb-3 pt-4 lg:px-6 lg:pb-4 lg:pt-5"
+            >
+              <div
+                class="mb-3 flex items-center justify-between gap-2 border-b border-border-default pb-3 text-text-tertiary"
+              >
+                <div
+                  class="flex min-w-0 items-center gap-2"
+                >
+                  <span
+                    class="shrink-0 rounded-full px-2 py-1 text-xs font-semibold bg-success-subtle text-success-strong"
+                  >
+                    Active
+                  </span>
+                  <span
+                    class="truncate text-xs"
+                  >
+                    2 Nov 2026
+                  </span>
+                </div>
+                <details
+                  class="relative z-20"
+                >
+                  <summary
+                    aria-label="More options"
+                    class="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-lg text-text-secondary hover:bg-background-subtle hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      class="h-5 w-5"
+                      fill="none"
+                      height="1em"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                      width="1em"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <circle
+                        cx="12"
+                        cy="12"
+                        r="1"
+                      />
+                      <circle
+                        cx="19"
+                        cy="12"
+                        r="1"
+                      />
+                      <circle
+                        cx="5"
+                        cy="12"
+                        r="1"
+                      />
+                    </svg>
+                  </summary>
+                  <div
+                    class="absolute right-0 top-10 z-30 w-36 overflow-hidden rounded-3xl border border-border-default bg-background-surface py-1 shadow-medium"
+                    role="menu"
+                  >
+                    <button
+                      class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-text-primary hover:bg-background-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                      role="menuitem"
+                      type="button"
+                    >
+                      <svg
+                        aria-hidden="true"
+                        class="h-4 w-4"
+                        fill="none"
+                        height="1em"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        viewBox="0 0 24 24"
+                        width="1em"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path
+                          d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"
+                        />
+                      </svg>
+                      Edit
+                    </button>
+                    <button
+                      class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-danger-strong hover:bg-danger-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-default"
+                      role="menuitem"
+                      type="button"
+                    >
+                      <svg
+                        aria-hidden="true"
+                        class="h-4 w-4"
+                        fill="none"
+                        height="1em"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        viewBox="0 0 24 24"
+                        width="1em"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <polyline
+                          points="3 6 5 6 21 6"
+                        />
+                        <path
+                          d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
+                        />
+                        <line
+                          x1="10"
+                          x2="10"
+                          y1="11"
+                          y2="17"
+                        />
+                        <line
+                          x1="14"
+                          x2="14"
+                          y1="11"
+                          y2="17"
+                        />
+                      </svg>
+                      Delete
+                    </button>
+                  </div>
+                </details>
+              </div>
+              <div
+                class="h-[calc(100%-3rem)] overflow-hidden"
+              >
+                <div
+                  class="text-lg leading-relaxed text-text-secondary [&_h1]:mb-2 [&_h1]:text-2xl [&_h1]:font-bold [&_h1]:leading-tight [&_h1]:text-text-primary [&_h2]:mb-2 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:leading-tight [&_h2]:text-text-primary [&_ol]:mb-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mb-2 [&_p]:text-text-secondary [&_strong]:font-semibold [&_strong]:text-text-primary [&_ul]:mb-2 [&_ul]:list-disc [&_ul]:pl-5 lg:text-xs lg:leading-normal lg:[&_h1]:text-base lg:[&_h2]:text-sm"
+                >
+                  <p>
+                    Isi catatan
+                  </p>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </main>
+  </div>
+</DocumentFragment>
+`;

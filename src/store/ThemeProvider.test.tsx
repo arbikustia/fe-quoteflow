@@ -1,5 +1,5 @@
 import { configureStore } from "@reduxjs/toolkit";
-import { render, waitFor } from "@testing-library/react";
+import { render, waitFor } from "@/libs/unit-test";
 import { Provider } from "react-redux";
 
 import { themeSlice } from "./theme.slice";

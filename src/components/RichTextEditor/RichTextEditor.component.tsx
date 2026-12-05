@@ -1,10 +1,10 @@
 import type { ReactElement } from "react";
 import ReactQuill from "react-quill-new";
 
+import "react-quill-new/dist/quill.snow.css";
+
 import { RICH_TEXT_EDITOR_MODULES } from "./RichTextEditor.config";
 import type { RichTextEditorProps } from "./RichTextEditor.type";
-
-import "react-quill-new/dist/quill.snow.css";
 
 /**
  * Render rich text editor.

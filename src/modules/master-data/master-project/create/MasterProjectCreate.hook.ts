@@ -3,6 +3,8 @@ import { useCallback, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 
+import { getApiErrorMessage } from "@/libs/ApiRtkServices/apiRequest.util";
+
 import { MASTER_PROJECT_ROUTE } from "../MasterProject.config";
 
 import { PROJECT_FORM_MODE_TEXT, PROJECT_FORM_STEP_FIELDS, PROJECT_FORM_STEPS } from "./MasterProjectCreate.config";
@@ -60,8 +62,8 @@ const useProjectSubmission = (params: MasterProjectCreateParams): ProjectSubmiss
       }
 
       navigate(MASTER_PROJECT_ROUTE.LIST, { state: { successMessage: modeText.successMessage } });
-    } catch {
-      setErrorMessage(modeText.failureMessage);
+    } catch (error) {
+      setErrorMessage(getApiErrorMessage(error, modeText.failureMessage));
     }
   }, [createProject, id, mode, navigate, updateProject]);
 

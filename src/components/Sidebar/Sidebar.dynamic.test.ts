@@ -1,6 +1,6 @@
 import * as React from "react";
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
-import { render, screen } from "@/libs/unit-test";
+import { fireEvent, render, screen } from "@/libs/unit-test";
 import { BrowserRouter } from "react-router-dom";
 import SidebarContainer from "./Sidebar.container";
 import * as permissionService from "@/services/permission.service";
@@ -60,8 +60,9 @@ describe("SidebarContainer dynamic menu permission", () => {
     } as never);
 
     render(React.createElement(BrowserRouter, null, React.createElement(SidebarContainer)));
+    fireEvent.click(screen.getByText("Master Data"));
 
-    expect(screen.getByText("Customer")).toBeInTheDocument();
-    expect(screen.queryByText("Category")).not.toBeInTheDocument();
+    expect(screen.queryByText("Customer")).not.toBeNull();
+    expect(screen.queryByText("Category")).toBeNull();
   });
 });

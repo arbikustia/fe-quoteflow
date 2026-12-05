@@ -18,7 +18,9 @@ const _trackCalendarView = (logView: () => Promise<void>): (() => void) => {
   let active = true;
 
   void logView().then(() => {
-    if (!active) return;
+    if (!active) {
+      return;
+    }
   });
 
   return (): void => {
@@ -88,7 +90,10 @@ export const useCalendarQuotations = (): CalendarPageState => {
     setSelectedDayEvents(events);
   };
 
-  /** Close the selected day modal. */
+  /**
+   * Close the selected day modal.
+   * @returns {void} - No return value
+   */
   const onCloseDayModal = (): void => {
     setSelectedDate(null);
     setSelectedDayEvents([]);

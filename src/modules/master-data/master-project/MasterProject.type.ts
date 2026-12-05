@@ -43,7 +43,7 @@ export const ApiProjectSchema = z.object({
   price: z.number(),
   status: z.number(),
   created_at: z.string().nullable(),
-  created_by: z.string().nullable(),
+  created_by: z.string().nullish(),
   items: z.array(ApiProjectItemSchema).nullish(),
 });
 

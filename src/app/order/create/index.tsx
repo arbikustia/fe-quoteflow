@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import OrderCreate from "../../../modules/order/create";
+import OrderCreate from "@/modules/order/create";
 
 /**
  * Order create page

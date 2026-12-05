@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@/libs/unit-test";
 
 import { ProfileComponent } from "./Profile.component";
 import type { ProfileProps } from "./Profile.type";

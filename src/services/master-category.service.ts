@@ -32,7 +32,7 @@ export const masterCategoryService = apiRtkClient.injectEndpoints({
       providesTags: [CATEGORY_TAG],
     }),
     createCategory: builder.mutation<CategoryMutationResponse, CategoryCreatePayload>({
-      query: (body) => ({ url: ENDPOINT.MASTER_CATEGORY.CREATE, method: "POST", data: body }),
+      query: (body) => ({ url: ENDPOINT.MASTER_CATEGORY.CREATE, method: "POST", data: body, unique: { url: ENDPOINT.MASTER_CATEGORY.PAGED, fields: ["category_name"] } }),
       invalidatesTags: [CATEGORY_TAG],
     }),
     updateCategory: builder.mutation<CategoryMutationResponse, CategoryUpdatePayload>({
@@ -40,6 +40,7 @@ export const masterCategoryService = apiRtkClient.injectEndpoints({
         url: `${ENDPOINT.MASTER_CATEGORY.CREATE}/${body.id}`,
         method: "PUT",
         data: { category_name: body.category_name, status: body.status },
+        unique: { url: ENDPOINT.MASTER_CATEGORY.PAGED, fields: ["category_name"], id: body.id },
       }),
       invalidatesTags: [CATEGORY_TAG],
     }),

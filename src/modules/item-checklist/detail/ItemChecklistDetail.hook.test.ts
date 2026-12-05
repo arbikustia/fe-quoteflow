@@ -1,4 +1,6 @@
 import { act, renderHook } from "@/libs/unit-test";
+
+import { notify } from "@/components/Notification";
 import { useNavigate, useParams } from "react-router-dom";
 
 import { useGetRentalChecklistByIdQuery } from "@/services/rental-checklist.service";
@@ -7,6 +9,7 @@ import { useGetRentalOrderOptionsQuery } from "@/services/rental-order.service";
 import { useItemChecklistDetail } from "./ItemChecklistDetail.hook";
 import { downloadChecklistPdf } from "../ItemChecklist.pdf";
 
+jest.mock("@/components/Notification", () => ({ notify: jest.fn() }));
 jest.mock("react-router-dom", () => ({
   useNavigate: jest.fn(),
   useParams: jest.fn(),
@@ -73,15 +76,13 @@ describe("useItemChecklistDetail", () => {
   });
 
   it("should alert when rental order is unavailable", () => {
-    const alert = jest.spyOn(window, "alert").mockImplementation(() => undefined);
     jest.mocked(useGetRentalOrderOptionsQuery).mockReturnValue({ data: { status: true, data: [] } } as never);
     const { result } = renderHook(useItemChecklistDetail);
 
     act(() => result.current.onDownload());
 
-    expect(alert).toHaveBeenCalledWith("Unable to download item checklist. Rental order data is unavailable.");
+    expect(notify).toHaveBeenCalledWith("error", "Unable to download item checklist. Rental order data is unavailable.");
     expect(downloadChecklistPdf).not.toHaveBeenCalled();
-    alert.mockRestore();
   });
 
   it("should report invalid route and unsuccessful response", () => {

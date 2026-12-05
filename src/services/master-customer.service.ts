@@ -1,8 +1,12 @@
 import { apiRtkClient } from "@/libs/ApiRtkServices/apiRtkClient";
 
 import ENDPOINT from "@/constants/endpoint.constant";
+import type { ApiEnvelope } from "@/types/api.type";
+
+import { ALL_RECORDS_PARAMS, pickRecordById } from "./detail.util";
 
 import type {
+  ApiCustomer,
   CustomerAllResponse,
   CustomerCreatePayload,
   CustomerListParams,
@@ -32,15 +36,16 @@ export const masterCustomerService = apiRtkClient.injectEndpoints({
       providesTags: [CUSTOMER_TAG],
     }),
     getCustomerById: builder.query<CustomerMutationResponse, string>({
-      query: (id) => ({ url: `${ENDPOINT.MASTER_CUSTOMER.DETAIL}/${id}`, method: "GET" }),
+      query: () => ({ url: ENDPOINT.MASTER_CUSTOMER.PAGED, method: "GET", params: ALL_RECORDS_PARAMS }),
+      transformResponse: (response: ApiEnvelope<ApiCustomer | ApiCustomer[] | null>, _meta, id): CustomerMutationResponse => pickRecordById(response, id),
       providesTags: [CUSTOMER_TAG],
     }),
     createCustomer: builder.mutation<CustomerMutationResponse, CustomerCreatePayload>({
-      query: (body) => ({ url: ENDPOINT.MASTER_CUSTOMER.CREATE, method: "POST", data: body }),
+      query: (body) => ({ url: ENDPOINT.MASTER_CUSTOMER.CREATE, method: "POST", data: body, unique: { url: ENDPOINT.MASTER_CUSTOMER.PAGED, fields: ["email"] } }),
       invalidatesTags: [CUSTOMER_TAG],
     }),
     updateCustomer: builder.mutation<CustomerMutationResponse, CustomerUpdatePayload>({
-      query: (body) => ({ url: `${ENDPOINT.MASTER_CUSTOMER.DETAIL}/${body.id}`, method: "PUT", data: body }),
+      query: (body) => ({ url: `${ENDPOINT.MASTER_CUSTOMER.DETAIL}/${body.id}`, method: "PUT", data: body, unique: { url: ENDPOINT.MASTER_CUSTOMER.PAGED, fields: ["email"], id: body.id } }),
       invalidatesTags: [CUSTOMER_TAG],
     }),
   }),

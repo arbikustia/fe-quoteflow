@@ -1,9 +1,8 @@
 import type * as React from "react";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 
-import { Select } from "../Select";
-
 import type { PaginationNavigationProps, PaginationProps } from "./Pagination.type";
+import { Select } from "../Select";
 
 const DEFAULT_PAGE_SIZES: number[] = [5, 10, 20, 50, 100];
 
@@ -42,6 +41,7 @@ const _getVisiblePages = (currentPage: number, totalPages: number, isCompact: bo
     }
     const startPage = Math.max(1, Math.min(currentPage - 1, totalPages - 2));
     const pages = [startPage, startPage + 1, startPage + 2];
+
     return pages.filter((page) => page >= 1 && page <= totalPages);
   }
 
@@ -66,7 +66,7 @@ const _renderNavigation = (props: PaginationNavigationProps): React.ReactElement
   const { currentPage, totalPages, isCompact, onPageChange } = props;
   const pages = _getVisiblePages(currentPage, totalPages, isCompact);
   const previousDisabled = currentPage === 1;
-  const nextDisabled = currentPage === totalPages;
+  const nextDisabled = currentPage >= totalPages;
   const navigationClass = "flex h-10 items-center justify-center gap-1 rounded-xl border border-border-default text-sm font-semibold transition-colors";
   const enabledClass = "bg-background-surface text-text-primary hover:bg-background-subtle";
   const disabledClass = "cursor-not-allowed bg-background-disabled text-text-disabled";

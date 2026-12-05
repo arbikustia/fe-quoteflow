@@ -16,6 +16,11 @@ jest.mock("./DocumentMain.hook", () => ({
   useDocumentMobileViewport: jest.fn(() => false),
 }));
 
+jest.mock("@/app/layout", () => ({
+  __esModule: true,
+  default: ({ children }: { children: React.ReactNode }): React.ReactNode => children,
+}));
+
 describe("DocumentMain", () => {
   beforeEach(() => {
     jest.clearAllMocks();

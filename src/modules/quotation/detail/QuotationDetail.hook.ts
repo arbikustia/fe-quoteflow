@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
+import { getApiErrorMessage } from "@/libs/ApiRtkServices/apiRequest.util";
+
 import { useItemCategories } from "../Quotation.hook";
 import type { QuotationApprovalState, QuotationDetailState } from "../Quotation.type";
 
@@ -13,9 +15,13 @@ import { useApproveQuotationMutation, useGetQuotationByIdQuery } from "@/service
  * @returns {string | null} Error message
  */
 const _resolveErrorMessage = (hasError: boolean, isMissingData: boolean): string | null => {
-  if (hasError) return "Unable to load quotation detail.";
+  if (hasError) {
+    return "Unable to load quotation detail.";
+  }
 
-  if (isMissingData) return "Quotation detail is unavailable.";
+  if (isMissingData) {
+    return "Quotation detail is unavailable.";
+  }
 
   return null;
 };
@@ -47,7 +53,9 @@ const useQuotationApproval = (id?: string): QuotationApprovalState => {
    * @returns {Promise<void>} - Completion promise
    */
   const approve = async (): Promise<void> => {
-    if (!id) return;
+    if (!id) {
+      return;
+    }
 
     setErrorMessage(undefined);
 
@@ -62,8 +70,8 @@ const useQuotationApproval = (id?: string): QuotationApprovalState => {
 
       setIsConfirmOpen(false);
       void navigate("/document/invoice");
-    } catch {
-      setErrorMessage("Unable to approve quotation.");
+    } catch (error) {
+      setErrorMessage(getApiErrorMessage(error, "Unable to approve quotation."));
     }
   };
 
@@ -94,7 +102,9 @@ export const useQuotationDetail = (): QuotationDetailState => {
    * @returns {void} - No return value
    */
   const handleEdit = (): void => {
-    if (!quotation || quotation.status !== 1) return;
+    if (!quotation || quotation.status !== 1) {
+      return;
+    }
 
     void navigate(`/order/create/${quotation.transaction_id}`, { state: { returnUrl: `/document/quotation/${id ?? quotation.id}`, quotationId: quotation.id } });
   };

@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
+import { getApiErrorMessage } from "@/libs/ApiRtkServices/apiRequest.util";
+
 import type { ApiInvoice, InvoiceApprovalState, InvoiceDetailState } from "../Invoice.type";
 
 import { useApproveInvoiceMutation, useGetInvoiceByIdQuery } from "@/services/invoice.service";
@@ -21,9 +23,13 @@ const _resolveTransactionId = (invoice: ApiInvoice): string =>
  * @returns {string | null} Error message
  */
 const _resolveErrorMessage = (hasError: boolean, isMissingData: boolean): string | null => {
-  if (hasError) return "Unable to load invoice detail.";
+  if (hasError) {
+    return "Unable to load invoice detail.";
+  }
 
-  if (isMissingData) return "Invoice detail is unavailable.";
+  if (isMissingData) {
+    return "Invoice detail is unavailable.";
+  }
 
   return null;
 };
@@ -60,7 +66,9 @@ const useInvoiceApproval = (
    * @returns {Promise<void>} Completion promise
    */
   const handleApprove = async (): Promise<void> => {
-    if (!id || !invoice) return;
+    if (!id || !invoice) {
+      return;
+    }
 
     setSubmissionError(null);
 
@@ -75,8 +83,8 @@ const useInvoiceApproval = (
 
       setIsConfirmOpen(false);
       void navigate("/document/invoice");
-    } catch {
-      setSubmissionError("Unable to approve invoice.");
+    } catch (error) {
+      setSubmissionError(getApiErrorMessage(error, "Unable to approve invoice."));
     }
   };
 
@@ -106,11 +114,15 @@ export const useInvoiceDetail = (): InvoiceDetailState => {
    * @returns {void} No return value
    */
   const handleEdit = (): void => {
-    if (!invoice || invoice.status !== 1) return;
+    if (!invoice || invoice.status !== 1) {
+      return;
+    }
 
     const transactionId = _resolveTransactionId(invoice);
 
-    if (!transactionId) return;
+    if (!transactionId) {
+      return;
+    }
 
     void navigate(`/order/create/${transactionId}`, {
       state: { returnUrl: `/document/invoice/${id ?? invoice.id}` },

@@ -1,8 +1,9 @@
 import * as React from "react";
 import { useNavigate } from "react-router-dom";
 
+import { Icons } from "@/components/Icons";
+
 import ResponsiveLayout from "../../shared/ResponsiveLayout";
-import { Icons } from "../../../components/Icons";
 
 /**
  * Mobile Report Main View Component

@@ -5,7 +5,9 @@ import { SkeletonComponent } from "@/components/Skeleton";
 import type { TableColumn } from "@/components/Table";
 import Table from "@/components/Table";
 
+import { ChecklistStatusBadge } from "../ItemChecklist.helper";
 import type { ApiChecklistItem } from "../ItemChecklist.type";
+import { getChecklistStatus } from "../ItemChecklist.util";
 
 import type { ItemChecklistDetailState } from "./ItemChecklistDetail.type";
 
@@ -118,18 +120,15 @@ const _renderItems = (checklist: ItemChecklistDetailState["checklist"]): ReactEl
  * @param {NonNullable<ItemChecklistDetailState["checklist"]>} checklist - checklist data
  * @returns {ReactElement} - rendered checklist
  */
-const _renderChecklist = (checklist: NonNullable<ItemChecklistDetailState["checklist"]>): ReactElement => {
-  const status = checklist.status === 1 ? "Done" : "On Progress";
-  const statusLabel = checklist.status === null ? "Unavailable" : status;
-
-  return <div className="space-y-6 pb-32 sm:space-y-6 lg:pb-8">
+const _renderChecklist = (checklist: NonNullable<ItemChecklistDetailState["checklist"]>): ReactElement => (
+  <div className="space-y-6 pb-32 sm:space-y-6 lg:pb-8">
     <section className="rounded-3xl border border-border-default bg-background-surface p-6 shadow-small sm:p-8 lg:p-10">
-      <div className="flex flex-wrap items-start justify-between gap-3"><h2 className="min-w-0 break-words text-3xl font-semibold text-text-primary sm:text-2xl">{checklist.checklist_no}</h2><span className={`w-fit rounded-full px-3.5 py-1 text-lg font-semibold ${checklist.status === 1 ? "bg-success-subtle text-success-strong" : "bg-background-subtle text-text-secondary"}`}>{statusLabel}</span></div>
+      <div className="flex flex-wrap items-start justify-between gap-3"><h2 className="min-w-0 break-words text-3xl font-semibold text-text-primary sm:text-2xl">{checklist.checklist_no}</h2><ChecklistStatusBadge status={getChecklistStatus(checklist.status)} /></div>
       <dl className="mt-6 grid gap-4 sm:grid-cols-2"><div><dt className="text-lg font-medium text-text-secondary">Checklist date</dt><dd className="mt-1 text-xl font-semibold text-text-primary">{_formatDate(checklist.checklist_date)}</dd></div><div><dt className="text-lg font-medium text-text-secondary">Items</dt><dd className="mt-1 text-xl font-semibold text-text-primary">{checklist.items.length}</dd></div></dl>
     </section>
     <section className="rounded-3xl border border-border-default bg-background-surface p-6 shadow-small sm:p-8 lg:p-10"><h2 className="mb-6 text-2xl font-bold text-text-primary sm:text-xl sm:font-semibold">Checklist items</h2>{_renderItems(checklist)}</section>
-  </div>;
-};
+  </div>
+);
 
 /**
  * Render checklist detail content.
@@ -137,11 +136,17 @@ const _renderChecklist = (checklist: NonNullable<ItemChecklistDetailState["check
  * @returns {ReactElement} - content
  */
 const _renderContent = (props: ItemChecklistDetailState): ReactElement => {
-  if (props.isLoading) return <SkeletonComponent rows={5} columns={[{ width: "25%" }, { width: "20%" }, { width: "10%" }, { width: "10%" }, { width: "10%" }, { width: "10%" }, { width: "10%" }, { width: "5%" }]} />;
+  if (props.isLoading) {
+    return <SkeletonComponent rows={5} columns={[{ width: "25%" }, { width: "20%" }, { width: "10%" }, { width: "10%" }, { width: "10%" }, { width: "10%" }, { width: "10%" }, { width: "5%" }]} />;
+  }
 
-  if (props.errorMessage) return <p role="alert" className="py-10 text-center text-lg text-danger">{props.errorMessage}</p>;
+  if (props.errorMessage) {
+    return <p role="alert" className="py-10 text-center text-lg text-danger">{props.errorMessage}</p>;
+  }
 
-  if (!props.checklist) return <p className="py-10 text-center text-lg text-text-secondary">Item checklist unavailable.</p>;
+  if (!props.checklist) {
+    return <p className="py-10 text-center text-lg text-text-secondary">Item checklist unavailable.</p>;
+  }
 
   return _renderChecklist(props.checklist);
 };

@@ -1,5 +1,7 @@
 import { useNavigate, useParams } from "react-router-dom";
 
+import { notify } from "@/components/Notification";
+
 import { downloadChecklistPdf } from "../ItemChecklist.pdf";
 
 import type { ItemChecklistDetailState } from "./ItemChecklistDetail.type";
@@ -33,7 +35,9 @@ export const useItemChecklistDetail = (): ItemChecklistDetailState => {
    * Open the checklist edit page.
    * @returns {void} No return value
    */
-  const goEdit = (): void => { if (id) void navigate(`/item-checklist/create/${id}`); };
+  const goEdit = (): void => { if (id) {
+    void navigate(`/item-checklist/create/${id}`);
+  } };
   /**
    * Download the checklist PDF.
    * @returns {void} No return value
@@ -45,7 +49,7 @@ export const useItemChecklistDetail = (): ItemChecklistDetailState => {
       : undefined;
 
     if (!checklist || !order) {
-      window.alert("Unable to download item checklist. Rental order data is unavailable.");
+      notify("error", "Unable to download item checklist. Rental order data is unavailable.");
 
       return;
     }

@@ -182,9 +182,13 @@ const _renderTableSkeleton = (columns: TableColumn<ActivityLogData>[]): ReactEle
  * @returns {ReactElement | null} List state
  */
 const _renderListState = (props: ActivityLogProps): ReactElement | null => {
-  if (props.errorMessage) return <p className="py-10 text-center text-lg text-danger">{props.errorMessage}</p>;
+  if (props.errorMessage) {
+    return <p className="py-10 text-center text-lg text-danger">{props.errorMessage}</p>;
+  }
 
-  if (props.isEmpty) return <p className="py-10 text-center text-lg text-text-secondary">No activity logs found.</p>;
+  if (props.isEmpty) {
+    return <p className="py-10 text-center text-lg text-text-secondary">No activity logs found.</p>;
+  }
 
   return null;
 };

@@ -1,6 +1,6 @@
-import type { ReactElement } from "react";
 import { DatePicker as AntDatePicker } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
+import type { ReactElement } from "react";
 
 import type { DatePickerProps } from "./DatePicker.type";
 
@@ -12,7 +12,9 @@ const DATE_FORMAT = "YYYY-MM-DD";
  * @returns {Dayjs | null} parsed date
  */
 const _toDayjs = (value: string | undefined): Dayjs | null => {
-  if (!value) return null;
+  if (!value) {
+    return null;
+  }
 
   const date = dayjs(value);
 

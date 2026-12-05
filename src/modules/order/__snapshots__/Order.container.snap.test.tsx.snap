@@ -270,7 +270,8 @@ exports[`OrderContainer matches snapshot 1`] = `
                   />
                   <button
                     aria-label="Next"
-                    class="flex h-10 items-center justify-center gap-1 rounded-xl border border-border-default text-sm font-semibold transition-colors w-10 bg-background-surface text-text-primary hover:bg-background-subtle"
+                    class="flex h-10 items-center justify-center gap-1 rounded-xl border border-border-default text-sm font-semibold transition-colors w-10 cursor-not-allowed bg-background-disabled text-text-disabled"
+                    disabled=""
                     type="button"
                   >
                     <span
@@ -469,7 +470,8 @@ exports[`OrderContainer matches snapshot 1`] = `
                   />
                   <button
                     aria-label="Next"
-                    class="flex h-10 items-center justify-center gap-1 rounded-xl border border-border-default text-sm font-semibold transition-colors px-3 sm:px-4 bg-background-surface text-text-primary hover:bg-background-subtle"
+                    class="flex h-10 items-center justify-center gap-1 rounded-xl border border-border-default text-sm font-semibold transition-colors px-3 sm:px-4 cursor-not-allowed bg-background-disabled text-text-disabled"
+                    disabled=""
                     type="button"
                   >
                     <span

@@ -61,7 +61,7 @@ describe("ItemChecklistDetailComponent", () => {
     expect(screen.getAllByText("CI20261101210842").length).toBeGreaterThan(0);
     expect(screen.queryByText("ord-1")).toBeNull();
     expect(screen.queryByText("Order ID")).toBeNull();
-    expect(screen.getAllByText("Unavailable").length).toBeGreaterThan(0);
+    expect(screen.getByText("Pending")).not.toBeNull();
     expect(screen.getAllByText("Beam 290").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Beam 290 description").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Beam 290 description")[0].className).toContain("text-lg");
@@ -69,6 +69,11 @@ describe("ItemChecklistDetailComponent", () => {
     expect(screen.getByText("Qty 1").className).toContain("text-lg");
     expect(screen.getAllByText("Putri").length).toBeGreaterThan(0);
     expect(screen.getAllByText("-").length).toBeGreaterThan(0);
+  });
+
+  it.each([[1, "On Progress"], [2, "Done"]])("should show the same status label as the list for status %s", (status, label) => {
+    render(<MemoryRouter><ItemChecklistDetailComponent {...mockProps} checklist={mockProps.checklist && { ...mockProps.checklist, status }} /></MemoryRouter>);
+    expect(screen.getByText(label)).not.toBeNull();
   });
 
   it("should navigate to edit from the three-dot menu", () => {

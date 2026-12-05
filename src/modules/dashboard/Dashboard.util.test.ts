@@ -3,10 +3,11 @@ import type { ApiRentalOrder } from "@/modules/report/Report.type";
 
 import { DASHBOARD_MENU_ITEMS } from "./Dashboard.config";
 import type { DashboardAccess } from "./Dashboard.type";
+import { DashboardOrdersPerMonthResponseSchema, DashboardOverviewResponseSchema, DashboardRentalStatusResponseSchema, DashboardRevenueTrendResponseSchema, DashboardTopEquipmentResponseSchema, DashboardUpcomingReturnsResponseSchema } from "./Dashboard.type";
 import * as util from "./Dashboard.util";
 import { buildOrderChartData, countActiveVouchers, filterMenuItems, isSameDay, summarizeChart } from "./Dashboard.util";
 
-import { buildDashboardRecord, buildDashboardRentalOrder, MOCK_DASHBOARD_NOW, MOCK_DASHBOARD_RANGE, MOCK_DASHBOARD_RETURN } from "@/fixture/dashboard";
+import { buildDashboardRecord, buildDashboardRentalOrder, MOCK_DASHBOARD_NOW, MOCK_DASHBOARD_RANGE, MOCK_DASHBOARD_RESPONSES, MOCK_DASHBOARD_RETURN } from "@/fixture/dashboard";
 
 const TODAY = new Date(2026, 10, 13, 15, 30);
 
@@ -80,9 +81,6 @@ describe("Dashboard.util", (): void => {
       const bounds = util._toRangeBounds(MOCK_DASHBOARD_RANGE);
 
       expect(util._getDayCount(bounds)).toBe(30);
-      expect(util._toDateKey(util._getPreviousBounds(bounds).start)).toBe("2026-10-02");
-      expect(util._isWithin(new Date(2026, 10, 30, 23), bounds)).toBe(true);
-      expect(util._isWithin(null, bounds)).toBe(false);
     });
 
     it("should describe a full month and any other period", (): void => {
@@ -101,8 +99,8 @@ describe("Dashboard.util", (): void => {
       const list = util.parseOrderList({ status: true, data: [{ id: "o9", invoice: null }, { id: "o8", invoice: { quotation: { transaction: { customer: null, rental_transaction_project: [{ items: null }] } } } }] });
 
       expect(list.status).toBe(true);
-      expect(list.data[0]).toEqual(expect.objectContaining({ order_no: "", status: 0 }));
-      expect(list.data[0].invoice.quotation.transaction).toEqual(expect.objectContaining({ customer_name: "", customer: { name: "-" }, grand_total: 0, rental_transaction_items: [] }));
+      expect(list.data[0]).toEqual(expect.objectContaining({ id: "o9", status: 0 }));
+      expect(list.data[0].invoice.quotation.transaction).toEqual({ start_at: "", end_at: "", rental_transaction_items: [], rental_transaction_project: [] });
       expect(list.data[1].invoice.quotation.transaction.rental_transaction_project).toEqual([{ qty: 1, items: [] }]);
     });
 
@@ -121,13 +119,11 @@ describe("Dashboard.util", (): void => {
   });
 
   describe("normalizeOrders", (): void => {
-    it("should flatten items, read revenue and join the earliest return", (): void => {
+    it("should flatten items and join the earliest return", (): void => {
       const laterReturn = { ...MOCK_DASHBOARD_RETURN, return_date: "2026-11-16T09:00:00" };
       const [first, second] = util.normalizeOrders([buildDashboardRentalOrder("o1", 1), buildDashboardRentalOrder("o2", 1)], [laterReturn, MOCK_DASHBOARD_RETURN, { ...MOCK_DASHBOARD_RETURN, return_date: "" }]);
 
       expect(first.items).toEqual([{ itemId: "i1", name: "Drum Set", qty: 1 }, { itemId: "i2", name: "Speaker", qty: 4 }]);
-      expect(first.revenue).toBe(500_000);
-      expect(first.customerName).toBe("Blue Note");
       expect(first.returnDate).toBeNull();
       expect(second.returnDate?.getDate()).toBe(14);
     });
@@ -135,104 +131,122 @@ describe("Dashboard.util", (): void => {
     it("should use schema defaults for an order without a transaction", (): void => {
       const [record] = util.normalizeOrders(util.parseOrderList({ status: true, data: [{ id: "o3" }] }).data, []);
 
-      expect(record).toEqual(expect.objectContaining({ customerName: "-", revenue: 0, items: [], startDate: null, orderDate: null }));
+      expect(record).toEqual(expect.objectContaining({ items: [], startDate: null, endDate: null }));
     });
   });
 
-  describe("rental status", (): void => {
-    it.each([
-      [buildDashboardRecord({ status: 0 }), "cancelled"],
-      [buildDashboardRecord({ status: 2 }), "completed"],
-      [buildDashboardRecord({ returnDate: new Date(2026, 10, 14) }), "completed"],
-      [buildDashboardRecord({ startDate: new Date(2026, 10, 20) }), "confirmed"],
-      [buildDashboardRecord(), "ongoing"],
-    ])("should classify %# as %s", (record, expected): void => {
-      expect(util._getRentalStatus(record, MOCK_DASHBOARD_NOW)).toBe(expected);
-    });
-
-    it("should detect active and overdue rentals", (): void => {
-      const day = new Date(2026, 10, 15);
-      const overdue = buildDashboardRecord({ endDate: new Date(2026, 10, 14) });
-
-      expect(util._isActiveOn(buildDashboardRecord(), day)).toBe(true);
-      expect(util._isActiveOn(buildDashboardRecord({ returnDate: new Date(2026, 10, 13) }), day)).toBe(false);
-      expect(util._isActiveOn(buildDashboardRecord({ startDate: null }), day)).toBe(false);
-      expect(util._isOverdueOn(overdue, MOCK_DASHBOARD_NOW)).toBe(true);
-      expect(util._isOverdueOn({ ...overdue, returnDate: new Date(2026, 10, 14, 12) }, MOCK_DASHBOARD_NOW)).toBe(false);
-      expect(util._isOverdueOn({ ...overdue, status: 2 }, MOCK_DASHBOARD_NOW)).toBe(false);
-    });
-  });
-
-  describe("buildDashboardAnalytics", (): void => {
+  describe("buildUtilization", (): void => {
     const records = [
       buildDashboardRecord(),
-      buildDashboardRecord({ id: "o2", orderNo: "ORD-2", orderDate: new Date(2026, 10, 3), endDate: new Date(2026, 10, 14), revenue: 500_000 }),
-      buildDashboardRecord({ id: "o3", orderDate: new Date(2026, 10, 4), status: 0, revenue: 9_000_000 }),
-      buildDashboardRecord({ id: "o4", orderDate: new Date(2026, 9, 10), startDate: new Date(2026, 9, 10), endDate: new Date(2026, 9, 12), returnDate: new Date(2026, 9, 12), revenue: 750_000 }),
-      buildDashboardRecord({ id: "o5", orderNo: "ORD-5", orderDate: new Date(2026, 10, 12), startDate: new Date(2026, 10, 17), endDate: new Date(2026, 10, 19), items: [{ itemId: "", name: "Bass", qty: 1 }] }),
+      buildDashboardRecord({ status: 0 }),
+      buildDashboardRecord({ startDate: new Date(2026, 10, 17), endDate: new Date(2026, 10, 19), items: [{ itemId: "", name: "Bass", qty: 1 }] }),
     ];
-    const analytics = util.buildDashboardAnalytics({ records, items: [{ id: "i1", name: "Drum Set", stock: 4 }, { id: "i9", name: "Bass", stock: 1 }, { id: "i0", name: "Empty", stock: 0 }], range: MOCK_DASHBOARD_RANGE, period: "monthly", now: MOCK_DASHBOARD_NOW });
 
-    it("should compute KPIs against the previous month", (): void => {
-      expect(analytics.kpis.revenue.value).toBe(2_500_000);
-      expect(analytics.kpis.revenue.changePercent).toBe(233.3);
-      expect(analytics.kpis.orders.value).toBe(4);
-      expect(analytics.kpis.activeRentals.value).toBe(2);
-      expect(analytics.kpis.overdueReturns.value).toBe(1);
-      expect(analytics.kpis.orders.sparkline).toHaveLength(15);
-      expect(analytics.comparisonLabel).toBe("dari bulan lalu");
+    it("should compute utilization per item and skip cancelled rentals, empty stock and idle items", (): void => {
+      const items = [{ id: "i1", name: "Drum Set", stock: 4 }, { id: "i9", name: "Bass", stock: 1 }, { id: "i0", name: "Empty", stock: 0 }, { id: "i5", name: "Idle", stock: 2 }];
+
+      expect(util.buildUtilization(records, items, MOCK_DASHBOARD_RANGE)).toEqual([{ name: "Drum Set", percent: 12 }, { name: "Bass", percent: 10 }]);
     });
 
-    it("should build monthly series and status slices", (): void => {
-      expect(analytics.revenueSeries).toHaveLength(11);
-      expect(analytics.revenueSeries[10]).toEqual({ label: "Nov", value: 2_500_000 });
-      expect(analytics.monthlyOrders[9]).toEqual({ label: "Okt", value: 1 });
-      expect(analytics.totalOrders).toBe(4);
-      expect(analytics.statusSlices.map((slice) => slice.count)).toEqual([0, 2, 1, 1]);
-      expect(analytics.statusSlices[1].percent).toBe(50);
-    });
-
-    it("should rank equipment, compute utilization and list upcoming returns", (): void => {
-      expect(analytics.topEquipment).toEqual([{ name: "Drum Set", qty: 4 }, { name: "Bass", qty: 1 }]);
-      expect(analytics.utilization).toEqual([{ name: "Drum Set", percent: 17 }, { name: "Bass", percent: 10 }]);
-      expect(analytics.upcomingReturns.map((row) => [row.orderNo, row.status])).toEqual([["ORD-1", "ongoing"], ["ORD-5", "confirmed"]]);
-      expect(analytics.upcomingReturns[1].equipment).toBe("Bass");
-    });
-
-    it("should return empty analytics without data", (): void => {
-      const empty = util.buildDashboardAnalytics({ records: [], items: [], range: MOCK_DASHBOARD_RANGE, period: "yearly", now: MOCK_DASHBOARD_NOW });
-
-      expect(empty.kpis.revenue.changePercent).toBe(0);
-      expect(empty.revenueSeries.map((point) => point.label)).toEqual(["2022", "2023", "2024", "2025", "2026"]);
-      expect(empty.statusSlices.every((slice) => slice.percent === 0)).toBe(true);
-    });
-  });
-
-  describe("revenue buckets", (): void => {
-    const bounds = util._toRangeBounds(MOCK_DASHBOARD_RANGE);
-
-    it.each([
-      ["daily", 30, "1 Nov"],
-      ["weekly", 12, "8 Sep"],
-      ["monthly", 11, "Jan"],
-      ["yearly", 5, "2022"],
-    ] as const)("should build %s buckets", (period, length, firstLabel): void => {
-      const buckets = util._getRevenueBuckets(period, bounds);
-
-      expect(buckets).toHaveLength(length);
-      expect(buckets[0].label).toBe(firstLabel);
+    it("should return nothing without data", (): void => {
+      expect(util.buildUtilization([], [], MOCK_DASHBOARD_RANGE)).toEqual([]);
     });
 
     it("should count overlapping rental days", (): void => {
+      const bounds = util._toRangeBounds(MOCK_DASHBOARD_RANGE);
+
       expect(util._getOverlapDays(buildDashboardRecord({ startDate: new Date(2026, 9, 30) }), bounds)).toBe(18);
       expect(util._getOverlapDays(buildDashboardRecord({ endDate: null }), bounds)).toBe(0);
       expect(util._getOverlapDays(buildDashboardRecord({ startDate: new Date(2026, 9, 1), endDate: new Date(2026, 9, 2) }), bounds)).toBe(0);
     });
+  });
 
-    it("should report no change, growth and missing comparisons", (): void => {
-      expect(util._getChangePercent(0, 0)).toBe(0);
-      expect(util._getChangePercent(5, 0)).toBeNull();
-      expect(util._getChangePercent(90, 100)).toBe(-10);
+  describe("dashboard endpoints", (): void => {
+    it("should parse responses and fall back to failed defaults when unreadable", (): void => {
+      expect(util.parseResponse(DashboardOverviewResponseSchema, undefined).status).toBe(false);
+      expect(util.parseResponse(DashboardOverviewResponseSchema, undefined).data.total_revenue).toEqual({ value: 0, change_percent: null, trend: [] });
+      expect(util.parseResponse(DashboardTopEquipmentResponseSchema, { status: true, data: "nope" })).toEqual({ status: false, data: [] });
+      expect(util.parseResponse(DashboardUpcomingReturnsResponseSchema, { status: true, data: [{ customer_name: null, event_name: "" }] }).data[0]).toEqual(expect.objectContaining({ customer_name: "-", event_name: "-", is_overdue: false }));
+    });
+
+    it("should convert the range to query params", (): void => {
+      expect(util.toRangeParams(MOCK_DASHBOARD_RANGE)).toEqual({ dateFrom: "2026-11-01", dateTo: "2026-11-30" });
+    });
+
+    it.each([
+      ["daily", "2026-11-01"],
+      ["weekly", "2026-09-14"],
+      ["monthly", "2026-01-01"],
+      ["yearly", "2022-01-01"],
+    ] as const)("should widen the %s revenue range to start at %s", (period, dateFrom): void => {
+      expect(util.getRevenueParams(MOCK_DASHBOARD_RANGE, period)).toEqual({ period, dateFrom, dateTo: "2026-11-30" });
+    });
+
+    it("should cap the daily revenue range at 31 days", (): void => {
+      expect(util.getRevenueParams({ startDate: "2026-01-01", endDate: "2026-11-30" }, "daily").dateFrom).toBe("2026-10-31");
+    });
+
+    it("should label revenue points by the period of the response", (): void => {
+      const revenueTrend = util.parseResponse(DashboardRevenueTrendResponseSchema, { status: true, data: { period: "yearly", points: [{ period_start: "2026-01-01 00:00:00", revenue: 5 }] } });
+      const analytics = util.buildDashboardAnalytics({ responses: { ...MOCK_DASHBOARD_RESPONSES, revenueTrend }, utilization: [], range: MOCK_DASHBOARD_RANGE });
+
+      expect(analytics.revenueSeries).toEqual([{ label: "2026", value: 5 }]);
+    });
+
+    it.each([
+      ["daily", "2026-11-05 00:00:00", "5 Nov"],
+      ["weekly", "2026-11-02 00:00:00", "2 Nov"],
+      ["monthly", "2026-11-01 00:00:00", "Nov"],
+      ["yearly", "2026-01-01 00:00:00", "2026"],
+    ] as const)("should label a %s revenue point", (period, start, label): void => {
+      expect(util._getRevenueLabel(util._parseDate(start), period)).toBe(label);
+    });
+
+    it("should label a missing revenue point with a dash", (): void => {
+      expect(util._getRevenueLabel(null, "daily")).toBe("-");
+    });
+
+    it("should derive the return status", (): void => {
+      expect(util._getReturnStatus(true, true)).toBe("returned");
+      expect(util._getReturnStatus(false, true)).toBe("overdue");
+      expect(util._getReturnStatus(false, false)).toBe("ongoing");
+    });
+
+    it("should map every response to analytics", (): void => {
+      const analytics = util.buildDashboardAnalytics({ responses: MOCK_DASHBOARD_RESPONSES, utilization: [{ name: "Drum Set", percent: 17 }], range: MOCK_DASHBOARD_RANGE });
+
+      expect(analytics.kpis.revenue).toEqual({ value: 4_038_400, changePercent: null, sparkline: [0, 4_038_400, 0] });
+      expect(analytics.kpis.orders.changePercent).toBe(50);
+      expect(analytics.kpis.activeRentals.value).toBe(1);
+      expect(analytics.kpis.overdueReturns.value).toBe(1);
+      expect(analytics.comparisonLabel).toBe("dari bulan lalu");
+      expect(analytics.revenueSeries).toEqual([{ label: "Okt", value: 0 }, { label: "Nov", value: 4_038_400 }]);
+      expect(analytics.totalOrders).toBe(2);
+      expect(analytics.statusSlices).toEqual([{ status: "completed", count: 1, percent: 50 }, { status: "ongoing", count: 1, percent: 50 }, { status: "cancelled", count: 0, percent: 0 }]);
+      expect(analytics.monthlyOrders).toEqual([{ label: "Okt", value: 0 }, { label: "Nov", value: 2 }]);
+      expect(analytics.topEquipment).toEqual([{ name: "Monitor Speaker 15", qty: 2 }]);
+      expect(analytics.utilization).toEqual([{ name: "Drum Set", percent: 17 }]);
+      expect(analytics.upcomingReturns.map((row) => [row.orderNo, row.status, row.returnDate])).toEqual([["ORDER1", "overdue", "14 Nov 2026"], ["ORDER2", "ongoing", "20 Nov 2026"], ["ORDER3", "returned", "12 Nov 2026"]]);
+    });
+
+    it("should map empty responses to empty analytics", (): void => {
+      const empty = util.buildDashboardAnalytics({
+        responses: {
+          overview: util.parseResponse(DashboardOverviewResponseSchema),
+          revenueTrend: util.parseResponse(DashboardRevenueTrendResponseSchema),
+          rentalStatus: util.parseResponse(DashboardRentalStatusResponseSchema),
+          ordersPerMonth: util.parseResponse(DashboardOrdersPerMonthResponseSchema),
+          topEquipment: util.parseResponse(DashboardTopEquipmentResponseSchema),
+          upcomingReturns: util.parseResponse(DashboardUpcomingReturnsResponseSchema),
+        },
+        utilization: [],
+        range: { startDate: "2026-11-02", endDate: "2026-11-30" },
+      });
+
+      expect(empty.comparisonLabel).toBe("dari periode sebelumnya");
+      expect(empty.totalOrders).toBe(0);
+      expect(empty.revenueSeries).toEqual([]);
+      expect(empty.statusSlices.every((slice) => slice.count === 0)).toBe(true);
     });
   });
 
@@ -255,7 +269,7 @@ describe("Dashboard.util", (): void => {
     });
 
     it("should split the donut into gapped arcs", (): void => {
-      const segments = util.getDonutSegments([{ status: "completed", count: 1, percent: 50 }, { status: "ongoing", count: 1, percent: 50 }, { status: "confirmed", count: 0, percent: 0 }], 1);
+      const segments = util.getDonutSegments([{ status: "completed", count: 1, percent: 50 }, { status: "ongoing", count: 1, percent: 50 }, { status: "cancelled", count: 0, percent: 0 }], 1);
 
       expect(segments).toEqual([
         { status: "completed", dashArray: "49 51", dashOffset: -0 },

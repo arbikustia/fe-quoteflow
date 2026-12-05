@@ -6,7 +6,7 @@ import { generateQuotationPDF } from "@/utils/pdfGenerator";
 import { ActionMenu } from "@/components/ActionMenu";
 import ConfirmModal from "@/components/ConfirmModal";
 
-import type { ApiQuotation, QuotationDetailState } from "../Quotation.type";
+import type { ApiQuotation, ApprovalPresentation, QuotationDetailState } from "../Quotation.type";
 import { quotationToQuoteData } from "../Quotation.util";
 
 import {
@@ -163,9 +163,13 @@ const _renderDetailSkeleton = (): ReactElement => (
  * @returns {string} Button label
  */
 const _getApproveLabel = (isApproved: boolean, isApproving: boolean): string => {
-  if (isApproved) return "Approved";
+  if (isApproved) {
+    return "Approved";
+  }
 
-  if (isApproving) return "Approving...";
+  if (isApproving) {
+    return "Approving...";
+  }
 
   return "Approve";
 };
@@ -174,12 +178,12 @@ const _getApproveLabel = (isApproved: boolean, isApproving: boolean): string => 
  * Render approval button label and disabled state.
  * @param {QuotationDetailState} props - Detail state
  * @param {number} status - Quotation status
- * @returns {{approveLabel: string; isApproved: boolean}} Approval presentation
+ * @returns {ApprovalPresentation} Approval presentation
  */
 const _getApprovalPresentation = (
   props: QuotationDetailState,
   status: number,
-): { approveLabel: string; isApproved: boolean } => {
+): ApprovalPresentation => {
   const isApproved = status === 2;
 
   return { approveLabel: _getApproveLabel(isApproved, props.isApproving), isApproved };
@@ -259,10 +263,16 @@ const _renderMobileActions = (
 const _renderHeaderActions = (props: QuotationDetailState): ReactElement | null => {
   const quotation = props.quotation;
 
-  if (!quotation) return null;
+  if (!quotation) {
+    return null;
+  }
 
   const { approveLabel, isApproved } = _getApprovalPresentation(props, quotation.status);
-  /** Download current quotation PDF. */
+
+  /**
+   * Download the current quotation PDF.
+   * @returns {void} - No return value
+   */
   const handleDownloadPdf = (): void => {
     void generateQuotationPDF(quotationToQuoteData(quotation, props.itemCategories));
   };
@@ -288,9 +298,9 @@ export const QuotationDetailComponent = (props: QuotationDetailState): ReactElem
       <PageLayout title="Quotation Detail" subtitle="View quotation details and transaction information" breadcrumbs={["Quotation", "Detail"]} headerRight={headerActions} mobileHeaderClassName="px-0" mobileTitleClassName="text-4xl" onBack={props.goBack}>
         <div className="relative flex h-full flex-col bg-background-page px-0 pb-18 lg:-mt-4 lg:bg-transparent lg:px-0 lg:pb-0">
           {props.isLoading && _renderDetailSkeleton()}
-          {!props.isLoading && props.errorMessage && <div role="alert" className="rounded-3xl border border-danger bg-danger-subtle p-5 text-lg font-medium text-danger-strong">{props.errorMessage}</div>}
+          {!props.isLoading && props.errorMessage && <div role="alert" className="mb-4 rounded-3xl border border-danger bg-danger-subtle p-5 text-lg font-medium text-danger-strong">{props.errorMessage}</div>}
           {!props.isLoading && !props.errorMessage && !props.quotation && <div className="rounded-3xl border border-border-default bg-background-surface p-8 text-center text-lg text-text-secondary">Quotation detail is unavailable.</div>}
-          {!props.isLoading && !props.errorMessage && props.quotation && _renderDetail(props.quotation)}
+          {!props.isLoading && props.quotation && _renderDetail(props.quotation)}
         </div>
       </PageLayout>
       <ConfirmModal

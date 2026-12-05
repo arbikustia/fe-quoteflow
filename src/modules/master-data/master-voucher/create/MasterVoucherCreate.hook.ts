@@ -4,6 +4,8 @@ import type { UseFormSetValue } from "react-hook-form";
 import { useForm, useWatch } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 
+import { getApiErrorMessage } from "@/libs/ApiRtkServices/apiRequest.util";
+
 import { MASTER_VOUCHER_ROUTE } from "../MasterVoucher.config";
 
 import { VOUCHER_FORM_MODE_TEXT } from "./MasterVoucherCreate.config";
@@ -48,8 +50,8 @@ const useVoucherSubmission = (params: MasterVoucherCreateParams): VoucherSubmiss
       }
 
       navigate(MASTER_VOUCHER_ROUTE.LIST, { state: { successMessage: modeText.successMessage } });
-    } catch {
-      setErrorMessage(modeText.failureMessage);
+    } catch (error) {
+      setErrorMessage(getApiErrorMessage(error, modeText.failureMessage));
     }
   }, [createVoucher, id, mode, navigate, updateVoucher]);
 

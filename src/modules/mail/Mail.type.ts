@@ -1,6 +1,9 @@
 import type { ApiMessages, PaginatedResponse } from "@/types/api.type";
 import type { ActiveStatus } from "@/types/common.type";
 
+import type { ApiInvoice } from "@/modules/invoice/Invoice.type";
+import type { ApiQuotation } from "@/modules/quotation/Quotation.type";
+
 export type ApiEmailHistoryItem = {
   id: string;
   sender_id?: string;
@@ -100,4 +103,9 @@ export type EmailSenderListResponse = {
   status: boolean;
   data: EmailSenderListItem[];
   messages?: ApiMessages;
+};
+
+export type MailDocument = {
+  quotation?: ApiQuotation;
+  invoice?: ApiInvoice;
 };

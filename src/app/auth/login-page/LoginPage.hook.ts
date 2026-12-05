@@ -2,10 +2,31 @@ import type { ChangeEvent, SyntheticEvent } from 'react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+import { getApiErrorMessage } from '@/libs/ApiRtkServices/apiRequest.util';
+
+import { notify } from '@/components/Notification';
+
 import { useCreateActivityLogMutation } from '@/services/activity-log.service';
 import { useAuthenticateMutation } from '@/services/authentication.service';
 
+import type { ApiError } from '@/types/api.type';
+
 import type { LoginPageState } from './LoginPage.type';
+
+const INVALID_CREDENTIAL_STATUSES = [400, 401, 404];
+
+/**
+ * Explain why the login failed.
+ * @param {ApiError} error - Login request error
+ * @returns {string} - Message for the user
+ */
+const _getLoginErrorMessage = (error: ApiError): string => {
+  if (INVALID_CREDENTIAL_STATUSES.includes(error.status)) {
+    return "Username atau password salah.";
+  }
+
+  return getApiErrorMessage(error, "Login failed. Please try again.");
+};
 
 /**
  * Custom hook for login page state and handlers
@@ -69,7 +90,10 @@ export const useLoginPageState = (): LoginPageState => {
       const response = await authenticate({ username: identifier, password }).unwrap();
 
       if (!response.status || !response.data) {
-        setErrorMessage(Array.isArray(response.messages) ? response.messages.join(" ") : response.messages ?? "Login failed.");
+        const message = getApiErrorMessage({ data: response.messages }, "Login failed.");
+
+        setErrorMessage(message);
+        notify("error", message);
 
         return;
       }
@@ -85,9 +109,13 @@ export const useLoginPageState = (): LoginPageState => {
         description: "User logged in.",
       }).unwrap().catch(() => {});
 
+      notify("success", "Login successful.");
       navigate('/home');
-    } catch {
-      setErrorMessage("Username atau password salah.");
+    } catch (error) {
+      const message = _getLoginErrorMessage(error as ApiError);
+
+      setErrorMessage(message);
+      notify("error", message);
     }
   }; 
 

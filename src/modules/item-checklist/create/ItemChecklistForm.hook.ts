@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
 
+import { notify } from "@/components/Notification";
+
 import type {
   ChecklistControls,
   ChecklistDataState,
@@ -9,6 +11,10 @@ import type {
   UseItemChecklistDataInput,
 } from "./ItemChecklistCreate.type";
 import { getChecklistData } from "./ItemChecklistCreate.util";
+
+import { useGetRentalChecklistsQuery } from "@/services/rental-checklist.service";
+
+const ALL_CHECKLISTS_PARAMS = { pageNumber: 1, pageSize: 1000, searchTerm: "" };
 
 /**
  * Manage checklist form state.
@@ -28,17 +34,39 @@ export const useItemChecklistFormState = (): ChecklistControls => {
 };
 
 /**
+ * Build the order change handler, which also tells the user when the order already has a checklist.
+ * @param {ChecklistHandlers["handleOrderChange"]} onOrderChange - Order change handler of the form
+ * @param {boolean} isEditMode - Whether an existing checklist is edited
+ * @returns {ChecklistHandlers["handleOrderChange"]} - Order change handler
+ */
+const useChecklistOrderChange = (onOrderChange: ChecklistHandlers["handleOrderChange"], isEditMode: boolean): ChecklistHandlers["handleOrderChange"] => {
+  const checklistsQuery = useGetRentalChecklistsQuery(ALL_CHECKLISTS_PARAMS, { skip: isEditMode });
+  const checklists = checklistsQuery.data?.status ? checklistsQuery.data.data : [];
+
+  return (orderId: string): void => {
+    const existingChecklist = checklists.find((checklist) => checklist.order_id === orderId);
+
+    onOrderChange(orderId);
+
+    if (existingChecklist) {
+      notify("warning", `This order already has checklist ${existingChecklist.checklist_no}. Edit that checklist to record Move In.`);
+    }
+  };
+};
+
+/**
  * Build checklist handlers.
  * @param {ChecklistControls} form - form controls
+ * @param {boolean} isEditMode - whether an existing checklist is edited
  * @returns {ChecklistHandlers} - handlers
  */
-export const useChecklistHandlers = (form: ChecklistControls): ChecklistHandlers => {
+export const useChecklistHandlers = (form: ChecklistControls, isEditMode: boolean): ChecklistHandlers => {
   /**
    * Handle order change.
    * @param {string} value - value
    * @returns {void} No return value
    */
-  const handleOrderChange = (value: string): void => {
+  const resetForOrder = (value: string): void => {
     form.setSelectedOrderId(value);
     form.setMoveOutItemIds([]);
     form.setMoveInItemIds([]);
@@ -53,7 +81,9 @@ export const useChecklistHandlers = (form: ChecklistControls): ChecklistHandlers
    * @returns {void} No return value
    */
   const handleFocusAtChange = (value: string): void => {
-    if (value === "moveIn" || value === "moveOut") form.setFocusAt(value);
+    if (value === "moveIn" || value === "moveOut") {
+      form.setFocusAt(value);
+    }
   };
 
   /**
@@ -62,6 +92,8 @@ export const useChecklistHandlers = (form: ChecklistControls): ChecklistHandlers
    * @returns {void} No return value
    */
   const handleSearchChange = (value: string): void => form.setSearchTerm(value);
+
+  const handleOrderChange = useChecklistOrderChange(resetForOrder, isEditMode);
 
   return { handleOrderChange, handleFocusAtChange, handleSearchChange };
 };
@@ -74,7 +106,9 @@ export const useChecklistHandlers = (form: ChecklistControls): ChecklistHandlers
  */
 export const useFilteredOrderItems = (orderItems: ChecklistOrderItemRow[], searchTerm: string): ChecklistOrderItemRow[] =>
   useMemo(() => {
-    if (!searchTerm.trim()) return orderItems;
+    if (!searchTerm.trim()) {
+      return orderItems;
+    }
 
     const lower = searchTerm.toLowerCase();
 

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@/libs/unit-test";
 
 import { Pagination } from "./Pagination.component";
 
@@ -34,6 +34,12 @@ describe("Pagination Component", () => {
     fireEvent.mouseDown(pageSizeSelect);
     fireEvent.click(screen.getByRole("option", { name: "20" }));
     expect(onPageSizeChange).toHaveBeenCalledWith(20);
+  });
+
+  it("should disable next when there are no pages", (): void => {
+    render(<Pagination currentPage={1} totalPages={0} pageSize={10} onPageChange={jest.fn()} onPageSizeChange={jest.fn()} />);
+
+    expect(screen.getByRole("button", { name: /Next/i })).toBeDisabled();
   });
 
   it("should handle page click and disabled next button on last page", (): void => {

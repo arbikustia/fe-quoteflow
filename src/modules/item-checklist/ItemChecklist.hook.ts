@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 
 import { useMasterActivityLog } from "@/hooks/useMasterActivityLog";
 
+import { notify } from "@/components/Notification";
+
 import { downloadChecklistPdf } from "./ItemChecklist.pdf";
 import type { ChecklistListData, ChecklistListState, ChecklistNavigationState, ChecklistRow } from "./ItemChecklist.type";
 import { getOrderCustomerName, mapChecklist } from "./ItemChecklist.util";
@@ -50,21 +52,27 @@ export const useItemChecklistNavigation = (): ChecklistNavigationState => {
    * @returns {void} No return value
    */
   const onDownload = (row: ChecklistRow): void => {
-    if (isDownloadingId) return;
+    if (isDownloadingId) {
+      return;
+    }
 
     setIsDownloadingId(row.id);
     getChecklist(row.id).unwrap().then((response) => {
-      if (!response.status || !response.data) throw new Error(response.messages.join(" ") || "Checklist detail unavailable.");
+      if (!response.status || !response.data) {
+        throw new Error(response.messages.join(" ") || "Checklist detail unavailable.");
+      }
 
       const order = ordersQuery.data?.status
         ? ordersQuery.data.data.find((entry) => entry.id === response.data?.order_id)
         : undefined;
 
-      if (!order) throw new Error("Rental order data unavailable.");
+      if (!order) {
+        throw new Error("Rental order data unavailable.");
+      }
 
       downloadChecklistPdf(response.data, order);
     }).catch(() => {
-      window.alert("Unable to download item checklist. Please try again.");
+      notify("error", "Unable to download item checklist. Please try again.");
     }).finally(() => setIsDownloadingId(null));
   };
 

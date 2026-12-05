@@ -4,6 +4,8 @@ import type { UseFormSetValue } from "react-hook-form";
 import { useForm, useWatch } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 
+import { getApiErrorMessage } from "@/libs/ApiRtkServices/apiRequest.util";
+
 import { MASTER_ITEM_ROUTE } from "../MasterItem.config";
 
 import { ITEM_FORM_MESSAGE, ITEM_FORM_MODE_TEXT } from "./MasterItemCreate.config";
@@ -55,8 +57,8 @@ const useItemSubmission = (params: MasterItemCreateParams): ItemSubmission => {
       }
 
       navigate(MASTER_ITEM_ROUTE.LIST, { state: { successMessage: modeText.successMessage } });
-    } catch {
-      setErrorMessage(modeText.failureMessage);
+    } catch (error) {
+      setErrorMessage(getApiErrorMessage(error, modeText.failureMessage));
     }
   }, [createItem, id, mode, navigate, updateItem]);
 

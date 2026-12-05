@@ -47,6 +47,7 @@ const _resolvePermissionUrl = (pathname: string): string => {
   };
 
   const match = Object.keys(baseMap).find((key) => pathname.startsWith(key));
+
   return match ? baseMap[match] : pathname;
 };
 
@@ -58,6 +59,7 @@ const _resolvePermissionUrl = (pathname: string): string => {
 const _getFallbackUrl = (menus: ApiPermissionMenu[]): string => {
   const flattened = flattenPermissionMenus(menus);
   const firstAllowed = flattened.find((row) => row.permission.includes("view"));
+
   return firstAllowed ? firstAllowed.url : "/login";
 };
 

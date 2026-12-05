@@ -2,6 +2,7 @@ import { configureStore } from "@reduxjs/toolkit";
 
 import { apiRtkClient } from "@/libs/ApiRtkServices/apiRtkClient";
 
+import { notificationMiddleware } from "./notification.middleware";
 import themeReducer from "./theme.slice";
 
 export const store = configureStore({
@@ -10,7 +11,7 @@ export const store = configureStore({
     [apiRtkClient.reducerPath]: apiRtkClient.reducer,
   },
   middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware().concat(apiRtkClient.middleware),
+    getDefaultMiddleware().concat(apiRtkClient.middleware, notificationMiddleware),
 });
 
 export type RootState = ReturnType<typeof store.getState>;

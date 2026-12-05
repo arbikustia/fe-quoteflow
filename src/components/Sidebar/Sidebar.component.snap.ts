@@ -19,6 +19,7 @@ const configs = [
       onToggleProfile: mockOnToggleProfile,
       theme: "light" as const,
       onToggleTheme: mockOnToggleTheme,
+      onLogout: jest.fn(),
     },
     desc: "Should Render SidebarComponent with default props",
   },

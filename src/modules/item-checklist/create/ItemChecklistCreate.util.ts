@@ -75,7 +75,9 @@ const _getOrderItem = (
  * @returns {ChecklistOrderItemRow[]} - order items rows
  */
 export const getOrderItems = (order?: ApiRentalOrder): ChecklistOrderItemRow[] => {
-  if (!order) return [];
+  if (!order) {
+    return [];
+  }
 
   const transaction = order.invoice?.quotation?.transaction;
   const picName = transaction?.pic?.name ?? "-";
@@ -101,7 +103,9 @@ const _getCategories = (input: UseItemChecklistDataInput): Map<string, string> =
 
   if (input.itemsStatus && input.itemsData) {
     input.itemsData.forEach((item) => {
-      if (item.category_name) categories.set(item.id, item.category_name);
+      if (item.category_name) {
+        categories.set(item.id, item.category_name);
+      }
     });
   }
 

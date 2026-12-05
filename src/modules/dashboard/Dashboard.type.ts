@@ -41,11 +41,16 @@ export type DashboardOrderState = {
   chartData: DashboardChartDatum[];
 };
 
-/** Revenue chart granularity selected in the Revenue Overview tabs. */
-export type DashboardRevenuePeriod = "daily" | "weekly" | "monthly" | "yearly";
+const DashboardRevenuePeriodSchema = z.enum(["daily", "weekly", "monthly", "yearly"]);
 
-/** Rental lifecycle bucket derived from order status, rental dates and returns. */
-export type DashboardRentalStatus = "completed" | "ongoing" | "confirmed" | "cancelled";
+/** Revenue chart granularity selected in the Revenue Overview tabs. */
+export type DashboardRevenuePeriod = z.infer<typeof DashboardRevenuePeriodSchema>;
+
+/** Rental status slice keys returned by `GET /api/dashboard/rental-status`. */
+export type DashboardRentalStatus = "completed" | "ongoing" | "cancelled";
+
+/** Return state of an upcoming return row. */
+export type DashboardReturnStatus = "returned" | "overdue" | "ongoing";
 
 /** Tone used for KPI icons and sparklines. */
 export type DashboardTone = "success" | "primary" | "accent" | "danger";
@@ -65,6 +70,10 @@ export type DashboardStatusConfig = {
   label: string;
   dotClassName: string;
   strokeClassName: string;
+};
+
+export type DashboardBadgeConfig = {
+  label: string;
   badgeClassName: string;
 };
 
@@ -81,17 +90,12 @@ export type DashboardOrderItem = {
   qty: number;
 };
 
-/** Rental order normalized once for every dashboard calculation. */
+/** Rental order normalized for the utilization calculation. */
 export type DashboardOrderRecord = {
-  id: string;
-  orderNo: string;
-  customerName: string;
-  orderDate: Date | null;
   startDate: Date | null;
   endDate: Date | null;
   returnDate: Date | null;
   status: number;
-  revenue: number;
   items: DashboardOrderItem[];
 };
 
@@ -101,11 +105,22 @@ export type DashboardRangeBounds = {
   end: Date;
 };
 
-/** One labelled time bucket of a chart. */
-export type DashboardBucket = {
-  label: string;
-  start: Date;
-  end: Date;
+/** Query params shared by the `/api/dashboard/*` endpoints, dates in `YYYY-MM-DD`. */
+export type DashboardRangeParams = {
+  dateFrom: string;
+  dateTo: string;
+};
+
+export type DashboardRevenueParams = DashboardRangeParams & {
+  period: DashboardRevenuePeriod;
+};
+
+export type DashboardLimitParams = DashboardRangeParams & {
+  limit: number;
+};
+
+export type DashboardYearParams = {
+  year: number;
 };
 
 /** Chart point in percent of the plot box (0-100). */
@@ -134,21 +149,18 @@ const DashboardItemLineSchema = z.object({
   qty: AmountSchema,
 });
 
+const LabelSchema = z.preprocess((value) => (value === null || value === "" ? undefined : value), z.string().default("-"));
+
+const StatusSchema = z.preprocess((value) => value ?? undefined, z.boolean().default(false));
+
 const DashboardProjectSchema = z.object({
   qty: z.preprocess((value) => value ?? undefined, z.number().default(1)),
   items: z.preprocess((value) => value ?? undefined, z.array(DashboardItemLineSchema).default([])),
 });
 
-const DashboardCustomerSchema = z.object({
-  name: z.preprocess((value) => value ?? undefined, z.string().default("-")),
-});
-
 const DashboardTransactionSchema = z.object({
-  customer_name: TextSchema,
-  customer: z.preprocess((value) => value ?? {}, DashboardCustomerSchema),
   start_at: TextSchema,
   end_at: TextSchema,
-  grand_total: AmountSchema,
   rental_transaction_items: z.preprocess((value) => value ?? undefined, z.array(DashboardItemLineSchema).default([])),
   rental_transaction_project: z.preprocess((value) => value ?? undefined, z.array(DashboardProjectSchema).default([])),
 });
@@ -158,16 +170,12 @@ const DashboardQuotationSchema = z.object({
 });
 
 const DashboardInvoiceSchema = z.object({
-  grand_total: z.number().nullish(),
   quotation: z.preprocess((value) => value ?? {}, DashboardQuotationSchema),
 });
 
-/** Rental order fields the dashboard reads from `GET /api/rental-order/paged`. */
+/** Rental order fields the utilization card reads from `GET /api/rental-order/paged`. */
 export const DashboardRentalOrderSchema = z.object({
   id: TextSchema,
-  order_no: TextSchema,
-  order_date: TextSchema,
-  created_at: TextSchema,
   status: AmountSchema,
   invoice: z.preprocess((value) => value ?? {}, DashboardInvoiceSchema),
 });
@@ -176,7 +184,7 @@ export type DashboardRentalOrder = z.infer<typeof DashboardRentalOrderSchema>;
 
 /** Rental order list; an unreadable response becomes a failed, empty list. */
 export const DashboardRentalOrderListSchema = z.object({
-  status: z.preprocess((value) => value ?? undefined, z.boolean().default(false)),
+  status: StatusSchema,
   data: z.preprocess((value) => value ?? undefined, z.array(DashboardRentalOrderSchema).default([])),
 }).catch({ status: false, data: [] });
 
@@ -212,6 +220,106 @@ export const DashboardItemStockListSchema = z.object({
 }).catch({ data: [] });
 
 export type DashboardItemStockListInput = z.input<typeof DashboardItemStockListSchema>;
+
+const DashboardKpiResponseSchema = z.object({
+  value: AmountSchema,
+  change_percent: z.preprocess((value) => value ?? null, z.number().nullable()),
+  trend: z.preprocess((value) => value ?? undefined, z.array(z.number()).default([])),
+});
+
+/** `GET /api/dashboard/overview`: headline KPIs with daily trends. */
+export const DashboardOverviewResponseSchema = z.object({
+  status: StatusSchema,
+  data: z.preprocess((value) => value ?? {}, z.object({
+    total_revenue: z.preprocess((value) => value ?? {}, DashboardKpiResponseSchema),
+    total_orders: z.preprocess((value) => value ?? {}, DashboardKpiResponseSchema),
+    active_rentals: AmountSchema,
+    overdue_returns: AmountSchema,
+  })),
+});
+
+export type DashboardOverviewResponse = z.infer<typeof DashboardOverviewResponseSchema>;
+
+export type DashboardOverviewResponseInput = z.input<typeof DashboardOverviewResponseSchema>;
+
+/** `GET /api/dashboard/revenue-trend`: revenue per period bucket. */
+export const DashboardRevenueTrendResponseSchema = z.object({
+  status: StatusSchema,
+  data: z.preprocess((value) => value ?? {}, z.object({
+    period: z.preprocess((value) => value ?? undefined, DashboardRevenuePeriodSchema.default("monthly")),
+    points: z.preprocess((value) => value ?? undefined, z.array(z.object({ period_start: TextSchema, revenue: AmountSchema })).default([])),
+  })),
+});
+
+export type DashboardRevenueTrendResponse = z.infer<typeof DashboardRevenueTrendResponseSchema>;
+
+export type DashboardRevenueTrendResponseInput = z.input<typeof DashboardRevenueTrendResponseSchema>;
+
+/** `GET /api/dashboard/rental-status`: order count per status key. */
+export const DashboardRentalStatusResponseSchema = z.object({
+  status: StatusSchema,
+  data: z.preprocess((value) => value ?? {}, z.object({
+    total: AmountSchema,
+    slices: z.preprocess((value) => value ?? undefined, z.array(z.object({ key: TextSchema, count: AmountSchema, percentage: AmountSchema })).default([])),
+  })),
+});
+
+export type DashboardRentalStatusResponse = z.infer<typeof DashboardRentalStatusResponseSchema>;
+
+export type DashboardRentalStatusResponseInput = z.input<typeof DashboardRentalStatusResponseSchema>;
+
+/** `GET /api/dashboard/orders-per-month`: twelve months of one year. */
+export const DashboardOrdersPerMonthResponseSchema = z.object({
+  status: StatusSchema,
+  data: z.preprocess((value) => value ?? {}, z.object({
+    months: z.preprocess((value) => value ?? undefined, z.array(z.object({ month: AmountSchema, orders: AmountSchema })).default([])),
+  })),
+});
+
+export type DashboardOrdersPerMonthResponse = z.infer<typeof DashboardOrdersPerMonthResponseSchema>;
+
+export type DashboardOrdersPerMonthResponseInput = z.input<typeof DashboardOrdersPerMonthResponseSchema>;
+
+/** `GET /api/dashboard/top-equipment`: most rented items. */
+export const DashboardTopEquipmentResponseSchema = z.object({
+  status: StatusSchema,
+  data: z.preprocess((value) => value ?? undefined, z.array(z.object({ name: TextSchema, total_rented: AmountSchema })).default([])),
+});
+
+export type DashboardTopEquipmentResponse = z.infer<typeof DashboardTopEquipmentResponseSchema>;
+
+export type DashboardTopEquipmentResponseInput = z.input<typeof DashboardTopEquipmentResponseSchema>;
+
+const BooleanSchema = z.preprocess((value) => value ?? undefined, z.boolean().default(false));
+
+/** `GET /api/dashboard/upcoming-returns`: returns due in the range. */
+export const DashboardUpcomingReturnsResponseSchema = z.object({
+  status: StatusSchema,
+  data: z.preprocess((value) => value ?? undefined, z.array(z.object({
+    order_id: TextSchema,
+    order_no: TextSchema,
+    customer_name: LabelSchema,
+    event_name: LabelSchema,
+    start_at: TextSchema,
+    return_date: TextSchema,
+    is_returned: BooleanSchema,
+    is_overdue: BooleanSchema,
+  })).default([])),
+});
+
+export type DashboardUpcomingReturnsResponse = z.infer<typeof DashboardUpcomingReturnsResponseSchema>;
+
+export type DashboardUpcomingReturnsResponseInput = z.input<typeof DashboardUpcomingReturnsResponseSchema>;
+
+/** Parsed responses of every desktop dashboard endpoint. */
+export type DashboardResponses = {
+  overview: DashboardOverviewResponse;
+  revenueTrend: DashboardRevenueTrendResponse;
+  rentalStatus: DashboardRentalStatusResponse;
+  ordersPerMonth: DashboardOrdersPerMonthResponse;
+  topEquipment: DashboardTopEquipmentResponse;
+  upcomingReturns: DashboardUpcomingReturnsResponse;
+};
 
 export type DashboardSeriesPoint = {
   label: string;
@@ -251,10 +359,10 @@ export type DashboardUpcomingReturn = {
   id: string;
   orderNo: string;
   customerName: string;
-  equipment: string;
+  eventName: string;
   startDate: string;
-  endDate: string;
-  status: DashboardRentalStatus;
+  returnDate: string;
+  status: DashboardReturnStatus;
 };
 
 export type DashboardAnalytics = {
@@ -269,9 +377,30 @@ export type DashboardAnalytics = {
   upcomingReturns: DashboardUpcomingReturn[];
 };
 
-export type DashboardAnalyticsState = {
+/** Failure flag of every dashboard endpoint. */
+export type DashboardEndpointErrors = Record<keyof DashboardResponses, boolean>;
+
+/** Failure flag of every dashboard card source. */
+export type DashboardErrors = DashboardEndpointErrors & { utilization: boolean };
+
+/** Data sources shown in a card body; the overview feeds the KPI cards. */
+export type DashboardCardSource = Exclude<keyof DashboardErrors, "overview">;
+
+export type DashboardEndpointState = {
+  isLoading: boolean;
+  errors: DashboardEndpointErrors;
+  responses: DashboardResponses;
+};
+
+export type DashboardUtilizationState = {
   isLoading: boolean;
   isError: boolean;
+  utilization: DashboardEquipmentUsage[];
+};
+
+export type DashboardAnalyticsState = {
+  isLoading: boolean;
+  errors: DashboardErrors;
   analytics: DashboardAnalytics;
 };
 
@@ -302,13 +431,11 @@ export type DashboardProps = {
 /** Keyword that picks the icon of an equipment row. */
 export type DashboardEquipmentIconKey = "drum" | "bass" | "guitar" | "keyboard" | "speaker" | "microphone" | "default";
 
-/** Inputs of the desktop analytics computation. */
+/** Inputs of the desktop analytics mapping. */
 export type DashboardAnalyticsInput = {
-  records: DashboardOrderRecord[];
-  items: DashboardItemStock[];
+  responses: DashboardResponses;
+  utilization: DashboardEquipmentUsage[];
   range: DashboardDateRange;
-  period: DashboardRevenuePeriod;
-  now: Date;
 };
 
 /** Content of one KPI card. */

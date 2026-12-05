@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import OrderDetail from "../../../modules/order/detail";
+import OrderDetail from "@/modules/order/detail";
 
 /**
  * Order detail page

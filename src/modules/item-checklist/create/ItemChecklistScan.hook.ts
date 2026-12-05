@@ -34,7 +34,9 @@ const _applyScan = (input: UseItemChecklistScanInput, scannedCode: string, highl
   const row = input.orderItems.find((item) => item.itemId === scannedCode);
 
   if (!row) {
-    if (scannedCode) input.setNotFoundItemCode(scannedCode);
+    if (scannedCode) {
+      input.setNotFoundItemCode(scannedCode);
+    }
 
     return;
   }
@@ -66,7 +68,9 @@ export const useItemChecklistScan = (input: UseItemChecklistScanInput): void => 
      * @returns {void}
      */
     const handleScan = (event: KeyboardEvent): void => {
-      if (_isEditableTarget(event.target)) return;
+      if (_isEditableTarget(event.target)) {
+        return;
+      }
 
       if (event.key === "Enter") {
         const scannedCode = scanBuffer.current;
@@ -78,7 +82,9 @@ export const useItemChecklistScan = (input: UseItemChecklistScanInput): void => 
         return;
       }
 
-      if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) {
+        return;
+      }
 
       scanBuffer.current += event.key;
       window.clearTimeout(scanResetTimer.current);
