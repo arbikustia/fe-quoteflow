@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const apiClient = axios.create({
-  baseURL: "https://hostmail.bantuit.com",
+  baseURL: "https://be.daalushijab.bantuit.my.id",
 });
 
 type MasterActivityConfig = {
