@@ -45,7 +45,7 @@ Project-specific decision: no lodash; fallbacks use Zod `.default()` once upstre
 | `src/modules/<feature>/[sub]/` | Feature logic using the module file pattern (below). Master data lives in `modules/master-data/master-*` |
 | `src/components/<Name>/` | Shared UI primitives (Table, Modal, Drawer, Select, DatePicker, Sidebar, Navbar, RichTextEditor, …) |
 | `src/services/` | RTK Query endpoint injections + API→UI mappers, one per domain |
-| `src/libs/api/ApiClient/ApiClient.ts` | Axios instance (base URL `https://be.daalushijab.bantuit.my.id`). Adds the Bearer token from `localStorage.access_token`; the response interceptor auto-posts `/api/activity-log` for master-data endpoints |
+| `src/libs/api/ApiClient/ApiClient.ts` | Axios instance (base URL `https://hostmail.bantuit.com`). Adds the Bearer token from `localStorage.access_token`; the response interceptor auto-posts `/api/activity-log` for master-data endpoints |
 | `src/libs/ApiRtkServices/` | `apiRtkClient` (`createApi` on an axios base query) and `genericEndpointsService` (`useGetByUrlQuery`, `useMutateByUrlMutation`) |
 | `src/libs/unit-test.ts` | The only allowed test import: re-exports RTL + `test.assertSnapshots` (renders inside `MemoryRouter`) |
 | `src/store/` | `configureStore` (theme slice + RTK Query api), typed hooks, `ThemeProvider` |
