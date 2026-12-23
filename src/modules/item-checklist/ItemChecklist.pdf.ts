@@ -2,7 +2,7 @@ import jsPDF from "jspdf";
 import autoTable, { CellHookData, HookData } from "jspdf-autotable";
 
 import { RENTAL_CHECKLIST_LOGO } from "./ItemChecklist.pdf-logo";
-import type { ApiChecklist } from "./ItemChecklist.type";
+import type { ApiChecklist, ApiChecklistItem } from "./ItemChecklist.type";
 
 import type { ApiRentalOrder } from "@/modules/report/Report.type";
 
@@ -239,6 +239,32 @@ const _drawTable = (document: jsPDF, rows: string[][]): number => {
 };
 
 /**
+ * Group checklist items by category, keeping the first-appearance order of categories and items.
+ * Project orders keep their original order. Items without a category go last.
+ * @param {ApiChecklistItem[]} items - checklist items
+ * @param {string} serviceTypeName - order service type name
+ * @returns {ApiChecklistItem[]} - ordered checklist items
+ */
+export const _sortItemsByCategory = (items: ApiChecklistItem[], serviceTypeName: string): ApiChecklistItem[] => {
+  if (serviceTypeName.trim().toUpperCase() === "PROJECT") {
+    return items;
+  }
+
+  const groups = new Map<string, ApiChecklistItem[]>();
+
+  items.forEach((item): void => {
+    const category = item.category_name?.trim() ?? "";
+
+    groups.set(category, [...(groups.get(category) ?? []), item]);
+  });
+  const uncategorized = groups.get("") ?? [];
+
+  groups.delete("");
+
+  return [...[...groups.values()].flat(), ...uncategorized];
+};
+
+/**
  * Build checklist PDF with checklist and rental order API data.
  * @param {ApiChecklist} checklist - checklist data
  * @param {ApiRentalOrder} order - rental order data
@@ -248,7 +274,8 @@ export const createChecklistPdf = (checklist: ApiChecklist, order: ApiRentalOrde
   const document = new jsPDF({ unit: "pt", format: "letter" });
 
   _drawHeader(document, checklist, order);
-  const rows = checklist.items.map((item, index): string[] => [
+  const serviceTypeName = order.invoice.quotation.transaction.service_type_name ?? "";
+  const rows = _sortItemsByCategory(checklist.items, serviceTypeName).map((item, index): string[] => [
     String(index + 1),
     item.description || item.item_name,
     item.category_name ?? "",

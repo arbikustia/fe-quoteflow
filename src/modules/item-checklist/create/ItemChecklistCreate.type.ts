@@ -6,22 +6,24 @@ import type { SelectOption } from "@/components/Select";
 
 import type { ApiChecklist } from "../ItemChecklist.type";
 
+import type { ApiQuotation } from "@/modules/quotation/Quotation.type";
 import type { ApiRentalOrder } from "@/modules/report/Report.type";
+import type { useGetQuotationOptionsQuery } from "@/services/quotation.service";
 import type { useCreateRentalChecklistMutation, useGetRentalChecklistByIdQuery, useUpdateRentalChecklistMutation } from "@/services/rental-checklist.service";
 import type { useGetRentalOrderOptionsQuery } from "@/services/rental-order.service";
 
 export type ChecklistItemCategory = { id: string; category_name?: string };
-export type UseItemChecklistDataInput = { isEditMode: boolean; selectedOrderId: string; detailData?: ApiChecklist | null; ordersData?: ApiRentalOrder[]; ordersStatus?: boolean; itemsData?: ChecklistItemCategory[]; itemsStatus?: boolean };
-export type ChecklistDataState = { orderOptions: SelectOption[]; selectedOrder?: ApiRentalOrder; checklist: ApiChecklist | null; orderItems: ChecklistOrderItemRow[] };
+export type UseItemChecklistDataInput = { isEditMode: boolean; selectedQuotationId: string; detailData?: ApiChecklist | null; quotationsData: ApiQuotation[]; ordersData: ApiRentalOrder[]; itemsData?: ChecklistItemCategory[]; itemsStatus?: boolean };
+export type ChecklistDataState = { orderOptions: SelectOption[]; selectedQuotationId: string; selectedOrder?: ApiRentalOrder; checklist: ApiChecklist | null; orderItems: ChecklistOrderItemRow[] };
 export type UseItemChecklistScanInput = { orderItems: ChecklistOrderItemRow[]; focusAt: string; setMoveInItemIds: Dispatch<SetStateAction<string[]>>; setMoveOutItemIds: Dispatch<SetStateAction<string[]>>; setSearchTerm: Dispatch<SetStateAction<string>>; setHighlightedRowId: Dispatch<SetStateAction<string>>; setNotFoundItemCode: Dispatch<SetStateAction<string>> };
-export type UseItemChecklistSaveInput = { id?: string; isEditMode: boolean; checklist: ApiChecklist | null; selectedOrder?: ApiRentalOrder; selectedOrderId: string; orderItems: ChecklistOrderItemRow[]; moveOutItemIds: string[]; moveInItemIds: string[]; createChecklist: ReturnType<typeof useCreateRentalChecklistMutation>[0]; updateChecklist: ReturnType<typeof useUpdateRentalChecklistMutation>[0]; logCreate: (name: string) => Promise<void>; logEdit: (name: string) => Promise<void>; navigate: (path: string) => void; setSaveErrorMessage: Dispatch<SetStateAction<string | null>> };
+export type UseItemChecklistSaveInput = { id?: string; isEditMode: boolean; checklist: ApiChecklist | null; selectedOrder?: ApiRentalOrder; selectedQuotationId: string; orderItems: ChecklistOrderItemRow[]; moveOutItemIds: string[]; moveInItemIds: string[]; createChecklist: ReturnType<typeof useCreateRentalChecklistMutation>[0]; updateChecklist: ReturnType<typeof useUpdateRentalChecklistMutation>[0]; logCreate: (name: string) => Promise<void>; logEdit: (name: string) => Promise<void>; navigate: (path: string) => void; setSaveErrorMessage: Dispatch<SetStateAction<string | null>> };
 export type ChecklistSaveError = FetchBaseQueryError | SerializedError;
 
 export type OrderItemSource = { item_id: string; item_name?: string; category_name?: string; qty: number };
 export type ChecklistPayloadParams = { orderId: string; status: number; rows: ChecklistOrderItemRow[]; moveOutIds: string[]; moveInIds: string[]; checklist?: ApiChecklist };
-export type ChecklistControls = { selectedOrderId: string; setSelectedOrderId: Dispatch<SetStateAction<string>>; focusAt: ChecklistFocusAt; setFocusAt: Dispatch<SetStateAction<ChecklistFocusAt>>; moveOutItemIds: string[]; setMoveOutItemIds: Dispatch<SetStateAction<string[]>>; moveInItemIds: string[]; setMoveInItemIds: Dispatch<SetStateAction<string[]>>; searchTerm: string; setSearchTerm: Dispatch<SetStateAction<string>>; saveErrorMessage: string | null; setSaveErrorMessage: Dispatch<SetStateAction<string | null>>; highlightedRowId: string; setHighlightedRowId: Dispatch<SetStateAction<string>>; notFoundItemCode: string; setNotFoundItemCode: Dispatch<SetStateAction<string>> };
+export type ChecklistControls = { selectedQuotationId: string; setSelectedQuotationId: Dispatch<SetStateAction<string>>; focusAt: ChecklistFocusAt; setFocusAt: Dispatch<SetStateAction<ChecklistFocusAt>>; moveOutItemIds: string[]; setMoveOutItemIds: Dispatch<SetStateAction<string[]>>; moveInItemIds: string[]; setMoveInItemIds: Dispatch<SetStateAction<string[]>>; searchTerm: string; setSearchTerm: Dispatch<SetStateAction<string>>; saveErrorMessage: string | null; setSaveErrorMessage: Dispatch<SetStateAction<string | null>>; highlightedRowId: string; setHighlightedRowId: Dispatch<SetStateAction<string>>; notFoundItemCode: string; setNotFoundItemCode: Dispatch<SetStateAction<string>> };
 export type ChecklistHandlers = Pick<ChecklistCreateFormState, "handleOrderChange" | "handleFocusAtChange" | "handleSearchChange">;
-export type ChecklistLogicState = { navigate: (path: string) => void; id?: string; isEditMode: boolean; detailQuery: ReturnType<typeof useGetRentalChecklistByIdQuery>; ordersQuery: ReturnType<typeof useGetRentalOrderOptionsQuery>; form: ChecklistControls; data: ChecklistDataState; isCreating: boolean; isUpdating: boolean; filteredOrderItems: ChecklistOrderItemRow[]; handleSave: () => Promise<void> };
+export type ChecklistLogicState = { navigate: (path: string) => void; id?: string; isEditMode: boolean; detailQuery: ReturnType<typeof useGetRentalChecklistByIdQuery>; quotationsQuery: ReturnType<typeof useGetQuotationOptionsQuery>; ordersQuery: ReturnType<typeof useGetRentalOrderOptionsQuery>; orders: ApiRentalOrder[]; form: ChecklistControls; data: ChecklistDataState; isCreating: boolean; isUpdating: boolean; filteredOrderItems: ChecklistOrderItemRow[]; handleSave: () => Promise<void> };
 export type ChecklistSaveResponse = { status: boolean; messages: string[] };
 export type ChecklistSaveResult = { data?: ChecklistSaveResponse; error?: ChecklistSaveError };
 
@@ -44,7 +46,7 @@ export type ChecklistCreateFormState = {
   isOrdersLoading: boolean;
   isLoadingInitialData: boolean;
   isEditMode: boolean;
-  selectedOrderId: string;
+  selectedQuotationId: string;
   focusAt: ChecklistFocusAt;
   orderItems: ChecklistOrderItemRow[];
   filteredOrderItems: ChecklistOrderItemRow[];

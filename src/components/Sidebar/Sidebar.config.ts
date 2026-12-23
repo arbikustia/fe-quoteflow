@@ -19,6 +19,7 @@ import {
   LuShieldCheck,
   LuSquareCheck,
   LuTags,
+  LuTruck,
   LuUserRound,
   LuUserRoundCog,
   LuUsers,
@@ -38,6 +39,7 @@ export const MASTER_DATA_ITEMS: MasterNavigationItem[] = [
   { name: "PIC", description: "Manage person in charge data", icon: LuUserRound, path: "/master-pic" },
   { name: "Order Type", description: "Manage order types and handover rules", icon: LuClipboardList, path: "/master-order-type" },
   { name: "Email Sender", description: "Manage SMTP email sender settings", icon: LuMail, path: "/master-email-sender" },
+  { name: "PDF", description: "Manage notes printed on quotation and invoice PDFs", icon: LuFileText, path: "/master-pdf" },
 ];
 
 export const DOCUMENT_ITEMS: MasterNavigationItem[] = [
@@ -58,14 +60,14 @@ export const NAVIGATION_CONFIG: NavigationItem[] = [
     path: "/order/create",
   },
   {
-    name: "Document",
-    icon: LuFileText,
-    children: DOCUMENT_ITEMS,
-  },
-  {
     name: "Item Checklist",
     icon: LuSquareCheck,
     path: "/item-checklist",
+  },
+  {
+    name: "Document",
+    icon: LuFileText,
+    children: DOCUMENT_ITEMS,
   },
   {
     name: "Item Return",
@@ -95,7 +97,10 @@ export const NAVIGATION_CONFIG: NavigationItem[] = [
   {
     name: "Report",
     icon: LuChartNoAxesCombined,
-    children: [{ name: "Order", icon: LuClipboardList, path: "/report" }],
+    children: [
+      { name: "Order", icon: LuClipboardList, path: "/report" },
+      { name: "Delivery Order", icon: LuTruck, path: "/delivery-order" },
+    ],
   },
   {
     name: "Master Data",

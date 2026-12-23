@@ -1,10 +1,17 @@
 import type { ChangeEvent } from "react";
 
 import { act, renderHook } from "@/libs/unit-test";
+import { downloadObjectUrl } from "@/utils/file.helpers";
 
 import { useMasterCustomer } from "./MasterCustomer.hook";
 
 const mockNavigate = jest.fn();
+const mockExport = jest.fn();
+
+jest.mock("@/utils/file.helpers", () => ({ downloadObjectUrl: jest.fn() }));
+jest.mock("@/services/master-customer.service", () => ({
+  useExportCustomersMutation: (): unknown[] => [mockExport, { isLoading: false }],
+}));
 
 jest.mock("react-router-dom", () => ({
   useNavigate: (): jest.Mock => mockNavigate,
@@ -48,6 +55,26 @@ describe("useMasterCustomer", () => {
     act(() => result.current.handlePageChange(2));
     act(() => result.current.handleSearchChange(createSearchEvent("mega")));
     expect(result.current.queryParams).toEqual({ pageNumber: 1, pageSize: 20, searchTerm: "mega" });
+  });
+
+  it("should download the customers matching the current search", async () => {
+    mockExport.mockReturnValue({ unwrap: (): Promise<string> => Promise.resolve("blob:customers") });
+    const { result } = renderHook(useMasterCustomer);
+
+    act(() => result.current.handleSearchChange(createSearchEvent("mega")));
+    await act(async () => result.current.handleExport());
+
+    expect(mockExport).toHaveBeenCalledWith("mega");
+    expect(downloadObjectUrl).toHaveBeenCalledWith("blob:customers", "customers.xlsx");
+  });
+
+  it("should not download a file when the export fails", async () => {
+    mockExport.mockReturnValue({ unwrap: (): Promise<string> => Promise.reject(new Error("network")) });
+    const { result } = renderHook(useMasterCustomer);
+
+    await act(async () => result.current.handleExport());
+
+    expect(downloadObjectUrl).not.toHaveBeenCalled();
   });
 
   it("should navigate to master main, create and edit pages", () => {

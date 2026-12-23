@@ -19,6 +19,7 @@ export const RESTRICTED_PAGE_ACTIONS = new Map<string, PermissionAction[]>([
   ["/calendar", ["view"]],
   ["/activity-log", ["view"]],
   ["/report", ["view"]],
+  ["/delivery-order", ["view"]],
   ["/mail", ["view", "create"]],
 ]);
 

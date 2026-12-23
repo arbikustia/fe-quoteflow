@@ -17,7 +17,7 @@ jest.mock("@/app/layout", () => ({
 }));
 
 const props: OrderCreateProps = {
-  form: { customer_id: "", pic_id: "", voucher_id: null, service_type_id: "", order_type_id: "", handover_type: "", handover_name: "", service_type_name: "", customer_name: "", customer_phone: "", address: "", event_name: "", start_at: "", end_at: "", subtotal: 0, discount: 0, service_fee: 0, remarks: "", grand_total: 0, status: 1, rental_transaction_items: [] },
+  form: { customer_id: "", pic_id: "", voucher_id: null, service_type_id: "", order_type_id: "", handover_type: "", handover_name: "", service_type_name: "", customer_name: "", customer_phone: "", address: "", event_name: "", start_at: "", end_at: "", subtotal: 0, discount: 0, service_fee: 0, ppn: 0, down_payment: 0, remarks: "", grand_total: 0, status: 1, rental_transaction_items: [] },
   customers: [], pics: [], serviceTypes: [], orderTypes: [], vouchers: [], projects: [], items: [],
   isCustomersLoading: false, isPicsLoading: false, isServiceTypesLoading: false, isOrderTypesLoading: false, isVouchersLoading: false, isProjectsLoading: false, isItemsLoading: false,
   isEdit: false, isSubmitting: false, errorMessage: null, showInformationErrors: false, showItemErrors: false, step: 1,
@@ -166,6 +166,43 @@ describe("OrderCreateComponent", (): void => {
     expect(pricingSection?.className).not.toContain("lg:order-2");
     expect(rentalSection?.className).toContain("rounded-2xl");
     expect(rentalSection?.className).not.toContain("lg:order-3");
+  });
+
+  it("should show PPN, down payment, and remaining amount in review", (): void => {
+    render(
+      <MemoryRouter>
+        <OrderCreateComponent
+          {...props}
+          step={3}
+          form={{
+            ...props.form,
+            discount: 10,
+            service_fee: 50000,
+            ppn: 11,
+            down_payment: 500000,
+            rental_transaction_items: [{ item_id: "item-1", item_name: "Camera", project_id: "", qty: 1, price: 1000000, subtotal: 1000000, remark: "" }],
+          }}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText("Rp 99.000 (11%)")).toBeTruthy();
+    expect(screen.getByText("Rp 1.049.000")).toBeTruthy();
+    expect(screen.getByText("Rp 500.000")).toBeTruthy();
+    expect(screen.getByText("Rp 549.000")).toBeTruthy();
+  });
+
+  it("should store PPN as a percentage up to 100 and down payment as Rupiah", (): void => {
+    const onChange = jest.fn();
+    render(<MemoryRouter><OrderCreateComponent {...props} onChange={onChange} /></MemoryRouter>);
+
+    fireEvent.change(screen.getByLabelText("PPN (%)"), { target: { value: "11" } });
+    fireEvent.change(screen.getByLabelText("PPN (%)"), { target: { value: "150" } });
+    fireEvent.change(screen.getByLabelText("Down Payment"), { target: { value: "Rp 500.000" } });
+
+    expect(onChange).toHaveBeenNthCalledWith(1, "ppn", 11);
+    expect(onChange).toHaveBeenNthCalledWith(2, "ppn", 100);
+    expect(onChange).toHaveBeenNthCalledWith(3, "down_payment", 500000);
   });
 
   it("should show error when end date is earlier than start date", (): void => {

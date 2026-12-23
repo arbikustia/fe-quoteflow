@@ -15,6 +15,8 @@ const props: MasterCustomerProps = {
   totalCount: 2,
   currentPage: 1,
   pageSize: 10,
+  isExporting: false,
+  onExport: jest.fn(),
   onPageChange: jest.fn(),
   onPageSizeChange: jest.fn(),
   onSearchChange: jest.fn(),

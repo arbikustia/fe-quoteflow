@@ -1,3 +1,4 @@
+import apiClient from "@/libs/api/ApiClient/ApiClient";
 import { apiRtkClient } from "@/libs/ApiRtkServices/apiRtkClient";
 
 import ENDPOINT from "@/constants/endpoint.constant";
@@ -48,6 +49,17 @@ export const masterCustomerService = apiRtkClient.injectEndpoints({
       query: (body) => ({ url: `${ENDPOINT.MASTER_CUSTOMER.DETAIL}/${body.id}`, method: "PUT", data: body, unique: { url: ENDPOINT.MASTER_CUSTOMER.PAGED, fields: ["email"], id: body.id } }),
       invalidatesTags: [CUSTOMER_TAG],
     }),
+    exportCustomers: builder.mutation<string, string>({
+      queryFn: async (searchTerm) => {
+        try {
+          const response = await apiClient.get<Blob>(ENDPOINT.MASTER_CUSTOMER.EXPORT, { params: { SearchTerm: searchTerm }, responseType: "blob" });
+
+          return { data: URL.createObjectURL(response.data) };
+        } catch {
+          return { error: { status: 0, data: "Unable to export customers." } };
+        }
+      },
+    }),
   }),
   overrideExisting: false,
 });
@@ -58,4 +70,5 @@ export const {
   useGetCustomerByIdQuery,
   useCreateCustomerMutation,
   useUpdateCustomerMutation,
+  useExportCustomersMutation,
 } = masterCustomerService;

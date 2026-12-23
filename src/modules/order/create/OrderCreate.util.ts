@@ -1,3 +1,5 @@
+import { calculatePercentAmount, calculatePpnAmount } from "@/utils/pricing.helpers";
+
 import type { ApiQuotation } from "../../quotation/Quotation.type";
 import type { ApiRentalTransactionDetail, OrderCreatePayload, OrderItemPayload, ProjectOrderItemPayload, RentalHandoverPayload } from "../Order.type";
 
@@ -97,16 +99,16 @@ export const calculateRentalDays = (startAt?: string, endAt?: string): number =>
 };
 
 /**
- * Calculate order subtotal, percentage discount amount, and grand total.
+ * Calculate order totals. The grand total includes PPN; the down payment only reduces the remaining amount.
  * @param {ReadonlyArray<OrderTotalsItem>} items - Order item rows
- * @param {OrderPricing} pricing - Discount percentage, service fee and event dates
+ * @param {OrderPricing} pricing - Discount and PPN percentages, service fee, down payment and event dates
  * @returns {OrderTotals} - Order totals
  */
 export const calculateOrderTotals = (
   items: ReadonlyArray<OrderTotalsItem>,
   pricing: OrderPricing,
 ): OrderTotals => {
-  const { discount: discountPercent, service_fee: serviceFee, start_at: startAt, end_at: endAt } = pricing;
+  const { discount: discountPercent, service_fee: serviceFee, ppn: ppnPercent = 0, down_payment: downPayment = 0, start_at: startAt, end_at: endAt } = pricing;
   const totalDays = calculateRentalDays(startAt, endAt);
   const dailySubtotal = items.reduce((total, item) => {
     const isProject = Boolean(
@@ -119,12 +121,16 @@ export const calculateOrderTotals = (
     );
   }, 0);
   const subtotal = dailySubtotal * totalDays;
-  const discountAmount = Math.round((subtotal * discountPercent) / 100);
+  const discountAmount = calculatePercentAmount(subtotal, discountPercent);
+  const ppnAmount = calculatePpnAmount(subtotal, discountPercent, ppnPercent);
+  const grandTotal = subtotal - discountAmount + ppnAmount + serviceFee;
 
   return {
     subtotal,
     discountAmount,
-    grandTotal: subtotal + serviceFee - discountAmount,
+    ppnAmount,
+    grandTotal,
+    remainingAmount: grandTotal - downPayment,
   };
 };
 
@@ -234,6 +240,8 @@ export const buildOrderPayload = (form: OrderCreateFormState, items: OrderItemPa
     subtotal: totals.subtotal,
     discount: form.discount,
     service_fee: form.service_fee,
+    ppn: form.ppn,
+    down_payment: form.down_payment,
     remarks: form.remarks,
     grand_total: totals.grandTotal,
     status: 1,
@@ -346,6 +354,8 @@ export const buildEditForm = (order: ApiRentalTransactionDetail): OrderCreateFor
   subtotal: order.subtotal ?? 0,
   discount: order.discount ?? 0,
   service_fee: order.service_fee ?? 0,
+  ppn: order.ppn ?? 0,
+  down_payment: order.down_payment ?? 0,
   remarks: order.remarks || order.remark || "",
   grand_total: order.grand_total ?? 0,
   status: order.status ?? 1,
@@ -372,6 +382,10 @@ export const validateOrderStep = (step: number, form: OrderCreateFormState, opti
 
   if (step === 2 && !hasItemQtyWithinStock(form.rental_transaction_items, options.items)) {
     return { isValid: false, section: "items", message: "Item quantity cannot exceed available stock." };
+  }
+
+  if (step === 2 && calculateOrderTotals(form.rental_transaction_items.filter((item) => item.item_id), form).remainingAmount < 0) {
+    return { isValid: false, section: "pricing", message: "Down payment cannot exceed the grand total." };
   }
 
   return { isValid: true };

@@ -124,6 +124,43 @@ exports[`SidebarComponent matches snapshot 1`] = `
               Create Order
             </span>
           </a>
+          <a
+            class="min-h-14 flex items-center gap-3 rounded-[8px] px-4 py-3 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring/30 text-text-secondary hover:bg-background-elevated hover:text-text-primary"
+            data-discover="true"
+            href="/item-checklist"
+          >
+            <span
+              class="shrink-0 [&_svg]:h-5 [&_svg]:w-5 text-text-tertiary"
+            >
+              <svg
+                fill="none"
+                height="1em"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="1em"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <rect
+                  height="18"
+                  rx="2"
+                  width="18"
+                  x="3"
+                  y="3"
+                />
+                <path
+                  d="m9 12 2 2 4-4"
+                />
+              </svg>
+            </span>
+            <span
+              class="flex-1 truncate text-xl leading-tight font-normal"
+            >
+              Item Checklist
+            </span>
+          </a>
           <div>
             <button
               aria-expanded="false"
@@ -187,43 +224,6 @@ exports[`SidebarComponent matches snapshot 1`] = `
               </span>
             </button>
           </div>
-          <a
-            class="min-h-14 flex items-center gap-3 rounded-[8px] px-4 py-3 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring/30 text-text-secondary hover:bg-background-elevated hover:text-text-primary"
-            data-discover="true"
-            href="/item-checklist"
-          >
-            <span
-              class="shrink-0 [&_svg]:h-5 [&_svg]:w-5 text-text-tertiary"
-            >
-              <svg
-                fill="none"
-                height="1em"
-                stroke="currentColor"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                viewBox="0 0 24 24"
-                width="1em"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <rect
-                  height="18"
-                  rx="2"
-                  width="18"
-                  x="3"
-                  y="3"
-                />
-                <path
-                  d="m9 12 2 2 4-4"
-                />
-              </svg>
-            </span>
-            <span
-              class="flex-1 truncate text-xl leading-tight font-normal"
-            >
-              Item Checklist
-            </span>
-          </a>
           <a
             class="min-h-14 flex items-center gap-3 rounded-[8px] px-4 py-3 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring/30 text-text-secondary hover:bg-background-elevated hover:text-text-primary"
             data-discover="true"

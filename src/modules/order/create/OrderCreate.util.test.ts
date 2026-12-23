@@ -18,7 +18,9 @@ describe("OrderCreate step helpers", () => {
     )).toEqual({
       subtotal: 1875000,
       discountAmount: 150000,
+      ppnAmount: 0,
       grandTotal: 1750000,
+      remainingAmount: 1750000,
     });
   });
 
@@ -29,7 +31,9 @@ describe("OrderCreate step helpers", () => {
     )).toEqual({
       subtotal: 3000000,
       discountAmount: 240000,
+      ppnAmount: 0,
       grandTotal: 2770000,
+      remainingAmount: 2770000,
     });
   });
 
@@ -37,7 +41,9 @@ describe("OrderCreate step helpers", () => {
     expect(calculateOrderTotals([{ price: 100000, qty: 2 }], { discount: 10, service_fee: 5000 })).toEqual({
       subtotal: 200000,
       discountAmount: 20000,
+      ppnAmount: 0,
       grandTotal: 185000,
+      remainingAmount: 185000,
     });
   });
 

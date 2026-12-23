@@ -11,6 +11,7 @@ export const MASTER_CUSTOMER_ROUTE = {
 export const MASTER_CUSTOMER_CONFIG = {
   DEFAULT_PAGE: 1,
   DEFAULT_PAGE_SIZE: 10,
+  EXPORT_FILE_NAME: "customers.xlsx",
   SKELETON_ROW_COUNT: 5,
   SKELETON_COLUMN_WIDTHS: ["w-6", "w-36", "w-44", "w-44", "w-32", "w-28"],
 } as const;

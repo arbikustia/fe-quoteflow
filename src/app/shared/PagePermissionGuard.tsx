@@ -40,9 +40,11 @@ const _resolvePermissionUrl = (pathname: string): string => {
     "/master-payment-method": "/master-payment-method",
     "/master-payment-type": "/master-payment-type",
     "/master-pic": "/master-pic",
+    "/master-pdf": "/master-pdf",
     "/master-user": "/master-user",
     "/order": "/order/create",
     "/report": "/report",
+    "/delivery-order": "/delivery-order",
     "/return": "/item-return",
   };
 

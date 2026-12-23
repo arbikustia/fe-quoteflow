@@ -53,6 +53,8 @@ export const rentalOrderService = apiRtkClient.injectEndpoints({
           PageNumber: params.pageNumber,
           PageSize: params.pageSize,
           SearchTerm: params.searchTerm,
+          StartDate: params.startDate,
+          EndDate: params.endDate,
         },
       }),
       providesTags: [RENTAL_ORDER_TAG],

@@ -10,7 +10,7 @@ import type {
   ApiQuotationTransaction,
 } from "../Quotation.type";
 
-import { formatCurrency, formatDate, formatDiscount, getQuotationStatusLabel, getStatusBadgeClass, getStatusLabel } from "./QuotationDetail.util";
+import { formatCurrency, formatDate, formatDiscount, formatPpn, getQuotationStatusLabel, getStatusBadgeClass, getStatusLabel } from "./QuotationDetail.util";
 
 /**
  * Render labeled value.
@@ -148,16 +148,22 @@ export const renderGlobalRemarkSection = (remark: string): ReactElement =>
  * @param {ApiQuotationTransaction} transaction - Transaction response
  * @returns {ReactElement} Pricing section
  */
-export const renderPricingSection = (transaction: ApiQuotationTransaction): ReactElement =>
-  _renderSection(
+export const renderPricingSection = (transaction: ApiQuotationTransaction): ReactElement => {
+  const downPayment = transaction.down_payment ?? 0;
+
+  return _renderSection(
     "Pricing Summary",
     <dl className="grid grid-cols-1">
       {_renderField("Subtotal", formatCurrency(transaction.subtotal))}
       {_renderField("Service Fee", formatCurrency(transaction.service_fee))}
       {_renderField("Discount", formatDiscount(transaction.subtotal, transaction.discount))}
+      {_renderField("PPN", formatPpn(transaction.subtotal, transaction.discount, transaction.ppn ?? 0))}
       {_renderField("Grand Total", formatCurrency(transaction.grand_total))}
+      {downPayment > 0 && _renderField("Down Payment", formatCurrency(downPayment))}
+      {downPayment > 0 && _renderField("Remaining After Down Payment", formatCurrency(transaction.grand_total - downPayment))}
     </dl>,
   );
+};
 
 /**
  * Render customer section from quotation detail response.
@@ -243,9 +249,10 @@ export const renderHandoversSection = (): ReactElement =>
 /**
  * Render rental item description block.
  * @param {ApiQuotationItem} item - Rental item
+ * @param {boolean} isPriceVisible - Show the item price
  * @returns {ReactElement} Item description
  */
-const _renderItemDescription = (item: ApiQuotationItem): ReactElement => (
+const _renderItemDescription = (item: ApiQuotationItem, isPriceVisible: boolean): ReactElement => (
   <div className="min-w-0">
     <h3 className="break-words text-xl font-semibold text-text-primary">
       {item.item_name}
@@ -253,9 +260,11 @@ const _renderItemDescription = (item: ApiQuotationItem): ReactElement => (
     <p className="mt-1 text-lg font-medium text-text-secondary">
       Category: {_renderTextValue(item.category_name)}
     </p>
-    <p className="mt-1 text-lg font-semibold text-text-secondary">
-      {formatCurrency(item.price)}
-    </p>
+    {isPriceVisible && (
+      <p className="mt-1 text-lg font-semibold text-text-secondary">
+        {formatCurrency(item.price)}
+      </p>
+    )}
     <p className="mt-2 text-lg text-text-secondary">
       <span className="font-semibold text-text-primary">Remark: </span>
       {_renderTextValue(item.remark)}
@@ -266,9 +275,10 @@ const _renderItemDescription = (item: ApiQuotationItem): ReactElement => (
 /**
  * Render rental item quantity and subtotal.
  * @param {ApiQuotationItem} item - Rental item
+ * @param {boolean} isPriceVisible - Show the item subtotal
  * @returns {ReactElement} Item totals
  */
-const _renderItemTotals = (item: ApiQuotationItem): ReactElement => (
+const _renderItemTotals = (item: ApiQuotationItem, isPriceVisible: boolean): ReactElement => (
   <dl className="grid shrink-0 gap-2 text-right">
     <div>
       <dt className="sr-only">Qty</dt>
@@ -276,51 +286,56 @@ const _renderItemTotals = (item: ApiQuotationItem): ReactElement => (
         Qty: {item.qty}
       </dd>
     </div>
-    <div>
-      <dt className="text-lg font-medium text-text-tertiary">Subtotal</dt>
-      <dd className="text-2xl font-bold tabular-nums text-text-primary sm:text-xl">
-        {formatCurrency(item.subtotal)}
-      </dd>
-    </div>
+    {isPriceVisible && (
+      <div>
+        <dt className="text-lg font-medium text-text-tertiary">Subtotal</dt>
+        <dd className="text-2xl font-bold tabular-nums text-text-primary sm:text-xl">
+          {formatCurrency(item.subtotal)}
+        </dd>
+      </div>
+    )}
   </dl>
 );
 
 /**
  * Render rental item row.
  * @param {ApiQuotationItem} item - Rental item
+ * @param {boolean} isPriceVisible - Show item price and subtotal
  * @returns {ReactElement} Rental item row
  */
-const _renderItem = (item: ApiQuotationItem): ReactElement => (
+const _renderItem = (item: ApiQuotationItem, isPriceVisible: boolean): ReactElement => (
   <article
     key={item.item_id}
     className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4 border-b border-border-default/70 py-4 last:border-b-0"
   >
-    {_renderItemDescription(item)}
-    {_renderItemTotals(item)}
+    {_renderItemDescription(item, isPriceVisible)}
+    {_renderItemTotals(item, isPriceVisible)}
   </article>
 );
 
 /**
  * Render rental items section.
  * @param {ApiQuotationItem[]} items - Rental items
+ * @param {boolean} [isPriceVisible=true] - Show item prices and subtotals
  * @returns {ReactElement} Rental items section
  */
-export const renderItemsSection = (items: ApiQuotationItem[]): ReactElement =>
+export const renderItemsSection = (items: ApiQuotationItem[], isPriceVisible = true): ReactElement =>
   _renderSection(
     "Rental Items",
     items.length === 0 ? (
       <p className="py-5 text-lg text-text-secondary">No rental items.</p>
     ) : (
-      <div>{items.map(_renderItem)}</div>
+      <div>{items.map((item) => _renderItem(item, isPriceVisible))}</div>
     ),
   );
 
 /**
  * Render project child item row.
  * @param {ApiQuotationProjectItem} item - Project item
+ * @param {boolean} isPriceVisible - Show the item price
  * @returns {ReactElement} Project item row
  */
-const _renderProjectItem = (item: ApiQuotationProjectItem): ReactElement => (
+const _renderProjectItem = (item: ApiQuotationProjectItem, isPriceVisible: boolean): ReactElement => (
   <div
     key={item.id}
     className="grid grid-cols-[minmax(0,1fr)_auto] gap-4 border-b border-border-default/60 px-4 py-3 text-lg last:border-b-0"
@@ -330,9 +345,11 @@ const _renderProjectItem = (item: ApiQuotationProjectItem): ReactElement => (
       <p className="mt-1 text-lg font-medium text-text-secondary">
         Category: {_renderTextValue(item.category_name)}
       </p>
-      <p className="mt-1 text-lg font-medium text-text-secondary">
-        {formatCurrency(item.price)}
-      </p>
+      {isPriceVisible && (
+        <p className="mt-1 text-lg font-medium text-text-secondary">
+          {formatCurrency(item.price)}
+        </p>
+      )}
     </div>
     <div className="text-right text-text-secondary">
       <span className="text-lg font-semibold tabular-nums text-text-secondary">
@@ -346,11 +363,13 @@ const _renderProjectItem = (item: ApiQuotationProjectItem): ReactElement => (
  * Render project header with quantity and price.
  * @param {ApiQuotationProject} project - Rental project
  * @param {boolean} isProjectMetaVisible - Show project quantity
+ * @param {boolean} isPriceVisible - Show project price
  * @returns {ReactElement} Project header
  */
 const _renderProjectHeader = (
   project: ApiQuotationProject,
   isProjectMetaVisible: boolean,
+  isPriceVisible: boolean,
 ): ReactElement => (
   <>
     <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
@@ -364,9 +383,11 @@ const _renderProjectHeader = (
           </p>
         )}
       </div>
-      <strong className="text-xl font-bold tabular-nums text-action-primary sm:text-lg">
-        {formatCurrency(project.price)}
-      </strong>
+      {isPriceVisible && (
+        <strong className="text-xl font-bold tabular-nums text-action-primary sm:text-lg">
+          {formatCurrency(project.price)}
+        </strong>
+      )}
     </div>
     {project.remark && (
       <p className="mt-2 text-lg text-text-secondary">{project.remark}</p>
@@ -378,13 +399,14 @@ const _renderProjectHeader = (
  * Render project section.
  * @param {ApiQuotationProject} project - Rental project
  * @param {boolean} isProjectMetaVisible - Show project quantity and price
+ * @param {boolean} isPriceVisible - Show project and item prices
  * @returns {ReactElement} Project section
  */
-const _renderProject = (project: ApiQuotationProject, isProjectMetaVisible: boolean): ReactElement => (
+const _renderProject = (project: ApiQuotationProject, isProjectMetaVisible: boolean, isPriceVisible: boolean): ReactElement => (
   <article key={project.id} className="border-b border-border-default/70 py-5 last:border-b-0">
-    {_renderProjectHeader(project, isProjectMetaVisible)}
+    {_renderProjectHeader(project, isProjectMetaVisible, isPriceVisible)}
     <div className="mt-3.5 overflow-hidden rounded-3xl border border-border-default bg-background-subtle/40">
-      {project.items.map(_renderProjectItem)}
+      {project.items.map((item) => _renderProjectItem(item, isPriceVisible))}
     </div>
   </article>
 );
@@ -393,14 +415,15 @@ const _renderProject = (project: ApiQuotationProject, isProjectMetaVisible: bool
  * Render rental projects section.
  * @param {ApiQuotationProject[]} projects - Rental projects
  * @param {boolean} [isProjectMetaVisible] - Show project quantity and price
+ * @param {boolean} [isPriceVisible=true] - Show project and item prices
  * @returns {ReactElement} Rental projects section
  */
-export const renderProjectsSection = (projects: ApiQuotationProject[], isProjectMetaVisible = true): ReactElement =>
+export const renderProjectsSection = (projects: ApiQuotationProject[], isProjectMetaVisible = true, isPriceVisible = true): ReactElement =>
   _renderSection(
     "Rental Projects",
     projects.length === 0 ? (
       <p className="py-5 text-lg text-text-secondary">No rental projects.</p>
     ) : (
-      <div>{projects.map((project) => _renderProject(project, isProjectMetaVisible))}</div>
+      <div>{projects.map((project) => _renderProject(project, isProjectMetaVisible, isPriceVisible))}</div>
     ),
   );

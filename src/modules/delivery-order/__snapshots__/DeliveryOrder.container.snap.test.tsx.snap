@@ -1,0 +1,9 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`DeliveryOrderContainer Snapshots should render the delivery order list 1`] = `
+<DocumentFragment>
+  <div>
+    Delivery order list
+  </div>
+</DocumentFragment>
+`;

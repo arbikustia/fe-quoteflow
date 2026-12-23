@@ -1,6 +1,6 @@
-import type { ApiQuotation, ApiQuotationItem, ApiQuotationProject, QuotationData } from "./Quotation.type";
+import type { ApiQuotation, ApiQuotationItem, ApiQuotationProject, ApiQuotationTransaction, QuotationData } from "./Quotation.type";
 
-import type { QuoteData, QuotePdfProject } from "@/modules/order/Order.type";
+import type { QuoteData, QuotePdfPricing, QuotePdfProject } from "@/modules/order/Order.type";
 
 /**
  * Map quotation list row to quote data.
@@ -59,6 +59,19 @@ const _mapPdfProject = (
 });
 
 /**
+ * Map transaction pricing to PDF pricing.
+ * @param {ApiQuotationTransaction} [transaction] - Quotation transaction
+ * @returns {QuotePdfPricing} PDF pricing
+ */
+const _mapPdfPricing = (transaction?: ApiQuotationTransaction): QuotePdfPricing => ({
+  pph: transaction?.ppn ?? 0,
+  discount: transaction?.discount ?? 0,
+  serviceFee: transaction?.service_fee ?? 0,
+  downPayment: transaction?.down_payment ?? 0,
+  grandTotal: transaction?.grand_total ?? 0,
+});
+
+/**
  * Map api quotation to quote data.
  * @param {ApiQuotation} quotation - Api quotation
  * @param {Map<string, string>} itemCategories - Item category names by item ID
@@ -91,11 +104,8 @@ const _fromApiQuotation = (quotation: ApiQuotation, itemCategories: Map<string, 
       _mapPdfProject(project, transactionItems),
     ),
     qty: 1,
-    pph: 0,
-    discount: tx?.discount ?? 0,
-    serviceFee: tx?.service_fee ?? 0,
+    ..._mapPdfPricing(tx),
     remark: quotation.notes || "",
-    grandTotal: tx?.grand_total ?? 0,
     status: quotation.status,
     customerPhone: tx?.customer_phone || "-",
   };

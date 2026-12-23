@@ -64,6 +64,8 @@ export type ApiQuotationTransaction = {
   end_at: string;
   subtotal: number;
   service_fee: number;
+  ppn?: number | null;
+  down_payment?: number | null;
   discount: number;
   remarks?: string | null;
   grand_total: number;

@@ -19,6 +19,8 @@ const createProps = (overrides?: Partial<MasterCustomerProps>): MasterCustomerPr
   totalCount: 1,
   currentPage: 1,
   pageSize: 10,
+  isExporting: false,
+  onExport: jest.fn(),
   onPageChange: jest.fn(),
   onPageSizeChange: jest.fn(),
   onSearchChange: jest.fn(),
@@ -55,6 +57,23 @@ describe("MasterCustomerComponent", () => {
 
     expect(props.onCreate).toHaveBeenCalledTimes(2);
     expect(props.onSearchChange).toHaveBeenCalledTimes(1);
+  });
+
+  it("should export from the desktop and mobile buttons", () => {
+    const props = createProps();
+
+    render(<MasterCustomerComponent {...props} />);
+    fireEvent.click(screen.getByRole("button", { name: "Download Excel" }));
+    fireEvent.click(screen.getByRole("button", { name: "Download customers as Excel" }));
+
+    expect(props.onExport).toHaveBeenCalledTimes(2);
+  });
+
+  it("should disable the export buttons while downloading", () => {
+    render(<MasterCustomerComponent {...createProps({ isExporting: true })} />);
+
+    expect(screen.getByRole("button", { name: "Downloading…" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Download customers as Excel" })).toBeDisabled();
   });
 
   it("should render matching table and card skeletons while loading", () => {

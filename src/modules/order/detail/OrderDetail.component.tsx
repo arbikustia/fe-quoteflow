@@ -1,5 +1,7 @@
 import type { ReactElement } from "react";
 
+import { calculatePpnAmount } from "@/utils/pricing.helpers";
+
 import type { OrderDetailProps } from "./OrderDetail.type";
 
 import Layout from "@/app/layout";
@@ -132,6 +134,16 @@ const _renderItems = (props: OrderDetailProps): ReactElement => {
 };
 
 /**
+ * Render an amount row of the order summary.
+ * @param {string} label - Row label
+ * @param {string} value - Formatted amount
+ * @returns {ReactElement} - Summary row
+ */
+const _renderSummaryRow = (label: string, value: string): ReactElement => (
+  <div className="flex justify-between gap-4"><dt className="text-text-secondary">{label}</dt><dd className="font-medium text-text-primary">{value}</dd></div>
+);
+
+/**
  * Render the order summary section.
  * @param {OrderDetailProps} props - Order detail props
  * @returns {ReactElement} - Summary section
@@ -143,7 +155,10 @@ const _renderSummary = (props: OrderDetailProps): ReactElement => {
     return <div />;
   }
 
-  return <section className="rounded-2xl border border-border-default bg-background-surface p-5 lg:p-6"><p className="text-base font-bold uppercase tracking-wider text-text-tertiary lg:text-xs">Amount</p><h2 className="mt-1 text-3xl font-semibold text-text-primary lg:text-lg">Order summary</h2><dl className="mt-5 space-y-4 text-2xl lg:space-y-3 lg:text-sm"><div className="flex justify-between gap-4"><dt className="text-text-secondary">Subtotal</dt><dd className="font-medium text-text-primary">{_formatCurrency(order.subtotal)}</dd></div><div className="flex justify-between gap-4"><dt className="text-text-secondary">Service fee</dt><dd className="font-medium text-text-primary">{_formatCurrency(order.service_fee)}</dd></div><div className="flex justify-between gap-4"><dt className="text-text-secondary">Discount</dt><dd className="font-medium text-text-primary">{_formatDiscount(order.discount)}</dd></div><div className="flex justify-between gap-4 border-t border-border-default pt-4 text-2xl lg:text-base"><dt className="font-semibold text-text-primary">Grand total</dt><dd className="font-bold text-action-primary">{_formatCurrency(order.grand_total)}</dd></div></dl></section>;
+  const ppn = order.ppn ?? 0;
+  const downPayment = order.down_payment ?? 0;
+
+  return <section className="rounded-2xl border border-border-default bg-background-surface p-5 lg:p-6"><p className="text-base font-bold uppercase tracking-wider text-text-tertiary lg:text-xs">Amount</p><h2 className="mt-1 text-3xl font-semibold text-text-primary lg:text-lg">Order summary</h2><dl className="mt-5 space-y-4 text-2xl lg:space-y-3 lg:text-sm"><div className="flex justify-between gap-4"><dt className="text-text-secondary">Subtotal</dt><dd className="font-medium text-text-primary">{_formatCurrency(order.subtotal)}</dd></div><div className="flex justify-between gap-4"><dt className="text-text-secondary">Service fee</dt><dd className="font-medium text-text-primary">{_formatCurrency(order.service_fee)}</dd></div><div className="flex justify-between gap-4"><dt className="text-text-secondary">Discount</dt><dd className="font-medium text-text-primary">{_formatDiscount(order.discount)}</dd></div>{_renderSummaryRow("PPN", `${_formatCurrency(calculatePpnAmount(order.subtotal, order.discount, ppn))} (${ppn}%)`)}<div className="flex justify-between gap-4 border-t border-border-default pt-4 text-2xl lg:text-base"><dt className="font-semibold text-text-primary">Grand total</dt><dd className="font-bold text-action-primary">{_formatCurrency(order.grand_total)}</dd></div>{downPayment > 0 && _renderSummaryRow("Down payment", _formatCurrency(downPayment))}{downPayment > 0 && _renderSummaryRow("Remaining after down payment", _formatCurrency(order.grand_total - downPayment))}</dl></section>;
 };
 
 /**

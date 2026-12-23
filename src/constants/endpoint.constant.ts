@@ -11,6 +11,7 @@ const ENDPOINT = {
     ALL: "/api/customer/get-all-customer",
     CREATE: "/api/customer",
     DETAIL: "/api/customer",
+    EXPORT: "/api/customer/export",
   },
   MASTER_SERVICE_TYPE: {
     PAGED: "/api/service-type/paged",
@@ -55,6 +56,12 @@ const ENDPOINT = {
     ALL: "/api/pic/get-all-pic",
     CREATE: "/api/pic",
     DETAIL: "/api/pic",
+  },
+  MASTER_PDF: {
+    PAGED: "/api/setting-pdf/paged",
+    ACTIVE: "/api/setting-pdf/active",
+    CREATE: "/api/setting-pdf",
+    DETAIL: "/api/setting-pdf",
   },
   MASTER_USER: {
     PAGED: "/api/users/paged",

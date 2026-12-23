@@ -22,7 +22,7 @@ import { useCreateOrderMutation, useCreateProjectOrderMutation, useGetAllOrderTy
 import { useGetQuotationByIdQuery } from "@/services/quotation.service";
 
 const DEFAULT_DATE_RANGE = getDefaultDateRange();
-const INITIAL_FORM: OrderCreateFormState = { customer_id: "", pic_id: "", voucher_id: null, service_type_id: "", order_type_id: "", handover_type: "", handover_name: "", service_type_name: "", customer_name: "", customer_phone: "", address: "", event_name: "", start_at: DEFAULT_DATE_RANGE.start_at, end_at: DEFAULT_DATE_RANGE.end_at, subtotal: 0, discount: 0, service_fee: 0, remarks: "", grand_total: 0, status: 1, rental_transaction_items: [EMPTY_ITEM] };
+const INITIAL_FORM: OrderCreateFormState = { customer_id: "", pic_id: "", voucher_id: null, service_type_id: "", order_type_id: "", handover_type: "", handover_name: "", service_type_name: "", customer_name: "", customer_phone: "", address: "", event_name: "", start_at: DEFAULT_DATE_RANGE.start_at, end_at: DEFAULT_DATE_RANGE.end_at, subtotal: 0, discount: 0, service_fee: 0, ppn: 0, down_payment: 0, remarks: "", grand_total: 0, status: 1, rental_transaction_items: [EMPTY_ITEM] };
 
 /**
  * Manage voucher options with a debounced voucher code search.
@@ -148,7 +148,7 @@ const useStepNavigation = (form: OrderCreateFormState, options: OrderOptionsStat
       if (validation.section === "information") {
         setShowInformationErrors(true);
       }
-      else {
+      else if (validation.section === "items") {
         setShowItemErrors(true);
       }
 

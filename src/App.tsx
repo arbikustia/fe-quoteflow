@@ -4,6 +4,8 @@ import ActivityLogPage from "./app/activity-log";
 import Login from "./app/auth/login-page";
 import CalendarPage from "./app/calendar";
 import Dashboard from "./app/dashboard";
+import DeliveryOrderPage from "./app/delivery-order";
+import DeliveryOrderDetailPage from "./app/delivery-order/detail";
 import DocumentMain from "./app/document/DocumentMain";
 import InvoicePage from "./app/document/invoice";
 import InvoiceDetailPage from "./app/document/invoice/detail";
@@ -37,6 +39,8 @@ import MasterPaymentMethod from "./app/master-payment-method";
 import MasterPaymentMethodCreate from "./app/master-payment-method/create";
 import MasterPaymentType from "./app/master-payment-type";
 import MasterPaymentTypeCreate from "./app/master-payment-type/create";
+import MasterPDF from "./app/master-pdf";
+import MasterPDFCreate from "./app/master-pdf/create";
 import MasterPIC from "./app/master-pic";
 import MasterPICCreate from "./app/master-pic/create";
 import MasterProject from "./app/master-project";
@@ -145,6 +149,11 @@ function App(): React.ReactElement {
         <Route path="/master-payment-type/create" element={<MasterPaymentTypeCreate />} />
         <Route path="/master-payment-type/edit/:id" element={<MasterPaymentTypeCreate />} />
 
+        {/* PDF */}
+        <Route path="/master-pdf" element={<MasterPDF />} />
+        <Route path="/master-pdf/create" element={<MasterPDFCreate />} />
+        <Route path="/master-pdf/edit/:id" element={<MasterPDFCreate />} />
+
         {/* PIC */}
         <Route path="/master-pic" element={<MasterPIC />} />
         <Route path="/master-pic/create" element={<MasterPICCreate />} />
@@ -181,6 +190,8 @@ function App(): React.ReactElement {
         <Route path="/report/main" element={<ReportMain />} />
         <Route path="/report" element={<Report />} />
         <Route path="/report/detail/:id" element={<ReportDetail />} />
+        <Route path="/delivery-order" element={<DeliveryOrderPage />} />
+        <Route path="/delivery-order/:id" element={<DeliveryOrderDetailPage />} />
         
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>

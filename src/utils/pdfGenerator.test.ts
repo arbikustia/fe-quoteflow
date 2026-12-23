@@ -2,7 +2,9 @@ import { describe, expect, it, jest } from "@jest/globals";
 import autoTable from "jspdf-autotable";
 
 import type { QuoteData } from "@/modules/order/Order.type";
-import { generateInvoicePDF, generateQuotationPDF, generateQuotePDF } from "./pdfGenerator";
+import { notify } from "@/components/Notification";
+import { loadActivePdfNotes } from "@/services/master-pdf.service";
+import { generateDeliveryOrderPDF, generateInvoicePDF, generateQuotationPDF, generateQuotePDF } from "./pdfGenerator";
 
 const mockDownload = jest.fn();
 const mockText = jest.fn();
@@ -11,6 +13,10 @@ const mockSetFontSize = jest.fn();
 const mockSetFont = jest.fn();
 const mockAddPage = jest.fn();
 const mockAutoTable = jest.mocked(autoTable);
+const mockLoadNotes = jest.mocked(loadActivePdfNotes);
+
+jest.mock("@/services/master-pdf.service", () => ({ loadActivePdfNotes: jest.fn() }));
+jest.mock("@/components/Notification", () => ({ notify: jest.fn() }));
 
 jest.mock("jspdf", () => {
   return jest.fn().mockImplementation(() => ({
@@ -19,6 +25,13 @@ jest.mock("jspdf", () => {
     setFontSize: mockSetFontSize,
     setFont: mockSetFont,
     addPage: mockAddPage,
+    setTextColor: jest.fn(),
+    setDrawColor: jest.fn(),
+    setLineWidth: jest.fn(),
+    line: jest.fn(),
+    getFontSize: (): number => 1,
+    getStringUnitWidth: (text: string): number => text.length,
+    internal: { scaleFactor: 1 },
     output: jest.fn(() => new Blob()),
   }));
 });
@@ -47,9 +60,16 @@ const mockQuote: QuoteData = {
   customerPhone: "0812345678",
 };
 
+/**
+ * Join the text drawn on the document; words are drawn one by one.
+ * @returns {string} - Printed text with single spaces
+ */
+const _getPrintedText = (): string => mockText.mock.calls.map(([text]) => text).join(" ").replace(/\s+/g, " ");
+
 describe("pdfGenerator", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockLoadNotes.mockResolvedValue(null);
     // Simulate Image in JSDOM (resolve empty frame in test)
     // @ts-expect-error Image mock
     global.Image = class {
@@ -119,10 +139,72 @@ describe("pdfGenerator", () => {
     ]);
   });
 
+  it("should show down payment and the balance below a total that includes PPN", async () => {
+    await generateInvoicePDF({
+      ...mockQuote,
+      discount: 10,
+      serviceFee: 50000,
+      downPayment: 500000,
+      pdfItems: [{ name: "Camera", category: "Video", qty: 1, price: 1000000, remark: "" }],
+    });
+
+    const amounts = mockAutoTable.mock.calls.at(-1)?.[1].body?.slice(-3).map((row) => JSON.stringify(row));
+    expect(amounts?.[0]).toContain("Rp 2.048.000");
+    expect(amounts?.[1]).toContain("Rp 500.000");
+    expect(amounts?.[2]).toContain("Rp 1.548.000");
+  });
+
+  it("should print the active notes with their own heading", async () => {
+    mockLoadNotes.mockResolvedValue("<p><strong>Syarat :</strong></p><ol><li data-list=\"ordered\">Lunas sebelum acara</li></ol>");
+    await generateInvoicePDF(mockQuote);
+
+    expect(_getPrintedText()).toContain("Syarat : 1. Lunas sebelum acara");
+    expect(_getPrintedText()).not.toContain("Keterangan :");
+  });
+
+  it("should print only the signature when no notes are active", async () => {
+    await generateInvoicePDF(mockQuote);
+
+    expect(_getPrintedText()).toContain("Hormat kami, Derik");
+    expect(_getPrintedText()).not.toMatch(/Keterangan :|rekening|PPN \d+%/);
+    expect(mockDownload).toHaveBeenCalled();
+  });
+
+  it("should notify and not download when the active notes cannot be loaded", async () => {
+    mockLoadNotes.mockRejectedValue(new Error("network"));
+    await generateQuotationPDF(mockQuote);
+
+    expect(notify).toHaveBeenCalledWith("error", "Unable to generate the PDF. Please try again.");
+    expect(mockDownload).not.toHaveBeenCalled();
+  });
+
   it("generateInvoicePDF should save as Invoice with INVOICE title", async () => {
     await generateInvoicePDF(mockQuote);
 
     expect(mockDownload).toHaveBeenCalledWith("Invoice-Q-123.pdf");
     expect(mockText).toHaveBeenCalledWith("INVOICE", 105, 40, { align: "center" });
+  });
+
+  it("generateDeliveryOrderPDF should save as Delivery Order without any price", async () => {
+    await generateDeliveryOrderPDF({
+      ...mockQuote,
+      pdfItems: [{ name: "Speaker", category: "Audio", qty: 2, price: 500000, remark: "Main" }],
+      pdfProjects: [{ name: "Audio Package", qty: 1, price: 5000000, remark: "Set", items: [{ name: "Mixer", qty: 2, remark: "FOH" }] }],
+    });
+
+    expect(mockDownload).toHaveBeenCalledWith("Delivery-Order-Q-123.pdf");
+    expect(mockText).toHaveBeenCalledWith("DELIVERY ORDER", 105, 40, { align: "center" });
+    expect(mockText).not.toHaveBeenCalledWith("Keterangan :", expect.anything(), expect.anything());
+    const tableOptions = mockAutoTable.mock.calls.at(-1)?.[1];
+    const serialized = JSON.stringify([tableOptions?.head, tableOptions?.body]);
+    expect(serialized).not.toContain("Price");
+    expect(serialized).not.toContain("500.000");
+    expect(serialized).not.toContain("5.000.000");
+    expect(serialized).not.toContain("Total");
+    expect(serialized).toContain("Remarks");
+    expect(tableOptions?.body?.slice(0, 2)).toEqual([
+      [{ content: "Audio", colSpan: 5, styles: { fontStyle: "bold", fillColor: [240, 240, 240], textColor: [0, 0, 0], halign: "left" } }],
+      [{ content: "1", styles: { halign: "center" } }, "Speaker", { content: "2", styles: { halign: "center" } }, { content: "Units", styles: { halign: "center" } }, "Main"],
+    ]);
   });
 });

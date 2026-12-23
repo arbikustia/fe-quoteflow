@@ -1242,7 +1242,7 @@ exports[`ItemChecklistCreateForm snapshot ItemChecklistCreateForm Snapshots shou
               <div
                 class="ant-select-placeholder"
               >
-                Select customer and order number
+                Select customer and quotation number
               </div>
               <input
                 aria-autocomplete="list"

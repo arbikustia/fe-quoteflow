@@ -1,9 +1,14 @@
 import type { ReactElement } from "react";
+import { DatePicker } from "antd";
+import dayjs from "dayjs";
 
 import { formatIndonesianDateTime } from "@/utils/date.helpers";
 
-import type { OrderMobileCardProps, ReportOrderData } from "./Report.type";
-import { getOrderCustomerLabel, getOrderEventTitle, getOrderStatusClass, getOrderStatusLabel } from "./Report.util";
+import { DateRangePicker } from "@/components/DateRangePicker";
+
+import { REPORT_CONFIG } from "./Report.config";
+import type { OrderMobileCardProps, ReportOrderData, ReportOrderDateFilterProps, ReportOrderPickerValue } from "./Report.type";
+import { changeReportStartDate, getOrderCustomerLabel, getOrderEventTitle, getOrderStatusClass, getOrderStatusLabel, toReportDateRange } from "./Report.util";
 
 import { formatCurrency } from "@/modules/quotation/detail/QuotationDetail.util";
 
@@ -66,5 +71,67 @@ export const OrderMobileCard = (props: OrderMobileCardProps): ReactElement => {
       {_renderMobileIdentity(order)}
       {_renderMobileSummary(order)}
     </button>
+  );
+};
+
+/**
+ * Render the desktop event date range picker.
+ * @param {ReportOrderDateFilterProps} props - Date filter props
+ * @returns {ReactElement} - Range picker
+ */
+export const ReportDateRangePicker = (props: ReportOrderDateFilterProps): ReactElement => {
+  const { dateRange, onDateRangeChange } = props;
+
+  /**
+   * Apply the picked or cleared range.
+   * @param {ReportOrderPickerValue} values - Picked dates
+   * @returns {void} - Nothing
+   */
+  const handleRangeChange = (values: ReportOrderPickerValue): void => onDateRangeChange(toReportDateRange(values));
+
+  return (
+    <DatePicker.RangePicker
+      aria-label="Event date range"
+      value={[dateRange.startDate ? dayjs(dateRange.startDate) : null, dateRange.endDate ? dayjs(dateRange.endDate) : null]}
+      format={REPORT_CONFIG.DATE_DISPLAY_FORMAT}
+      placeholder={["Event from", "Event to"]}
+      onChange={handleRangeChange}
+      className="h-14 w-96 !rounded-full !px-5 [&_input]:!text-lg"
+    />
+  );
+};
+
+/**
+ * Render the mobile event date range fields.
+ * @param {ReportOrderDateFilterProps} props - Date filter props
+ * @returns {ReactElement} - Start and end date fields
+ */
+export const ReportDateRangeFields = (props: ReportOrderDateFilterProps): ReactElement => {
+  const { dateRange, onDateRangeChange } = props;
+
+  /**
+   * Apply a new start date.
+   * @param {string} startDate - Selected start date
+   * @returns {void} - Nothing
+   */
+  const handleStartDateChange = (startDate: string): void => onDateRangeChange(changeReportStartDate(dateRange, startDate));
+
+  /**
+   * Apply a new end date.
+   * @param {string} endDate - Selected end date
+   * @returns {void} - Nothing
+   */
+  const handleEndDateChange = (endDate: string): void => onDateRangeChange({ ...dateRange, endDate });
+
+  return (
+    <DateRangePicker
+      startLabel="Event from"
+      endLabel="Event to"
+      startDate={dateRange.startDate}
+      endDate={dateRange.endDate}
+      onStartDateChange={handleStartDateChange}
+      onEndDateChange={handleEndDateChange}
+      className="w-full [&>div]:!flex-row [&_.ant-picker]:!rounded-full [&_.ant-picker]:!px-5 [&_input]:!text-lg"
+    />
   );
 };

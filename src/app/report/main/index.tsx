@@ -20,7 +20,15 @@ export default function MobileReportMain(): React.ReactElement {
       path: "/report",
       bgColor: "bg-[#daeaf3]", // pastel blue
       iconColor: "text-[#3b82f6]",
-    }
+    },
+    {
+      title: "Delivery Order",
+      description: "View invoice items for delivery, without prices",
+      icon: <Icons.Quotes />,
+      path: "/delivery-order",
+      bgColor: "bg-[#e3f1e4]", // pastel green
+      iconColor: "text-[#16a34a]",
+    },
   ];
 
   return (

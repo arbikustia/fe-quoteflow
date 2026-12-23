@@ -1,4 +1,5 @@
 import * as React from "react";
+import { FiDownload } from "react-icons/fi";
 
 import { AlertComponent } from "@/components/Alert";
 import { Pagination } from "@/components/Pagination";
@@ -155,25 +156,79 @@ const _renderMobileContent = (props: MasterCustomerProps): React.ReactNode => {
 };
 
 /**
+ * Render the desktop export and create buttons.
+ * @param {MasterCustomerProps} props - Customer list props
+ * @returns {React.ReactElement} - Desktop actions
+ */
+const _renderDesktopActions = (props: MasterCustomerProps): React.ReactElement => {
+  const { isExporting, onExport, onCreate } = props;
+
+  return (
+    <div className="flex shrink-0 items-center gap-3">
+      <button
+        type="button"
+        onClick={onExport}
+        disabled={isExporting}
+        className="inline-flex h-14 items-center gap-2 rounded-2xl border-2 border-action-primary bg-background-surface px-6 text-lg font-semibold text-action-primary transition-colors hover:bg-action-primary-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-wait disabled:opacity-60"
+      >
+        <FiDownload className="h-5 w-5" aria-hidden="true" />
+        {isExporting ? "Downloading…" : "Download Excel"}
+      </button>
+      <button
+        type="button"
+        onClick={onCreate}
+        className="h-14 rounded-2xl bg-action-primary px-6 text-lg font-semibold text-text-inverse hover:bg-action-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+      >
+        Create Customer
+      </button>
+    </div>
+  );
+};
+
+/**
+ * Render the mobile search field with the icon-only export button.
+ * @param {MasterCustomerProps} props - Customer list props
+ * @returns {React.ReactElement} - Mobile toolbar
+ */
+const _renderMobileToolbar = (props: MasterCustomerProps): React.ReactElement => {
+  const { isExporting, onExport, onSearchChange } = props;
+
+  return (
+    <div className="flex min-w-0 items-center gap-3">
+      <SearchFilter
+        placeholder="Search customer"
+        onChange={onSearchChange}
+        isRoundedFull={true}
+        className="w-full min-w-0 flex-1 sm:w-full"
+        inputClassName="!h-16 text-xl placeholder:text-xl"
+      />
+      <button
+        type="button"
+        onClick={onExport}
+        disabled={isExporting}
+        aria-label="Download customers as Excel"
+        className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-2 border-action-primary bg-background-surface text-action-primary transition-colors hover:bg-action-primary-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-wait disabled:opacity-60"
+      >
+        <FiDownload className="h-6 w-6" aria-hidden="true" />
+      </button>
+    </div>
+  );
+};
+
+/**
  * Render the desktop card with search, table and pagination.
  * @param {MasterCustomerProps} props - Customer list props
  * @returns {React.ReactElement} - Desktop list
  */
 const _renderDesktopList = (props: MasterCustomerProps): React.ReactElement => {
-  const { currentPage, pageSize, totalPages, totalCount, onPageChange, onPageSizeChange, onSearchChange, onCreate, onEdit } = props;
+  const { currentPage, pageSize, totalPages, totalCount, onPageChange, onPageSizeChange, onSearchChange, onEdit } = props;
   const columns = getCustomerColumns(currentPage, pageSize, onEdit);
 
   return (
     <div className="hidden rounded-3xl border border-border-default bg-background-surface px-6 pb-6 pt-0 shadow-xs md:mt-6 md:flex md:flex-1 md:flex-col md:overflow-hidden lg:flex">
       <div className="flex items-center justify-between gap-4 border-b border-border-default py-6">
         <SearchFilter placeholder="Search customer" onChange={onSearchChange} isRoundedFull={true} inputClassName="text-lg placeholder:text-lg" />
-        <button
-          type="button"
-          onClick={onCreate}
-          className="h-14 rounded-2xl bg-action-primary px-6 text-lg font-semibold text-text-inverse hover:bg-action-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-        >
-          Create Customer
-        </button>
+        {_renderDesktopActions(props)}
       </div>
       <div className="flex-1 overflow-auto">{_renderDesktopContent(props, columns)}</div>
       <Pagination
@@ -195,17 +250,11 @@ const _renderDesktopList = (props: MasterCustomerProps): React.ReactElement => {
  * @returns {React.ReactElement} - Mobile list
  */
 const _renderMobileList = (props: MasterCustomerProps): React.ReactElement => {
-  const { currentPage, pageSize, totalPages, totalCount, onPageChange, onPageSizeChange, onSearchChange } = props;
+  const { currentPage, pageSize, totalPages, totalCount, onPageChange, onPageSizeChange } = props;
 
   return (
     <div className="flex min-w-0 flex-col gap-4 pb-16 pt-2 lg:hidden">
-      <SearchFilter
-        placeholder="Search customer"
-        onChange={onSearchChange}
-        isRoundedFull={true}
-        className="w-full sm:w-full"
-        inputClassName="!h-16 text-xl placeholder:text-xl"
-      />
+      {_renderMobileToolbar(props)}
       <div className="flex min-w-0 flex-col gap-4">{_renderMobileContent(props)}</div>
       <Pagination
         currentPage={currentPage}

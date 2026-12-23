@@ -5,9 +5,27 @@ import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import type { ApiChecklist } from "../ItemChecklist.type";
 import { useItemChecklistCreate } from "./ItemChecklistCreate.hook";
 
+const mockNotify = jest.fn();
 const mockUpdate = jest.fn().mockResolvedValue({ data: { status: true, messages: [], data: null } });
 const mockCreate = jest.fn().mockResolvedValue({ data: { status: true, messages: [], data: null } });
 let mockRentalOrders: unknown[] = [];
+let mockQuotations: unknown[] = [];
+
+/**
+ * Build a quotation with one item.
+ * @param {string} id - Quotation ID
+ * @returns {unknown} - Quotation fixture
+ */
+const buildQuotation = (id: string): unknown => ({
+  id,
+  quotation_no: "QUOT-001",
+  transaction: {
+    customer_name: "Customer",
+    pic: { name: "PIC" },
+    rental_transaction_items: [{ item_id: "item-1", item_name: "Speaker", category_name: "Sound System", qty: 1 }],
+    rental_transaction_project: [],
+  },
+});
 
 const mockChecklist: ApiChecklist = {
   id: "checklist-1",
@@ -62,6 +80,10 @@ jest.mock("@/services/rental-checklist.service", () => ({
 jest.mock("@/services/activity-log.service", () => ({
   useCreateActivityLogMutation: () => [jest.fn().mockResolvedValue({ unwrap: jest.fn() }), { isLoading: false }],
 }));
+jest.mock("@/services/quotation.service", () => ({
+  useGetQuotationOptionsQuery: () => ({ data: { status: true, data: mockQuotations }, isLoading: false }),
+}));
+jest.mock("@/components/Notification", () => ({ notify: (...args: unknown[]): void => { mockNotify(...args); } }));
 jest.mock("@/services/rental-order.service", () => ({
   useGetRentalOrderOptionsQuery: () => ({ data: { status: true, data: mockRentalOrders }, isLoading: false }),
 }));
@@ -90,54 +112,27 @@ describe("useItemChecklistCreate", () => {
   beforeEach(() => {
     mockUpdate.mockClear();
     mockCreate.mockClear();
+    mockNotify.mockClear();
     mockRentalOrders = [];
+    mockQuotations = [];
   });
 
   it("should use rental transaction category_name in create form", async () => {
-    mockRentalOrders = [{
-      id: "order-1",
-      order_no: "ORD-001",
-      invoice: {
-        quotation: {
-          transaction: {
-            customer_name: "Customer",
-            pic: { name: "PIC" },
-            rental_transaction_items: [{
-              item_id: "item-1",
-              item_name: "Speaker",
-              category_name: "Sound System",
-              qty: 1,
-            }],
-            rental_transaction_project: [],
-          },
-        },
-      },
-    }];
+    mockQuotations = [buildQuotation("quotation-1")];
+    mockRentalOrders = [{ id: "order-1", quotation_id: "quotation-1", order_no: "ORD-001" }];
     const { result } = renderHook(() => useItemChecklistCreate(), { wrapper: CreateRoute });
 
-    act(() => result.current.handleOrderChange("order-1"));
+    act(() => result.current.handleOrderChange("quotation-1"));
 
     await waitFor(() => expect(result.current.orderItems[0]?.category).toBe("Sound System"));
   });
 
   it("should scan item ID globally into the selected focus without focusing search", async () => {
-    mockRentalOrders = [{
-      id: "order-1",
-      order_no: "ORD-001",
-      invoice: {
-        quotation: {
-          transaction: {
-            customer_name: "Customer",
-            pic: { name: "PIC" },
-            rental_transaction_items: [{ item_id: "item-1", item_name: "Speaker", qty: 1 }],
-            rental_transaction_project: [],
-          },
-        },
-      },
-    }];
+    mockQuotations = [buildQuotation("quotation-1")];
+    mockRentalOrders = [{ id: "order-1", quotation_id: "quotation-1", order_no: "ORD-001" }];
     const { result } = renderHook(() => useItemChecklistCreate(), { wrapper: CreateRoute });
 
-    act(() => result.current.handleOrderChange("order-1"));
+    act(() => result.current.handleOrderChange("quotation-1"));
     act(() => result.current.handleFocusAtChange("moveIn"));
     act(() => result.current.handleSearchChange("missing-item"));
     expect(result.current.filteredOrderItems).toHaveLength(0);
@@ -163,6 +158,40 @@ describe("useItemChecklistCreate", () => {
     });
     await waitFor(() => expect(result.current.notFoundItemCode).toBe("nope"));
     expect(result.current.moveInItemIds).toEqual(["item-1-0"]);
+  });
+
+  it("should save the checklist against the rental order of the selected quotation", async () => {
+    mockQuotations = [buildQuotation("quotation-1")];
+    mockRentalOrders = [{ id: "order-1", quotation_id: "quotation-1", order_no: "ORD-001" }];
+    const { result } = renderHook(() => useItemChecklistCreate(), { wrapper: CreateRoute });
+
+    expect(result.current.orderOptions).toEqual([{ value: "quotation-1", label: "Customer — QUOT-001" }]);
+    act(() => result.current.handleOrderChange("quotation-1"));
+    await act(async () => { await result.current.handleSave(); });
+
+    expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ order_id: "order-1" }));
+    expect(mockNotify).not.toHaveBeenCalled();
+  });
+
+  it("should warn and block saving when the quotation has no rental order", async () => {
+    mockQuotations = [buildQuotation("quotation-1")];
+    const { result } = renderHook(() => useItemChecklistCreate(), { wrapper: CreateRoute });
+
+    act(() => result.current.handleOrderChange("quotation-1"));
+    expect(mockNotify).toHaveBeenCalledWith("warning", expect.stringContaining("no rental order yet"));
+    await act(async () => { await result.current.handleSave(); });
+
+    expect(mockCreate).not.toHaveBeenCalled();
+    expect(result.current.errorMessage).toContain("no rental order yet");
+  });
+
+  it("should warn when the order of the quotation already has a checklist", () => {
+    mockQuotations = [buildQuotation("quotation-1")];
+    mockRentalOrders = [{ id: "order-with-checklist", quotation_id: "quotation-1", order_no: "ORD-009" }];
+    const { result } = renderHook(() => useItemChecklistCreate(), { wrapper: CreateRoute });
+
+    act(() => result.current.handleOrderChange("quotation-1"));
+    expect(mockNotify).toHaveBeenCalledWith("warning", expect.stringContaining("CHK-9"));
   });
 
   it("should update checklist with checklist_no and without checklist_date", async () => {

@@ -27,6 +27,8 @@ const MasterCustomerContainer = (): React.ReactElement => {
       currentPage={controller.currentPage}
       pageSize={controller.pageSize}
       successMessage={routeState?.successMessage}
+      isExporting={controller.isExporting}
+      onExport={controller.handleExport}
       onPageChange={controller.handlePageChange}
       onPageSizeChange={controller.handlePageSizeChange}
       onSearchChange={controller.handleSearchChange}

@@ -10,9 +10,12 @@ import type {
   ChecklistOrderItemRow,
   UseItemChecklistDataInput,
 } from "./ItemChecklistCreate.type";
-import { getChecklistData } from "./ItemChecklistCreate.util";
+import { findQuotationOrder, getChecklistData } from "./ItemChecklistCreate.util";
 
+import type { ApiRentalOrder } from "@/modules/report/Report.type";
 import { useGetRentalChecklistsQuery } from "@/services/rental-checklist.service";
+
+export const MISSING_ORDER_MESSAGE = "This quotation has no rental order yet, so its checklist cannot be saved.";
 
 const ALL_CHECKLISTS_PARAMS = { pageNumber: 1, pageSize: 1000, searchTerm: "" };
 
@@ -21,7 +24,7 @@ const ALL_CHECKLISTS_PARAMS = { pageNumber: 1, pageSize: 1000, searchTerm: "" };
  * @returns {ChecklistControls} - State and setters
  */
 export const useItemChecklistFormState = (): ChecklistControls => {
-  const [selectedOrderId, setSelectedOrderId] = useState("");
+  const [selectedQuotationId, setSelectedQuotationId] = useState("");
   const [focusAt, setFocusAt] = useState<ChecklistFocusAt>("moveOut");
   const [moveOutItemIds, setMoveOutItemIds] = useState<string[]>([]);
   const [moveInItemIds, setMoveInItemIds] = useState<string[]>([]);
@@ -30,23 +33,34 @@ export const useItemChecklistFormState = (): ChecklistControls => {
   const [highlightedRowId, setHighlightedRowId] = useState("");
   const [notFoundItemCode, setNotFoundItemCode] = useState("");
 
-  return { selectedOrderId, setSelectedOrderId, focusAt, setFocusAt, moveOutItemIds, setMoveOutItemIds, moveInItemIds, setMoveInItemIds, searchTerm, setSearchTerm, saveErrorMessage, setSaveErrorMessage, highlightedRowId, setHighlightedRowId, notFoundItemCode, setNotFoundItemCode };
+  return { selectedQuotationId, setSelectedQuotationId, focusAt, setFocusAt, moveOutItemIds, setMoveOutItemIds, moveInItemIds, setMoveInItemIds, searchTerm, setSearchTerm, saveErrorMessage, setSaveErrorMessage, highlightedRowId, setHighlightedRowId, notFoundItemCode, setNotFoundItemCode };
 };
 
 /**
- * Build the order change handler, which also tells the user when the order already has a checklist.
+ * Build the quotation change handler, which also warns when its order is missing or already has a checklist.
  * @param {ChecklistHandlers["handleOrderChange"]} onOrderChange - Order change handler of the form
  * @param {boolean} isEditMode - Whether an existing checklist is edited
+ * @param {ApiRentalOrder[]} orders - Rental orders
  * @returns {ChecklistHandlers["handleOrderChange"]} - Order change handler
  */
-const useChecklistOrderChange = (onOrderChange: ChecklistHandlers["handleOrderChange"], isEditMode: boolean): ChecklistHandlers["handleOrderChange"] => {
+const useChecklistOrderChange = (onOrderChange: ChecklistHandlers["handleOrderChange"], isEditMode: boolean, orders: ApiRentalOrder[]): ChecklistHandlers["handleOrderChange"] => {
   const checklistsQuery = useGetRentalChecklistsQuery(ALL_CHECKLISTS_PARAMS, { skip: isEditMode });
   const checklists = checklistsQuery.data?.status ? checklistsQuery.data.data : [];
 
-  return (orderId: string): void => {
-    const existingChecklist = checklists.find((checklist) => checklist.order_id === orderId);
+  return (quotationId: string): void => {
+    onOrderChange(quotationId);
 
-    onOrderChange(orderId);
+    const order = findQuotationOrder(orders, quotationId);
+
+    if (!order) {
+      if (quotationId) {
+        notify("warning", MISSING_ORDER_MESSAGE);
+      }
+
+      return;
+    }
+
+    const existingChecklist = checklists.find((checklist) => checklist.order_id === order.id);
 
     if (existingChecklist) {
       notify("warning", `This order already has checklist ${existingChecklist.checklist_no}. Edit that checklist to record Move In.`);
@@ -58,16 +72,17 @@ const useChecklistOrderChange = (onOrderChange: ChecklistHandlers["handleOrderCh
  * Build checklist handlers.
  * @param {ChecklistControls} form - form controls
  * @param {boolean} isEditMode - whether an existing checklist is edited
+ * @param {ApiRentalOrder[]} orders - rental orders
  * @returns {ChecklistHandlers} - handlers
  */
-export const useChecklistHandlers = (form: ChecklistControls, isEditMode: boolean): ChecklistHandlers => {
+export const useChecklistHandlers = (form: ChecklistControls, isEditMode: boolean, orders: ApiRentalOrder[]): ChecklistHandlers => {
   /**
    * Handle order change.
    * @param {string} value - value
    * @returns {void} No return value
    */
   const resetForOrder = (value: string): void => {
-    form.setSelectedOrderId(value);
+    form.setSelectedQuotationId(value);
     form.setMoveOutItemIds([]);
     form.setMoveInItemIds([]);
     form.setSearchTerm("");
@@ -93,7 +108,7 @@ export const useChecklistHandlers = (form: ChecklistControls, isEditMode: boolea
    */
   const handleSearchChange = (value: string): void => form.setSearchTerm(value);
 
-  const handleOrderChange = useChecklistOrderChange(resetForOrder, isEditMode);
+  const handleOrderChange = useChecklistOrderChange(resetForOrder, isEditMode, orders);
 
   return { handleOrderChange, handleFocusAtChange, handleSearchChange };
 };
@@ -123,6 +138,6 @@ export const useFilteredOrderItems = (orderItems: ChecklistOrderItemRow[], searc
 export const useItemChecklistData = (input: UseItemChecklistDataInput): ChecklistDataState =>
   useMemo(
     (): ChecklistDataState => getChecklistData(input),
-    [input.isEditMode, input.selectedOrderId, input.detailData, input.ordersData,
-      input.ordersStatus, input.itemsData, input.itemsStatus],
+    [input.isEditMode, input.selectedQuotationId, input.detailData, input.quotationsData,
+      input.ordersData, input.itemsData, input.itemsStatus],
   );

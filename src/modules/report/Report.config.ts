@@ -1,5 +1,7 @@
 export const REPORT_CONFIG = {
   ACTIVITY_PAGE: "Report Order",
+  DATE_FORMAT: "YYYY-MM-DD",
+  DATE_DISPLAY_FORMAT: "DD MMM YYYY",
   DEFAULT_PAGE_SIZE: 10,
   EXPORT_FILE_NAME: "rental-order-report.xlsx",
   STATUS_ACTIVE: 1,

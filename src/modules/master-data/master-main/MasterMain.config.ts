@@ -5,6 +5,7 @@ import { MASTER_DATA_ITEMS } from "@/components/Sidebar/Sidebar.config";
 import categoryIllustration from "@/assets/category-illustration.png";
 import customerIllustration from "@/assets/customer-illustration.png";
 import emailSenderIllustration from "@/assets/email-sender-illustration.webp";
+import invoiceIllustration from "@/assets/invoice-illustration.webp";
 import itemIllustration from "@/assets/item-illustration.png";
 import paymentMethodIllustration from "@/assets/payment-method-illustration.png";
 import picIllustration from "@/assets/pic-illustration.png";
@@ -27,6 +28,7 @@ export const MASTER_MAIN_IMAGES = new Map<string, string>([
   ["/master-user", userIllustration],
   ["/master-pic", picIllustration],
   ["/master-email-sender", emailSenderIllustration],
+  ["/master-pdf", invoiceIllustration],
 ]);
 
 export const MASTER_MAIN_CONFIG: MasterMainCardProps[] = MASTER_DATA_ITEMS.map(

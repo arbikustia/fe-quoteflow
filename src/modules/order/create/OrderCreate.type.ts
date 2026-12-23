@@ -23,6 +23,8 @@ export type OrderCreateFormState = {
   subtotal: number;
   discount: number;
   service_fee: number;
+  ppn: number;
+  down_payment: number;
   remarks: string;
   grand_total: number;
   status: number;
@@ -42,13 +44,15 @@ export type OrderQtyItem = Pick<OrderItemPayload, "item_id" | "qty">;
 export type OrderTotalsItem = Pick<OrderItemPayload, "price" | "qty"> & Partial<Pick<OrderItemPayload, "item_id" | "project_id" | "subtotal">>;
 
 /** Form fields used to price an order. */
-export type OrderPricing = Pick<OrderCreateFormState, "discount" | "service_fee"> & Partial<Pick<OrderCreateFormState, "start_at" | "end_at">>;
+export type OrderPricing = Pick<OrderCreateFormState, "discount" | "service_fee"> & Partial<Pick<OrderCreateFormState, "ppn" | "down_payment" | "start_at" | "end_at">>;
 
 /** Calculated order totals. */
 export type OrderTotals = {
   subtotal: number;
   discountAmount: number;
+  ppnAmount: number;
   grandTotal: number;
+  remainingAmount: number;
 };
 
 export type SelectOption = { id: string; name: string };
@@ -190,7 +194,7 @@ export type OrderOptionsState = VoucherOptionsState & Pick<
   | "isItemsLoading"
 >;
 
-export type OrderStepSection = "information" | "items";
+export type OrderStepSection = "information" | "items" | "pricing";
 
 export type OrderStepValidation =
   | { isValid: true }
@@ -240,4 +244,13 @@ export type OrderFieldConfig = {
   label: string;
   placeholder: string;
   type?: "text" | "tel";
+};
+
+export type OrderPricingFieldConfig = {
+  id: string;
+  field: "service_fee" | "ppn" | "down_payment";
+  label: string;
+  placeholder: string;
+  prefix?: string;
+  max?: number;
 };

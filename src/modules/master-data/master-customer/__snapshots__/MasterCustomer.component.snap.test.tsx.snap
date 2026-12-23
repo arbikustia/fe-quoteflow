@@ -129,46 +129,82 @@ exports[`MasterCustomerComponent Snapshot Test MasterCustomerComponent Snapshots
           <div
             class="flex min-w-0 flex-col gap-4 pb-16 pt-2 lg:hidden"
           >
-            <label
-              class="relative block w-full sm:w-72 w-full sm:w-full"
+            <div
+              class="flex min-w-0 items-center gap-3"
             >
-              <span
-                class="sr-only"
+              <label
+                class="relative block w-full sm:w-72 w-full min-w-0 flex-1 sm:w-full"
               >
-                Search customer
-              </span>
-              <svg
-                aria-hidden="true"
-                class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-text-tertiary"
-                fill="none"
-                height="1em"
-                stroke="currentColor"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                viewBox="0 0 24 24"
-                width="1em"
-                xmlns="http://www.w3.org/2000/svg"
+                <span
+                  class="sr-only"
+                >
+                  Search customer
+                </span>
+                <svg
+                  aria-hidden="true"
+                  class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-text-tertiary"
+                  fill="none"
+                  height="1em"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="1em"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle
+                    cx="11"
+                    cy="11"
+                    r="8"
+                  />
+                  <line
+                    x1="21"
+                    x2="16.65"
+                    y1="21"
+                    y2="16.65"
+                  />
+                </svg>
+                <input
+                  aria-label="Search customer"
+                  class="h-14 w-full rounded-full border border-border-default bg-background-surface pl-12 pr-4 text-base font-medium text-text-primary outline-none transition-colors placeholder:font-normal placeholder:text-text-tertiary hover:border-border-strong focus:border-border-focus focus:ring-2 focus:ring-focus-ring/30 !h-16 text-xl placeholder:text-xl"
+                  placeholder="Search customer"
+                  type="search"
+                />
+              </label>
+              <button
+                aria-label="Download customers as Excel"
+                class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-2 border-action-primary bg-background-surface text-action-primary transition-colors hover:bg-action-primary-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-wait disabled:opacity-60"
+                type="button"
               >
-                <circle
-                  cx="11"
-                  cy="11"
-                  r="8"
-                />
-                <line
-                  x1="21"
-                  x2="16.65"
-                  y1="21"
-                  y2="16.65"
-                />
-              </svg>
-              <input
-                aria-label="Search customer"
-                class="h-14 w-full rounded-full border border-border-default bg-background-surface pl-12 pr-4 text-base font-medium text-text-primary outline-none transition-colors placeholder:font-normal placeholder:text-text-tertiary hover:border-border-strong focus:border-border-focus focus:ring-2 focus:ring-focus-ring/30 !h-16 text-xl placeholder:text-xl"
-                placeholder="Search customer"
-                type="search"
-              />
-            </label>
+                <svg
+                  aria-hidden="true"
+                  class="h-6 w-6"
+                  fill="none"
+                  height="1em"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="1em"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
+                  />
+                  <polyline
+                    points="7 10 12 15 17 10"
+                  />
+                  <line
+                    x1="12"
+                    x2="12"
+                    y1="15"
+                    y2="3"
+                  />
+                </svg>
+              </button>
+            </div>
             <div
               class="flex min-w-0 flex-col gap-4"
             >
@@ -487,12 +523,48 @@ exports[`MasterCustomerComponent Snapshot Test MasterCustomerComponent Snapshots
                   type="search"
                 />
               </label>
-              <button
-                class="h-14 rounded-2xl bg-action-primary px-6 text-lg font-semibold text-text-inverse hover:bg-action-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-                type="button"
+              <div
+                class="flex shrink-0 items-center gap-3"
               >
-                Create Customer
-              </button>
+                <button
+                  class="inline-flex h-14 items-center gap-2 rounded-2xl border-2 border-action-primary bg-background-surface px-6 text-lg font-semibold text-action-primary transition-colors hover:bg-action-primary-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-wait disabled:opacity-60"
+                  type="button"
+                >
+                  <svg
+                    aria-hidden="true"
+                    class="h-5 w-5"
+                    fill="none"
+                    height="1em"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    viewBox="0 0 24 24"
+                    width="1em"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
+                    />
+                    <polyline
+                      points="7 10 12 15 17 10"
+                    />
+                    <line
+                      x1="12"
+                      x2="12"
+                      y1="15"
+                      y2="3"
+                    />
+                  </svg>
+                  Download Excel
+                </button>
+                <button
+                  class="h-14 rounded-2xl bg-action-primary px-6 text-lg font-semibold text-text-inverse hover:bg-action-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                  type="button"
+                >
+                  Create Customer
+                </button>
+              </div>
             </div>
             <div
               class="flex-1 overflow-auto"
@@ -1031,46 +1103,82 @@ exports[`MasterCustomerComponent Snapshot Test MasterCustomerComponent Snapshots
           <div
             class="flex min-w-0 flex-col gap-4 pb-16 pt-2 lg:hidden"
           >
-            <label
-              class="relative block w-full sm:w-72 w-full sm:w-full"
+            <div
+              class="flex min-w-0 items-center gap-3"
             >
-              <span
-                class="sr-only"
+              <label
+                class="relative block w-full sm:w-72 w-full min-w-0 flex-1 sm:w-full"
               >
-                Search customer
-              </span>
-              <svg
-                aria-hidden="true"
-                class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-text-tertiary"
-                fill="none"
-                height="1em"
-                stroke="currentColor"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                viewBox="0 0 24 24"
-                width="1em"
-                xmlns="http://www.w3.org/2000/svg"
+                <span
+                  class="sr-only"
+                >
+                  Search customer
+                </span>
+                <svg
+                  aria-hidden="true"
+                  class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-text-tertiary"
+                  fill="none"
+                  height="1em"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="1em"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle
+                    cx="11"
+                    cy="11"
+                    r="8"
+                  />
+                  <line
+                    x1="21"
+                    x2="16.65"
+                    y1="21"
+                    y2="16.65"
+                  />
+                </svg>
+                <input
+                  aria-label="Search customer"
+                  class="h-14 w-full rounded-full border border-border-default bg-background-surface pl-12 pr-4 text-base font-medium text-text-primary outline-none transition-colors placeholder:font-normal placeholder:text-text-tertiary hover:border-border-strong focus:border-border-focus focus:ring-2 focus:ring-focus-ring/30 !h-16 text-xl placeholder:text-xl"
+                  placeholder="Search customer"
+                  type="search"
+                />
+              </label>
+              <button
+                aria-label="Download customers as Excel"
+                class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-2 border-action-primary bg-background-surface text-action-primary transition-colors hover:bg-action-primary-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-wait disabled:opacity-60"
+                type="button"
               >
-                <circle
-                  cx="11"
-                  cy="11"
-                  r="8"
-                />
-                <line
-                  x1="21"
-                  x2="16.65"
-                  y1="21"
-                  y2="16.65"
-                />
-              </svg>
-              <input
-                aria-label="Search customer"
-                class="h-14 w-full rounded-full border border-border-default bg-background-surface pl-12 pr-4 text-base font-medium text-text-primary outline-none transition-colors placeholder:font-normal placeholder:text-text-tertiary hover:border-border-strong focus:border-border-focus focus:ring-2 focus:ring-focus-ring/30 !h-16 text-xl placeholder:text-xl"
-                placeholder="Search customer"
-                type="search"
-              />
-            </label>
+                <svg
+                  aria-hidden="true"
+                  class="h-6 w-6"
+                  fill="none"
+                  height="1em"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="1em"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
+                  />
+                  <polyline
+                    points="7 10 12 15 17 10"
+                  />
+                  <line
+                    x1="12"
+                    x2="12"
+                    y1="15"
+                    y2="3"
+                  />
+                </svg>
+              </button>
+            </div>
             <div
               class="flex min-w-0 flex-col gap-4"
             >
@@ -1272,12 +1380,48 @@ exports[`MasterCustomerComponent Snapshot Test MasterCustomerComponent Snapshots
                   type="search"
                 />
               </label>
-              <button
-                class="h-14 rounded-2xl bg-action-primary px-6 text-lg font-semibold text-text-inverse hover:bg-action-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-                type="button"
+              <div
+                class="flex shrink-0 items-center gap-3"
               >
-                Create Customer
-              </button>
+                <button
+                  class="inline-flex h-14 items-center gap-2 rounded-2xl border-2 border-action-primary bg-background-surface px-6 text-lg font-semibold text-action-primary transition-colors hover:bg-action-primary-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-wait disabled:opacity-60"
+                  type="button"
+                >
+                  <svg
+                    aria-hidden="true"
+                    class="h-5 w-5"
+                    fill="none"
+                    height="1em"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    viewBox="0 0 24 24"
+                    width="1em"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
+                    />
+                    <polyline
+                      points="7 10 12 15 17 10"
+                    />
+                    <line
+                      x1="12"
+                      x2="12"
+                      y1="15"
+                      y2="3"
+                    />
+                  </svg>
+                  Download Excel
+                </button>
+                <button
+                  class="h-14 rounded-2xl bg-action-primary px-6 text-lg font-semibold text-text-inverse hover:bg-action-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                  type="button"
+                >
+                  Create Customer
+                </button>
+              </div>
             </div>
             <div
               class="flex-1 overflow-auto"
@@ -1570,46 +1714,82 @@ exports[`MasterCustomerComponent Snapshot Test MasterCustomerComponent Snapshots
           <div
             class="flex min-w-0 flex-col gap-4 pb-16 pt-2 lg:hidden"
           >
-            <label
-              class="relative block w-full sm:w-72 w-full sm:w-full"
+            <div
+              class="flex min-w-0 items-center gap-3"
             >
-              <span
-                class="sr-only"
+              <label
+                class="relative block w-full sm:w-72 w-full min-w-0 flex-1 sm:w-full"
               >
-                Search customer
-              </span>
-              <svg
-                aria-hidden="true"
-                class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-text-tertiary"
-                fill="none"
-                height="1em"
-                stroke="currentColor"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                viewBox="0 0 24 24"
-                width="1em"
-                xmlns="http://www.w3.org/2000/svg"
+                <span
+                  class="sr-only"
+                >
+                  Search customer
+                </span>
+                <svg
+                  aria-hidden="true"
+                  class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-text-tertiary"
+                  fill="none"
+                  height="1em"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="1em"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle
+                    cx="11"
+                    cy="11"
+                    r="8"
+                  />
+                  <line
+                    x1="21"
+                    x2="16.65"
+                    y1="21"
+                    y2="16.65"
+                  />
+                </svg>
+                <input
+                  aria-label="Search customer"
+                  class="h-14 w-full rounded-full border border-border-default bg-background-surface pl-12 pr-4 text-base font-medium text-text-primary outline-none transition-colors placeholder:font-normal placeholder:text-text-tertiary hover:border-border-strong focus:border-border-focus focus:ring-2 focus:ring-focus-ring/30 !h-16 text-xl placeholder:text-xl"
+                  placeholder="Search customer"
+                  type="search"
+                />
+              </label>
+              <button
+                aria-label="Download customers as Excel"
+                class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-2 border-action-primary bg-background-surface text-action-primary transition-colors hover:bg-action-primary-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-wait disabled:opacity-60"
+                type="button"
               >
-                <circle
-                  cx="11"
-                  cy="11"
-                  r="8"
-                />
-                <line
-                  x1="21"
-                  x2="16.65"
-                  y1="21"
-                  y2="16.65"
-                />
-              </svg>
-              <input
-                aria-label="Search customer"
-                class="h-14 w-full rounded-full border border-border-default bg-background-surface pl-12 pr-4 text-base font-medium text-text-primary outline-none transition-colors placeholder:font-normal placeholder:text-text-tertiary hover:border-border-strong focus:border-border-focus focus:ring-2 focus:ring-focus-ring/30 !h-16 text-xl placeholder:text-xl"
-                placeholder="Search customer"
-                type="search"
-              />
-            </label>
+                <svg
+                  aria-hidden="true"
+                  class="h-6 w-6"
+                  fill="none"
+                  height="1em"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="1em"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
+                  />
+                  <polyline
+                    points="7 10 12 15 17 10"
+                  />
+                  <line
+                    x1="12"
+                    x2="12"
+                    y1="15"
+                    y2="3"
+                  />
+                </svg>
+              </button>
+            </div>
             <div
               class="flex min-w-0 flex-col gap-4"
             >
@@ -2006,12 +2186,48 @@ exports[`MasterCustomerComponent Snapshot Test MasterCustomerComponent Snapshots
                   type="search"
                 />
               </label>
-              <button
-                class="h-14 rounded-2xl bg-action-primary px-6 text-lg font-semibold text-text-inverse hover:bg-action-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-                type="button"
+              <div
+                class="flex shrink-0 items-center gap-3"
               >
-                Create Customer
-              </button>
+                <button
+                  class="inline-flex h-14 items-center gap-2 rounded-2xl border-2 border-action-primary bg-background-surface px-6 text-lg font-semibold text-action-primary transition-colors hover:bg-action-primary-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-wait disabled:opacity-60"
+                  type="button"
+                >
+                  <svg
+                    aria-hidden="true"
+                    class="h-5 w-5"
+                    fill="none"
+                    height="1em"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    viewBox="0 0 24 24"
+                    width="1em"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
+                    />
+                    <polyline
+                      points="7 10 12 15 17 10"
+                    />
+                    <line
+                      x1="12"
+                      x2="12"
+                      y1="15"
+                      y2="3"
+                    />
+                  </svg>
+                  Download Excel
+                </button>
+                <button
+                  class="h-14 rounded-2xl bg-action-primary px-6 text-lg font-semibold text-text-inverse hover:bg-action-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                  type="button"
+                >
+                  Create Customer
+                </button>
+              </div>
             </div>
             <div
               class="flex-1 overflow-auto"

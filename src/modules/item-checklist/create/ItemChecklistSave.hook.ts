@@ -8,6 +8,7 @@ import type {
   ChecklistSaveResult,
   UseItemChecklistSaveInput,
 } from "./ItemChecklistCreate.type";
+import { MISSING_ORDER_MESSAGE } from "./ItemChecklistForm.hook";
 
 /**
  * Build checklist payload.
@@ -60,8 +61,12 @@ const _getValidationError = (input: UseItemChecklistSaveInput): string | undefin
     return "Unable to load item checklist.";
   }
 
-  if (!input.isEditMode && !input.selectedOrder) {
+  if (!input.isEditMode && !input.selectedQuotationId) {
     return "Please select a rental order first.";
+  }
+
+  if (!input.isEditMode && !input.selectedOrder) {
+    return MISSING_ORDER_MESSAGE;
   }
 
   return undefined;
@@ -119,7 +124,7 @@ export const useItemChecklistSaveHandler = (
 
   input.setSaveErrorMessage(null);
   const payload = buildChecklistPayload({
-    orderId: input.checklist?.order_id ?? input.selectedOrderId,
+    orderId: input.checklist?.order_id ?? input.selectedOrder?.id ?? "",
     status: input.checklist?.status ?? 1,
     rows: input.orderItems,
     moveOutIds: input.moveOutItemIds,

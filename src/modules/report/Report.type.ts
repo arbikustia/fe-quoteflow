@@ -1,3 +1,5 @@
+import type { Dayjs } from "dayjs";
+
 import type { ApiInvoice } from "@/modules/invoice/Invoice.type";
 
 export type ApiRentalOrder = {
@@ -51,6 +53,8 @@ export type RentalOrderListParams = {
   pageNumber: number;
   pageSize: number;
   searchTerm?: string;
+  startDate?: string;
+  endDate?: string;
 };
 
 export type DashboardRentalOrderParams = {
@@ -107,7 +111,25 @@ export type ReportOrderNavigation = {
   goBack: () => void;
 };
 
-export type ReportOrderPagination = {
+/** Selected `YYYY-MM-DD` dates; an empty string means that side is not filtered. */
+export type ReportOrderDateRange = {
+  startDate: string;
+  endDate: string;
+};
+
+export type ReportOrderPickerValue = [Dayjs | null, Dayjs | null] | null;
+
+export type ReportOrderDateFilterProps = {
+  dateRange: ReportOrderDateRange;
+  onDateRangeChange: (range: ReportOrderDateRange) => void;
+};
+
+export type ReportOrderFilters = ReportOrderDateFilterProps & {
+  searchTerm: string;
+  setSearchTerm: (value: string) => void;
+};
+
+export type ReportOrderPagination = ReportOrderDateFilterProps & {
   currentPage: number;
   totalPages: number;
   pageSize: number;

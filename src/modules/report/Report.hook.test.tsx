@@ -154,7 +154,19 @@ describe("useReportOrderPagination", () => {
     act(() => result.current.goToPage(2));
     act(() => result.current.setSearchTerm("abc"));
     expect(result.current.currentPage).toBe(1);
-    expect(mockQuery).toHaveBeenLastCalledWith({ pageNumber: 1, pageSize: 20, searchTerm: "abc" });
+    expect(mockQuery).toHaveBeenLastCalledWith({ pageNumber: 1, pageSize: 20, searchTerm: "abc", startDate: "", endDate: "" });
+  });
+
+  it("should send the date range to the API and return to the first page", () => {
+    mockQuery.mockReturnValue({ data: { data: [MOCK_REPORT_ORDER], total_pages: 3, total_count: 21 }, isLoading: false });
+    const { result } = renderHook(() => useReportOrderPagination());
+
+    act(() => result.current.goToPage(2));
+    act(() => result.current.onDateRangeChange({ startDate: "2026-11-01", endDate: "2026-11-30" }));
+
+    expect(result.current.currentPage).toBe(1);
+    expect(result.current.dateRange).toEqual({ startDate: "2026-11-01", endDate: "2026-11-30" });
+    expect(mockQuery).toHaveBeenLastCalledWith({ pageNumber: 1, pageSize: 10, searchTerm: "", startDate: "2026-11-01", endDate: "2026-11-30" });
   });
 
   it("should flag an empty list", () => {

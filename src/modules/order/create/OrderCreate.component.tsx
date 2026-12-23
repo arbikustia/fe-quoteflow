@@ -5,6 +5,8 @@ import { DateRangePicker } from "@/components/DateRangePicker";
 import { InputComponent } from "@/components/Input";
 import { Select } from "@/components/Select";
 
+import { NON_DIGIT_PATTERN } from "@/constants/regex.constant";
+
 import type { OrderItemPayload } from "../Order.type";
 
 import type {
@@ -12,6 +14,7 @@ import type {
   OrderCreateProps,
   OrderFieldConfig,
   OrderItemOption,
+  OrderPricingFieldConfig,
   OrderProjectOption,
   SelectOption,
 } from "./OrderCreate.type";
@@ -334,31 +337,33 @@ const _renderField = (
 };
 
 /**
- * Render _renderServiceFee.
+ * Render an optional numeric pricing field.
  * @param {OrderCreateProps} props - Component properties.
- * @returns {React.ReactElement} Rendered element.
+ * @param {OrderPricingFieldConfig} config - Pricing field configuration.
+ * @returns {React.ReactElement} Pricing field.
  */
-const _renderServiceFee = (props: OrderCreateProps): React.ReactElement => {
+const _renderPricingField = (
+  props: OrderCreateProps,
+  config: OrderPricingFieldConfig,
+): React.ReactElement => {
   /**
-   * Handle input change.
+   * Store the digits typed by the user, capped at the field maximum.
    * @param {React.ChangeEvent<HTMLInputElement>} event - Input event.
    * @returns {void} Nothing.
    */
-  const handleChange = (event: React.ChangeEvent<HTMLInputElement>): void =>
-    props.onChange(
-      "service_fee",
-      Number(event.target.value.replace(/\D/g, "")),
-    );
-  const formattedValue =
-    props.form.service_fee > 0
-      ? `Rp ${RUPIAH_FORMATTER.format(props.form.service_fee)}`
-      : "";
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>): void => {
+    const amount = Number(event.target.value.replace(NON_DIGIT_PATTERN, ""));
+
+    props.onChange(config.field, config.max === undefined ? amount : Math.min(amount, config.max));
+  };
+  const value = props.form[config.field];
+  const formattedValue = value > 0 ? `${config.prefix ?? ""}${RUPIAH_FORMATTER.format(value)}` : "";
 
   return (
     <InputComponent
-      id="order-service-fee"
-      label="Service Fee"
-      placeholder="Enter service fee"
+      id={config.id}
+      label={config.label}
+      placeholder={config.placeholder}
       value={formattedValue}
       onChange={handleChange}
       inputMode="numeric"
@@ -1139,6 +1144,44 @@ const _renderHandoverFields = (props: OrderCreateProps): React.ReactElement => (
 );
 
 /**
+ * Render service fee field.
+ * @param {OrderCreateProps} props - Component properties.
+ * @returns {React.ReactElement} Service fee field.
+ */
+const _renderServiceFee = (props: OrderCreateProps): React.ReactElement =>
+  _renderPricingField(props, {
+    id: "order-service-fee",
+    field: "service_fee",
+    label: "Service Fee",
+    placeholder: "Enter service fee",
+    prefix: "Rp ",
+  });
+
+/**
+ * Render PPN and down payment fields.
+ * @param {OrderCreateProps} props - Component properties.
+ * @returns {React.ReactElement} Payment fields.
+ */
+const _renderPaymentFields = (props: OrderCreateProps): React.ReactElement => (
+  <>
+    {_renderPricingField(props, {
+      id: "order-ppn",
+      field: "ppn",
+      label: "PPN (%)",
+      placeholder: "Enter PPN percentage",
+      max: 100,
+    })}
+    {_renderPricingField(props, {
+      id: "order-down-payment",
+      field: "down_payment",
+      label: "Down Payment",
+      placeholder: "Enter down payment",
+      prefix: "Rp ",
+    })}
+  </>
+);
+
+/**
  * Render order information fields grid.
  * @param {OrderCreateProps} props - Component properties.
  * @returns {React.ReactElement} Information fields.
@@ -1170,6 +1213,7 @@ const _renderInformationFields = (
     {_renderOrderTypeSelect(props)}
     {_isHandoverOrderType(props) && _renderHandoverFields(props)}
     {_renderVoucherSelect(props)}
+    {_renderPaymentFields(props)}
   </div>
 );
 
@@ -1444,6 +1488,28 @@ const _renderPricingHeader = (): React.ReactElement => (
 );
 
 /**
+ * Render down payment and the amount left to pay.
+ * @param {number} downPayment - Down payment amount.
+ * @param {number} remainingAmount - Grand total minus down payment.
+ * @returns {React.ReactElement} Down payment entries.
+ */
+const _renderDownPaymentEntries = (
+  downPayment: number,
+  remainingAmount: number,
+): React.ReactElement => (
+  <>
+    {_renderPricingEntry(
+      "Down Payment",
+      `Rp ${downPayment.toLocaleString("id-ID")}`,
+    )}
+    {_renderPricingEntry(
+      "Remaining After Down Payment",
+      `Rp ${remainingAmount.toLocaleString("id-ID")}`,
+    )}
+  </>
+);
+
+/**
  * Render review pricing card.
  * @param {OrderCreateProps} props - Component properties.
  * @returns {React.ReactElement} Pricing card.
@@ -1470,7 +1536,13 @@ const _renderReviewPricing = (props: OrderCreateProps): React.ReactElement => {
           "Discount",
           `Rp ${totals.discountAmount.toLocaleString("id-ID")} (${props.form.discount}%)`,
         )}
+        {_renderPricingEntry(
+          "PPN",
+          `Rp ${totals.ppnAmount.toLocaleString("id-ID")} (${props.form.ppn}%)`,
+        )}
         {_renderGrandTotal(totals.grandTotal)}
+        {props.form.down_payment > 0 &&
+          _renderDownPaymentEntries(props.form.down_payment, totals.remainingAmount)}
       </div>
     </div>
   );

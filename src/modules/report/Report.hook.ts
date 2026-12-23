@@ -7,7 +7,9 @@ import { REPORT_CONFIG } from "./Report.config";
 import type {
   ReportOrderConfirm,
   ReportOrderData,
+  ReportOrderDateRange,
   ReportOrderExport,
+  ReportOrderFilters,
   ReportOrderListState,
   ReportOrderNavigation,
   ReportOrderPagination,
@@ -161,20 +163,52 @@ export const useReportOrderConfirm = (): ReportOrderConfirm => {
 };
 
 /**
+ * Hook for the report order search and date filters; every change returns to the first page.
+ * @param {(page: number) => void} onPageReset - Page setter
+ * @returns {ReportOrderFilters} - Filter values and handlers
+ */
+export const useReportOrderFilters = (onPageReset: (page: number) => void): ReportOrderFilters => {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [dateRange, setDateRange] = useState<ReportOrderDateRange>({ startDate: "", endDate: "" });
+
+  /**
+   * Handle search term change.
+   * @param {string} value - Search term
+   * @returns {void} - Nothing
+   */
+  const handleSearchTerm = (value: string): void => {
+    setSearchTerm(value);
+    onPageReset(1);
+  };
+
+  /**
+   * Handle event date range change.
+   * @param {ReportOrderDateRange} range - Selected date range
+   * @returns {void} - Nothing
+   */
+  const handleDateRangeChange = (range: ReportOrderDateRange): void => {
+    setDateRange(range);
+    onPageReset(1);
+  };
+
+  return { searchTerm, setSearchTerm: handleSearchTerm, dateRange, onDateRangeChange: handleDateRangeChange };
+};
+
+/**
  * Hook for API-backed report order pagination.
  * @returns {ReportOrderPagination} - Report order pagination state and handlers
  */
 export const useReportOrderPagination = (): ReportOrderPagination => {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(REPORT_CONFIG.DEFAULT_PAGE_SIZE);
-  const [searchTerm, setSearchTerm] = useState("");
+  const { searchTerm, ...filterProps } = useReportOrderFilters(setCurrentPage);
   const { logView } = useMasterActivityLog(REPORT_CONFIG.ACTIVITY_PAGE);
 
   useEffect(() => {
     void logView();
   }, [logView]);
 
-  const queryResult = useGetRentalOrdersQuery({ pageNumber: currentPage, pageSize, searchTerm });
+  const queryResult = useGetRentalOrdersQuery({ pageNumber: currentPage, pageSize, searchTerm, ...filterProps.dateRange });
   const derived = _deriveReportOrderListState(queryResult);
 
   /**
@@ -194,16 +228,6 @@ export const useReportOrderPagination = (): ReportOrderPagination => {
     setCurrentPage(1);
   };
 
-  /**
-   * Handle search term change.
-   * @param {string} value - Search term
-   * @returns {void} - Nothing
-   */
-  const handleSearchTerm = (value: string): void => {
-    setSearchTerm(value);
-    setCurrentPage(1);
-  };
-
   return {
     currentPage,
     totalPages: derived.totalPages,
@@ -216,6 +240,6 @@ export const useReportOrderPagination = (): ReportOrderPagination => {
     isMissingData: derived.isMissingData,
     goToPage,
     changePageSize,
-    setSearchTerm: handleSearchTerm,
+    ...filterProps,
   };
 };

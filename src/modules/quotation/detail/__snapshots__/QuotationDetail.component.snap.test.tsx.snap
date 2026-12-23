@@ -1162,6 +1162,20 @@ exports[`QuotationDetailComponent snapshot QuotationDetailComponent Snapshots sh
                           <dt
                             class="text-lg font-medium leading-7 text-text-secondary sm:mb-1 sm:text-lg sm:font-semibold sm:uppercase sm:tracking-wide sm:text-text-tertiary"
                           >
+                            PPN
+                          </dt>
+                          <dd
+                            class="min-w-0 break-words text-right text-xl font-semibold leading-8 text-text-primary sm:text-left sm:text-lg sm:font-medium"
+                          >
+                            Rp 0 (0%)
+                          </dd>
+                        </div>
+                        <div
+                          class="grid min-w-0 grid-cols-[minmax(6rem,38%)_minmax(0,1fr)] items-start gap-3 border-b border-border-default/60 py-3 last:border-b-0 sm:block sm:py-3"
+                        >
+                          <dt
+                            class="text-lg font-medium leading-7 text-text-secondary sm:mb-1 sm:text-lg sm:font-semibold sm:uppercase sm:tracking-wide sm:text-text-tertiary"
+                          >
                             Grand Total
                           </dt>
                           <dd

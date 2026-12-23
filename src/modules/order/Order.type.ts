@@ -81,11 +81,15 @@ export type QuoteData = {
   pph: number;
   discount: number;
   serviceFee?: number;
+  downPayment?: number;
   remark: string;
   grandTotal: number;
   status: number;
   customerPhone: string;
 };
+
+/** Pricing printed on quotation and invoice PDFs. */
+export type QuotePdfPricing = Pick<QuoteData, "pph" | "discount" | "serviceFee" | "downPayment" | "grandTotal">;
 
 export type BaseOrderState = {
   canCreateOrder: boolean;
@@ -161,6 +165,8 @@ export type ApiRentalTransactionDetail = {
   subtotal: number;
   service_fee: number;
   discount: number;
+  ppn?: number | null;
+  down_payment?: number | null;
   remark?: string;
   remarks?: string;
   grand_total: number;
@@ -233,6 +239,8 @@ export type ProjectOrderCreatePayload = {
   subtotal: number;
   discount: number;
   service_fee: number;
+  ppn: number;
+  down_payment: number;
   remarks: string;
   grand_total: number;
   status: number;
@@ -266,6 +274,8 @@ export type OrderCreatePayload = {
   subtotal: number;
   discount: number;
   service_fee: number;
+  ppn: number;
+  down_payment: number;
   remarks: string;
   grand_total: number;
   status: number;

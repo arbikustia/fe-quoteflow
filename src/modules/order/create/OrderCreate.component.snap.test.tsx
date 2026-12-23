@@ -18,7 +18,7 @@ jest.setSystemTime(new Date("2026-10-22T18:45:00+07:00"));
 afterAll(() => jest.useRealTimers());
 
 const props: OrderCreateProps = {
-  form: { customer_id: "", pic_id: "", voucher_id: null, service_type_id: "", order_type_id: "", handover_type: "", handover_name: "", service_type_name: "", customer_name: "", customer_phone: "", address: "", event_name: "", start_at: "", end_at: "", subtotal: 0, discount: 0, service_fee: 0, remarks: "", grand_total: 0, status: 1, rental_transaction_items: [] },
+  form: { customer_id: "", pic_id: "", voucher_id: null, service_type_id: "", order_type_id: "", handover_type: "", handover_name: "", service_type_name: "", customer_name: "", customer_phone: "", address: "", event_name: "", start_at: "", end_at: "", subtotal: 0, discount: 0, service_fee: 0, ppn: 0, down_payment: 0, remarks: "", grand_total: 0, status: 1, rental_transaction_items: [] },
   customers: [], pics: [], serviceTypes: [], orderTypes: [], vouchers: [], projects: [], items: [],
   isCustomersLoading: false, isPicsLoading: false, isServiceTypesLoading: false, isOrderTypesLoading: false, isVouchersLoading: false, isProjectsLoading: false, isItemsLoading: false,
   isEdit: false, isSubmitting: false, errorMessage: null, showInformationErrors: false, showItemErrors: false, step: 1,

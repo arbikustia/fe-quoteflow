@@ -287,6 +287,31 @@ exports[`MasterMainContainer snapshot MasterMainContainer Snapshots should rende
               </span>
             </span>
           </button>
+          <button
+            class="group flex min-h-36 w-full items-start gap-4 rounded-3xl border border-border-strong bg-background-surface p-5 text-left shadow-small transition-colors hover:border-border-strong hover:bg-background-subtle/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring/30"
+            type="button"
+          >
+            <img
+              alt=""
+              aria-hidden="true"
+              class="h-28 w-44 shrink-0 rounded-3xl object-contain"
+              src="/src/assets/invoice-illustration.webp"
+            />
+            <span
+              class="min-w-0 flex-1"
+            >
+              <span
+                class="block truncate text-2xl font-semibold text-text-primary lg:text-xl"
+              >
+                Master PDF
+              </span>
+              <span
+                class="mt-2 block text-lg leading-7 text-text-secondary"
+              >
+                Manage notes printed on quotation and invoice PDFs
+              </span>
+            </span>
+          </button>
         </div>
       </div>
     </div>

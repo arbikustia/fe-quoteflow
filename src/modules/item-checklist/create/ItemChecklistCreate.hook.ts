@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import { useMasterActivityLog } from "@/hooks/useMasterActivityLog";
@@ -10,7 +10,10 @@ import { useChecklistHandlers, useFilteredOrderItems, useItemChecklistData, useI
 import { useItemChecklistSaveHandler } from "./ItemChecklistSave.hook";
 import { useItemChecklistScan } from "./ItemChecklistScan.hook";
 
+import type { ApiQuotation } from "@/modules/quotation/Quotation.type";
+import type { ApiRentalOrder } from "@/modules/report/Report.type";
 import { useGetAllItemsQuery } from "@/services/master-item.service";
+import { useGetQuotationOptionsQuery } from "@/services/quotation.service";
 import {
   useCreateRentalChecklistMutation,
   useGetRentalChecklistByIdQuery,
@@ -34,11 +37,13 @@ const useInitializeChecklist = (form: ChecklistControls, checklist: ApiChecklist
     }
 
     initializedChecklistId.current = id;
-    form.setSelectedOrderId(checklist.order_id);
     form.setMoveOutItemIds(checklist.items.filter((item) => item.move_out).map((item) => item.id));
     form.setMoveInItemIds(checklist.items.filter((item) => item.move_in).map((item) => item.id));
   }, [id, checklist, form]);
 };
+
+const NO_QUOTATIONS: ApiQuotation[] = [];
+const NO_ORDERS: ApiRentalOrder[] = [];
 
 /**
  * Custom hook logic for ItemChecklist.
@@ -53,15 +58,17 @@ const useItemChecklistLogic = (): ChecklistLogicState => {
   const { logCreate, logEdit } = useMasterActivityLog("Item Checklist");
   const detailQuery = useGetRentalChecklistByIdQuery(id ?? "", { skip: !id });
 
+  const quotationsQuery = useGetQuotationOptionsQuery();
   const ordersQuery = useGetRentalOrderOptionsQuery();
+  const orders = ordersQuery.data?.status ? ordersQuery.data.data : NO_ORDERS;
   const itemsQuery = useGetAllItemsQuery();
   const form = useItemChecklistFormState();
   const data = useItemChecklistData({
     isEditMode,
-    selectedOrderId: form.selectedOrderId,
+    selectedQuotationId: form.selectedQuotationId,
     detailData: detailQuery.data?.status ? detailQuery.data.data : null,
-    ordersData: ordersQuery.data?.status ? ordersQuery.data.data : [],
-    ordersStatus: ordersQuery.data?.status,
+    quotationsData: quotationsQuery.data?.status ? quotationsQuery.data.data : NO_QUOTATIONS,
+    ordersData: orders,
     itemsData: itemsQuery.data?.status ? itemsQuery.data.data.map(i => ({ id: i.id, category_name: i.category_name ?? undefined })) : [],
     itemsStatus: itemsQuery.data?.status,
   });
@@ -72,9 +79,28 @@ const useItemChecklistLogic = (): ChecklistLogicState => {
 
   const filteredOrderItems = useFilteredOrderItems(data.orderItems, form.searchTerm);
 
-  const handleSave = useItemChecklistSaveHandler({ id, isEditMode, checklist: data.checklist, selectedOrder: data.selectedOrder, selectedOrderId: form.selectedOrderId, orderItems: data.orderItems, moveOutItemIds: form.moveOutItemIds, moveInItemIds: form.moveInItemIds, createChecklist, updateChecklist, logCreate, logEdit, navigate, setSaveErrorMessage: form.setSaveErrorMessage });
+  const handleSave = useItemChecklistSaveHandler({ id, isEditMode, checklist: data.checklist, selectedOrder: data.selectedOrder, selectedQuotationId: form.selectedQuotationId, orderItems: data.orderItems, moveOutItemIds: form.moveOutItemIds, moveInItemIds: form.moveInItemIds, createChecklist, updateChecklist, logCreate, logEdit, navigate, setSaveErrorMessage: form.setSaveErrorMessage });
 
-  return { navigate, id, isEditMode, detailQuery, ordersQuery, form, data, isCreating, isUpdating, filteredOrderItems, handleSave };
+  return { navigate, id, isEditMode, detailQuery, quotationsQuery, ordersQuery, orders, form, data, isCreating, isUpdating, filteredOrderItems, handleSave };
+};
+
+/**
+ * Get the message for data that failed to load.
+ * @param {ChecklistLogicState} logic - Logic state
+ * @returns {string | null} - Error message, or null when everything loaded
+ */
+const _getLoadError = (logic: ChecklistLogicState): string | null => {
+  const { isEditMode, id, detailQuery, quotationsQuery, ordersQuery } = logic;
+
+  if (isEditMode) {
+    return !id || detailQuery.error || (detailQuery.data && !detailQuery.data.status) ? "Unable to load item checklist." : null;
+  }
+
+  if (quotationsQuery.error) {
+    return "Unable to load quotations.";
+  }
+
+  return ordersQuery.error ? "Unable to load rental orders." : null;
 };
 
 /**
@@ -83,20 +109,9 @@ const useItemChecklistLogic = (): ChecklistLogicState => {
  */
 export const useItemChecklistCreate = (): ChecklistCreateFormState => {
   const logic = useItemChecklistLogic();
-  const { navigate, id, isEditMode, detailQuery, ordersQuery, form, data } = logic;
-  const loadError = useMemo(() => {
-    if (isEditMode && (!id || detailQuery.error || (detailQuery.data && !detailQuery.data.status))) {
-      return "Unable to load item checklist.";
-    }
-
-    if (!isEditMode && ordersQuery.error) {
-      return "Unable to load rental orders.";
-    }
-
-    return null;
-  }, [isEditMode, id, detailQuery.error, detailQuery.data, ordersQuery.error]);
-
-  const handlers = useChecklistHandlers(form, isEditMode);
+  const { navigate, isEditMode, detailQuery, quotationsQuery, ordersQuery, form, data } = logic;
+  const loadError = _getLoadError(logic);
+  const handlers = useChecklistHandlers(form, isEditMode, logic.orders);
 
   /**
    * Return to the checklist list.
@@ -106,10 +121,10 @@ export const useItemChecklistCreate = (): ChecklistCreateFormState => {
 
   return {
     orderOptions: data.orderOptions,
-    isOrdersLoading: !isEditMode && ordersQuery.isLoading,
+    isOrdersLoading: !isEditMode && (quotationsQuery.isLoading || ordersQuery.isLoading),
     isLoadingInitialData: isEditMode && detailQuery.isLoading,
     isEditMode,
-    selectedOrderId: form.selectedOrderId,
+    selectedQuotationId: data.selectedQuotationId,
     focusAt: form.focusAt,
     orderItems: data.orderItems,
     filteredOrderItems: logic.filteredOrderItems,

@@ -2,14 +2,19 @@ import type { ChangeEvent } from "react";
 import { useCallback, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+import { downloadObjectUrl } from "@/utils/file.helpers";
+
 import { MASTER_CUSTOMER_CONFIG, MASTER_CUSTOMER_ROUTE } from "./MasterCustomer.config";
 import type {
   CustomerData,
+  CustomerExport,
   CustomerListPaging,
   CustomerListParams,
   CustomerNavigation,
   MasterCustomerController,
 } from "./MasterCustomer.type";
+
+import { useExportCustomersMutation } from "@/services/master-customer.service";
 
 /**
  * Manage page, page size and search term of the customer list.
@@ -93,10 +98,37 @@ const useCustomerNavigation = (): CustomerNavigation => {
 };
 
 /**
- * Manage customer list paging, search and navigation.
+ * Export the customers matching the current search to Excel.
+ * @param {string} searchTerm - Active search term
+ * @returns {CustomerExport} - Export state and handler
+ */
+const useCustomerExport = (searchTerm: string): CustomerExport => {
+  const [exportCustomers, { isLoading: isExporting }] = useExportCustomersMutation();
+
+  /**
+   * Download the Excel file. The notification middleware reports the result.
+   * @returns {void}
+   */
+  const handleExport = useCallback((): void => {
+    void exportCustomers(searchTerm)
+      .unwrap()
+      .then((objectUrl) => downloadObjectUrl(objectUrl, MASTER_CUSTOMER_CONFIG.EXPORT_FILE_NAME))
+      .catch(() => undefined);
+  }, [exportCustomers, searchTerm]);
+
+  return { isExporting, handleExport };
+};
+
+/**
+ * Manage customer list paging, search, navigation and export.
  * @returns {MasterCustomerController} - List query params, state and handlers
  */
-export const useMasterCustomer = (): MasterCustomerController => ({
-  ...useCustomerListPaging(),
-  ...useCustomerNavigation(),
-});
+export const useMasterCustomer = (): MasterCustomerController => {
+  const paging = useCustomerListPaging();
+
+  return {
+    ...paging,
+    ...useCustomerNavigation(),
+    ...useCustomerExport(paging.queryParams.searchTerm),
+  };
+};

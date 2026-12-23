@@ -36,6 +36,8 @@ export const MOCK_REPORT_PROPS: ReportOrderProps = {
   goToPage: jest.fn(),
   changePageSize: jest.fn(),
   setSearchTerm: jest.fn(),
+  dateRange: { startDate: "", endDate: "" },
+  onDateRangeChange: jest.fn(),
   onBack: jest.fn(),
   onEditStatus: jest.fn(),
   onConfirm: jest.fn(),

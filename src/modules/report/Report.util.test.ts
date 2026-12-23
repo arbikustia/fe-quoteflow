@@ -1,6 +1,8 @@
+import dayjs from "dayjs";
+
 import { MOCK_REPORT_ORDER } from "@/fixture/report";
 
-import { buildOrderUpdateRequest, getOrderCustomerLabel, getOrderEventTitle, getOrderRowNumber, getOrderStatusClass, getOrderStatusLabel, isOrderDone, sortReportOrders } from "./Report.util";
+import { buildOrderUpdateRequest, changeReportStartDate, getOrderCustomerLabel, getOrderEventTitle, getOrderRowNumber, getOrderStatusClass, getOrderStatusLabel, isOrderDone, sortReportOrders, toReportDateRange } from "./Report.util";
 
 describe("Report.util", () => {
   it("should calculate order row number correctly", () => {
@@ -59,5 +61,18 @@ describe("Report.util", () => {
       notes: "Order note",
       status: 2,
     });
+  });
+
+  it("should convert picker values to a date range", () => {
+    expect(toReportDateRange([dayjs("2026-11-01"), dayjs("2026-11-30")])).toEqual({ startDate: "2026-11-01", endDate: "2026-11-30" });
+    expect(toReportDateRange(null)).toEqual({ startDate: "", endDate: "" });
+  });
+
+  it("should keep the end date unless it falls before the new start date", () => {
+    const range = { startDate: "2026-11-01", endDate: "2026-11-10" };
+
+    expect(changeReportStartDate(range, "2026-11-10")).toEqual({ startDate: "2026-11-10", endDate: "2026-11-10" });
+    expect(changeReportStartDate(range, "2026-11-11")).toEqual({ startDate: "2026-11-11", endDate: "" });
+    expect(changeReportStartDate(range, "")).toEqual({ startDate: "", endDate: "2026-11-10" });
   });
 });

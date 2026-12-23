@@ -9,6 +9,7 @@ import { MUTATION_MESSAGES } from "./notification.config";
 import { notificationMiddleware } from "./notification.middleware";
 
 import { invoiceService } from "@/services/invoice.service";
+import { masterCustomerService } from "@/services/master-customer.service";
 import { noteService } from "@/services/note.service";
 import { orderService } from "@/services/order.service";
 import { paymentService } from "@/services/payment.service";
@@ -56,7 +57,7 @@ describe("notificationMiddleware", () => {
   });
 
   it("should only list mutations that exist", () => {
-    const services = [invoiceService, noteService, orderService, paymentService, permissionService, quotationService, rentalChecklistService, rentalOrderService, rentalReturnService];
+    const services = [invoiceService, masterCustomerService, noteService, orderService, paymentService, permissionService, quotationService, rentalChecklistService, rentalOrderService, rentalReturnService];
     const endpointNames = services.flatMap((service) => Object.keys(service.endpoints));
 
     expect(endpointNames).toEqual(expect.arrayContaining(Object.keys(MUTATION_MESSAGES)));

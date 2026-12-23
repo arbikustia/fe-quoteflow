@@ -1,3 +1,5 @@
+import { calculatePercentAmount, calculatePpnAmount } from "@/utils/pricing.helpers";
+
 /**
  * Format an amount as Rupiah.
  * @param {number} [amount] - Amount, 0 when omitted
@@ -12,7 +14,17 @@ export const formatCurrency = (amount?: number): string => `Rp ${(amount ?? 0).t
  * @returns {string} Formatted discount amount and percentage
  */
 export const formatDiscount = (subtotal: number, discountPercent: number): string =>
-  `${formatCurrency(Math.round(subtotal * discountPercent / 100))} (${discountPercent}%)`;
+  `${formatCurrency(calculatePercentAmount(subtotal, discountPercent))} (${discountPercent}%)`;
+
+/**
+ * Format PPN as Rupiah amount and percentage.
+ * @param {number} subtotal - Transaction subtotal before discount
+ * @param {number} discountPercent - Discount percentage
+ * @param {number} ppnPercent - PPN percentage
+ * @returns {string} Formatted PPN amount and percentage
+ */
+export const formatPpn = (subtotal: number, discountPercent: number, ppnPercent: number): string =>
+  `${formatCurrency(calculatePpnAmount(subtotal, discountPercent, ppnPercent))} (${ppnPercent}%)`;
 
 /**
  * Format a date for display; empty gives a dash, invalid is returned as is.

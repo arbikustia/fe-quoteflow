@@ -124,14 +124,14 @@ const _renderOrderSelection = (props: ChecklistCreateFormState): ReactElement =>
     {props.isEditMode ? (
       <div>
         <p className="text-lg font-medium text-text-secondary">Rental Order</p>
-        <p className="mt-2 text-xl font-semibold text-text-primary">{props.orderOptions.find((option) => option.value === props.selectedOrderId)?.label ?? "Linked to this checklist"}</p>
+        <p className="mt-2 text-xl font-semibold text-text-primary">{props.orderOptions.find((option) => option.value === props.selectedQuotationId)?.label ?? "Linked to this checklist"}</p>
       </div>
     ) : (
       <Select
         id="checklist-order"
         label="Rental Order"
-        placeholder={props.isOrdersLoading ? "Loading rental orders..." : "Select customer and order number"}
-        value={props.selectedOrderId}
+        placeholder={props.isOrdersLoading ? "Loading rental orders..." : "Select customer and quotation number"}
+        value={props.selectedQuotationId}
         options={props.orderOptions}
         onChange={props.handleOrderChange}
         disabled={props.isOrdersLoading}
@@ -257,7 +257,7 @@ export const ItemChecklistCreateForm = (props: ChecklistCreateFormState): ReactE
         {props.errorMessage && <p role="alert" className="mt-3 text-lg text-danger">{props.errorMessage}</p>}
       </div>
 
-      {Boolean(props.selectedOrderId) && _renderItemsSection(props, columns)}
+      {(props.selectedQuotationId || props.orderItems.length > 0) && _renderItemsSection(props, columns)}
       {_renderActions(props)}
     </div>
   );

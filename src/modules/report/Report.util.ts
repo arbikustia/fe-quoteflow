@@ -1,5 +1,5 @@
 import { REPORT_CONFIG } from "./Report.config";
-import type { RentalOrderUpdateRequest,ReportOrderData } from "./Report.type";
+import type { RentalOrderUpdateRequest, ReportOrderData, ReportOrderDateRange, ReportOrderPickerValue } from "./Report.type";
 
 const SUCCESS_STATUS_CLASS = "bg-success-subtle text-success-strong";
 const DANGER_STATUS_CLASS = "bg-danger-subtle text-danger-strong";
@@ -84,3 +84,28 @@ export const buildOrderUpdateRequest = (order: ReportOrderData, status: number):
  * @returns {string} - Confirmation message
  */
 export const buildConfirmMessage = (orderNo: string): string => `Are you sure you want to mark order ${orderNo} as done?`;
+
+/**
+ * Convert a RangePicker value into a date range.
+ * @param {ReportOrderPickerValue} values - Picked dates, or null when cleared
+ * @returns {ReportOrderDateRange} - Selected range
+ */
+export const toReportDateRange = (values: ReportOrderPickerValue): ReportOrderDateRange => {
+  const [start, end] = values ?? [null, null];
+
+  return {
+    startDate: start?.format(REPORT_CONFIG.DATE_FORMAT) ?? "",
+    endDate: end?.format(REPORT_CONFIG.DATE_FORMAT) ?? "",
+  };
+};
+
+/**
+ * Change the start date, dropping an end date that would fall before it.
+ * @param {ReportOrderDateRange} range - Current range
+ * @param {string} startDate - New start date
+ * @returns {ReportOrderDateRange} - Updated range
+ */
+export const changeReportStartDate = (range: ReportOrderDateRange, startDate: string): ReportOrderDateRange => ({
+  startDate,
+  endDate: range.endDate < startDate ? "" : range.endDate,
+});

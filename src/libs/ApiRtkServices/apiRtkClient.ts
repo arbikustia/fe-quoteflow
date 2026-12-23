@@ -74,6 +74,7 @@ export const apiRtkClient = createApi({
     "PaymentMethod",
     "PaymentType",
     "Pic",
+    "SettingPdf",
     "User",
     "Order",
     "OrderType",

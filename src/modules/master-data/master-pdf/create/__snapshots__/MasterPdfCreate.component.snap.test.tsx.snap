@@ -1,0 +1,330 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`MasterPdfCreateComponent Snapshot Test MasterPdfCreateComponent Snapshots should render the create form 1`] = `
+<DocumentFragment>
+  <div
+    data-testid="layout"
+  >
+    <div
+      class="flex min-h-full flex-col"
+    >
+      <header
+        class="mb-6 shrink-0"
+      >
+        <div
+          class="hidden items-start justify-between gap-4 lg:flex"
+        >
+          <div
+            class="min-w-0"
+          >
+            <nav
+              aria-label="Breadcrumb"
+              class="mb-2 flex flex-wrap items-center gap-2 text-[15px] font-medium text-text-secondary"
+            >
+              <button
+                class="cursor-pointer hover:text-text-primary"
+                type="button"
+              >
+                Master
+              </button>
+              <span
+                aria-hidden="true"
+              >
+                /
+              </span>
+              <span>
+                Master PDF
+              </span>
+              <span
+                aria-hidden="true"
+              >
+                /
+              </span>
+              <span>
+                New PDF
+              </span>
+            </nav>
+            <h1
+              class="truncate text-4xl font-semibold leading-tight tracking-tight text-text-primary"
+            >
+              New PDF
+            </h1>
+            <p
+              class="mt-2 text-sm text-text-secondary"
+            >
+              Write the notes printed on quotation and invoice PDFs.
+            </p>
+          </div>
+        </div>
+        <div
+          class="flex items-center justify-between gap-3 lg:hidden px-0"
+        >
+          <div
+            class="flex items-center gap-3 min-w-0 flex-1"
+          >
+            <button
+              aria-label="Back"
+              class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-border-default bg-background-page text-text-primary transition-colors hover:bg-background-subtle focus-visible:ring-2 focus-visible:ring-focus-ring/30 "
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="h-6 w-6"
+                fill="none"
+                height="1em"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="1em"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <line
+                  x1="19"
+                  x2="5"
+                  y1="12"
+                  y2="12"
+                />
+                <polyline
+                  points="12 19 5 12 12 5"
+                />
+              </svg>
+            </button>
+            <div
+              class="min-w-0 flex-1"
+            >
+              <h1
+                class="truncate text-left text-3xl font-semibold tracking-tight text-text-primary text-4xl"
+              >
+                New PDF
+              </h1>
+              <p
+                class="mt-1 truncate text-sm text-text-secondary"
+              >
+                Write the notes printed on quotation and invoice PDFs.
+              </p>
+            </div>
+          </div>
+          <span
+            aria-hidden="true"
+            class="h-12 w-12 shrink-0"
+          />
+        </div>
+      </header>
+      <main
+        class="min-w-0 flex-1"
+      >
+        <form
+          class="flex min-h-0 flex-1 flex-col justify-between rounded-3xl border border-border-default bg-background-surface p-6 shadow-medium lg:p-8"
+          novalidate=""
+        >
+          <div
+            class="space-y-6"
+          >
+            <div>
+              <label
+                class="mb-3 block text-xl font-semibold text-text-primary lg:text-lg"
+                for="pdf-keterangan"
+              >
+                Keterangan
+              </label>
+              <div
+                id="pdf-keterangan"
+              >
+                <textarea
+                  aria-label="Keterangan"
+                  readonly=""
+                >
+                  &lt;p&gt;Lunas&lt;/p&gt;
+                </textarea>
+              </div>
+            </div>
+            <div
+              class="flex items-center justify-between gap-4 rounded-3xl border border-border-default bg-background-surface px-5 py-4"
+            >
+              <div
+                class="flex flex-col"
+              >
+                <span
+                  class="text-xl font-semibold text-text-primary lg:text-lg"
+                >
+                  Status
+                </span>
+                <span
+                  class="text-lg text-text-secondary lg:text-base"
+                >
+                  Only the active data is printed on quotation and invoice PDFs
+                </span>
+              </div>
+              <button
+                aria-checked="true"
+                aria-label="PDF status"
+                class="ant-switch css-dev-only-do-not-override-eofgey css-var-root ant-switch-checked"
+                role="switch"
+                type="button"
+              >
+                <div
+                  class="ant-switch-handle"
+                />
+                <span
+                  class="ant-switch-inner"
+                >
+                  <span
+                    class="ant-switch-inner-checked"
+                  />
+                  <span
+                    class="ant-switch-inner-unchecked"
+                  />
+                </span>
+              </button>
+            </div>
+          </div>
+          <div
+            class="mt-8 flex items-center justify-between gap-3 border-t border-border-default pt-6"
+          >
+            <button
+              class="h-14 flex-1 cursor-pointer rounded-3xl border border-border-default bg-background-surface px-6 text-lg font-semibold text-text-primary transition-colors hover:bg-background-subtle disabled:cursor-not-allowed disabled:opacity-60 sm:flex-initial sm:px-8"
+              type="button"
+            >
+              Cancel
+            </button>
+            <button
+              class="h-14 flex-1 cursor-pointer rounded-3xl bg-action-primary px-6 text-lg font-semibold tracking-wide text-text-inverse shadow-xs transition-all hover:bg-action-primary-hover disabled:cursor-not-allowed disabled:opacity-60 sm:flex-initial sm:px-8"
+              type="submit"
+            >
+              Create PDF
+            </button>
+          </div>
+        </form>
+      </main>
+    </div>
+  </div>
+</DocumentFragment>
+`;
+
+exports[`MasterPdfCreateComponent Snapshot Test MasterPdfCreateComponent Snapshots should render the loading message 1`] = `
+<DocumentFragment>
+  <div
+    data-testid="layout"
+  >
+    <div
+      class="flex min-h-full flex-col"
+    >
+      <header
+        class="mb-6 shrink-0"
+      >
+        <div
+          class="hidden items-start justify-between gap-4 lg:flex"
+        >
+          <div
+            class="min-w-0"
+          >
+            <nav
+              aria-label="Breadcrumb"
+              class="mb-2 flex flex-wrap items-center gap-2 text-[15px] font-medium text-text-secondary"
+            >
+              <button
+                class="cursor-pointer hover:text-text-primary"
+                type="button"
+              >
+                Master
+              </button>
+              <span
+                aria-hidden="true"
+              >
+                /
+              </span>
+              <span>
+                Master PDF
+              </span>
+              <span
+                aria-hidden="true"
+              >
+                /
+              </span>
+              <span>
+                Edit PDF
+              </span>
+            </nav>
+            <h1
+              class="truncate text-4xl font-semibold leading-tight tracking-tight text-text-primary"
+            >
+              Edit PDF
+            </h1>
+            <p
+              class="mt-2 text-sm text-text-secondary"
+            >
+              Update the notes printed on quotation and invoice PDFs.
+            </p>
+          </div>
+        </div>
+        <div
+          class="flex items-center justify-between gap-3 lg:hidden px-0"
+        >
+          <div
+            class="flex items-center gap-3 min-w-0 flex-1"
+          >
+            <button
+              aria-label="Back"
+              class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-border-default bg-background-page text-text-primary transition-colors hover:bg-background-subtle focus-visible:ring-2 focus-visible:ring-focus-ring/30 "
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="h-6 w-6"
+                fill="none"
+                height="1em"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="1em"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <line
+                  x1="19"
+                  x2="5"
+                  y1="12"
+                  y2="12"
+                />
+                <polyline
+                  points="12 19 5 12 12 5"
+                />
+              </svg>
+            </button>
+            <div
+              class="min-w-0 flex-1"
+            >
+              <h1
+                class="truncate text-left text-3xl font-semibold tracking-tight text-text-primary text-4xl"
+              >
+                Edit PDF
+              </h1>
+              <p
+                class="mt-1 truncate text-sm text-text-secondary"
+              >
+                Update the notes printed on quotation and invoice PDFs.
+              </p>
+            </div>
+          </div>
+          <span
+            aria-hidden="true"
+            class="h-12 w-12 shrink-0"
+          />
+        </div>
+      </header>
+      <main
+        class="min-w-0 flex-1"
+      >
+        <p
+          class="py-12 text-center text-lg text-text-secondary"
+        >
+          Loading PDF data…
+        </p>
+      </main>
+    </div>
+  </div>
+</DocumentFragment>
+`;

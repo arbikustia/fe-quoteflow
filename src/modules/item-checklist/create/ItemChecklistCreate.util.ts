@@ -3,7 +3,6 @@ import type { MouseEvent } from "react";
 import type { SelectOption } from "@/components/Select";
 
 import type { ApiChecklist } from "../ItemChecklist.type";
-import { getOrderCustomerName } from "../ItemChecklist.util";
 
 import type {
   ChecklistDataState,
@@ -12,18 +11,28 @@ import type {
   UseItemChecklistDataInput,
 } from "./ItemChecklistCreate.type";
 
+import type { ApiQuotation } from "@/modules/quotation/Quotation.type";
 import type { ApiRentalOrder } from "@/modules/report/Report.type";
 
 /**
- * Map rental orders to select options.
- * @param {ApiRentalOrder[]} orders - rental orders
- * @returns {SelectOption[]} - order select options
+ * Map quotations to select options.
+ * @param {ApiQuotation[]} quotations - quotations
+ * @returns {SelectOption[]} - quotation select options
  */
-export const getOrderOptions = (orders: ApiRentalOrder[]): SelectOption[] =>
-  orders.map((order) => ({
-    value: order.id,
-    label: `${getOrderCustomerName(order)} — ${order.order_no}`,
+export const getQuotationOptions = (quotations: ApiQuotation[]): SelectOption[] =>
+  quotations.map((quotation) => ({
+    value: quotation.id,
+    label: `${quotation.transaction.customer_name} — ${quotation.quotation_no}`,
   }));
+
+/**
+ * Find the rental order created from a quotation; checklists are saved against this order.
+ * @param {ApiRentalOrder[]} orders - rental orders
+ * @param {string} quotationId - quotation id
+ * @returns {ApiRentalOrder | undefined} - linked order, or undefined when the quotation has none yet
+ */
+export const findQuotationOrder = (orders: ApiRentalOrder[], quotationId: string): ApiRentalOrder | undefined =>
+  orders.find((order) => order.quotation_id === quotationId);
 
 /**
  * Map an existing checklist to form rows.
@@ -70,21 +79,21 @@ const _getOrderItem = (
 });
 
 /**
- * Map a rental order to form rows.
- * @param {ApiRentalOrder} [order] - rental order
+ * Map a quotation to form rows.
+ * @param {ApiQuotation} [quotation] - quotation
  * @returns {ChecklistOrderItemRow[]} - order items rows
  */
-export const getOrderItems = (order?: ApiRentalOrder): ChecklistOrderItemRow[] => {
-  if (!order) {
+export const getOrderItems = (quotation?: ApiQuotation): ChecklistOrderItemRow[] => {
+  if (!quotation) {
     return [];
   }
 
-  const transaction = order.invoice?.quotation?.transaction;
-  const picName = transaction?.pic?.name ?? "-";
-  const rows = (transaction?.rental_transaction_items ?? []).map((item, index) =>
+  const { transaction } = quotation;
+  const picName = transaction.pic?.name ?? "-";
+  const rows = (transaction.rental_transaction_items ?? []).map((item, index) =>
     _getOrderItem({ ...item, item_id: item.item_id ?? "" }, `${item.item_id ?? ""}-${index}`, picName));
 
-  (transaction?.rental_transaction_project ?? []).forEach((project, projectIndex) => {
+  (transaction.rental_transaction_project ?? []).forEach((project, projectIndex) => {
     project.items?.forEach((item, itemIndex) => {
       rows.push(_getOrderItem({ ...item, item_id: item.item_id ?? "" }, `${item.item_id ?? ""}-proj-${projectIndex}-${itemIndex}`, picName));
     });
@@ -118,15 +127,19 @@ const _getCategories = (input: UseItemChecklistDataInput): Map<string, string> =
  * @returns {ChecklistDataState} - checklist form state
  */
 export const getChecklistData = (input: UseItemChecklistDataInput): ChecklistDataState => {
-  const orders = input.ordersStatus ? input.ordersData : undefined;
-  const selectedOrder = orders?.find((order) => order.id === input.selectedOrderId);
+  const { ordersData: orders, quotationsData: quotations } = input;
   const checklist = input.detailData ?? null;
+  const selectedOrder = input.isEditMode
+    ? orders.find((order) => order.id === checklist?.order_id)
+    : findQuotationOrder(orders, input.selectedQuotationId);
+  const selectedQuotationId = input.isEditMode ? selectedOrder?.quotation_id ?? "" : input.selectedQuotationId;
   const orderItems = input.isEditMode && checklist
     ? getChecklistItems(checklist, _getCategories(input))
-    : getOrderItems(selectedOrder);
+    : getOrderItems(quotations.find((quotation) => quotation.id === selectedQuotationId));
 
   return {
-    orderOptions: orders ? getOrderOptions(orders) : [],
+    orderOptions: getQuotationOptions(quotations),
+    selectedQuotationId,
     selectedOrder,
     checklist,
     orderItems,

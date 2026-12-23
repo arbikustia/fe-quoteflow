@@ -131,8 +131,14 @@ export type CustomerNavigation = {
   handleEdit: (customer: CustomerData) => void;
 };
 
+/** Excel export state of the customer list. */
+export type CustomerExport = {
+  isExporting: boolean;
+  handleExport: () => void;
+};
+
 /** Customer list state and handlers owned by the module hook. */
-export type MasterCustomerController = CustomerListPaging & CustomerNavigation;
+export type MasterCustomerController = CustomerListPaging & CustomerNavigation & CustomerExport;
 
 /** Props of the customer mobile card. */
 export type CustomerMobileCardProps = {
@@ -145,6 +151,8 @@ export type MasterCustomerProps = CustomerListView & {
   currentPage: number;
   pageSize: number;
   successMessage?: string;
+  isExporting: boolean;
+  onExport: () => void;
   onPageChange: (page: number) => void;
   onPageSizeChange: (size: number) => void;
   onSearchChange: (event: ChangeEvent<HTMLInputElement>) => void;

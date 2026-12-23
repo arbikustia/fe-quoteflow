@@ -1,7 +1,7 @@
 import type { MutationMessages } from "./notification.type";
 
 /**
- * Result messages per mutation. Master data and mail forms show their own alerts, so they are not listed.
+ * Result messages per mutation. Master data and mail create/edit forms show their own alerts, so they are not listed.
  * `failure` is used when the API gives no reason.
  */
 export const MUTATION_MESSAGES: Partial<Record<string, MutationMessages>> = {
@@ -22,5 +22,6 @@ export const MUTATION_MESSAGES: Partial<Record<string, MutationMessages>> = {
   deleteNote: { success: "Note deleted successfully.", failure: "Unable to delete note." },
   saveUserPermission: { success: "Permission saved successfully.", failure: "Unable to save permission." },
   updateRentalOrder: { success: "Order status updated successfully.", failure: "Unable to update order status." },
+  exportCustomers: { success: "Customers exported successfully.", failure: "Unable to export customers." },
   exportRentalOrders: { success: "Order report exported successfully.", failure: "Unable to export order report." },
 };

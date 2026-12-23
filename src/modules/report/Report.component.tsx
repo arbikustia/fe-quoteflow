@@ -9,7 +9,7 @@ import { SearchFilter } from "@/components/SearchFilter";
 import type { TableColumn } from "@/components/Table";
 import Table from "@/components/Table";
 
-import { OrderMobileCard } from "./Report.helper";
+import { OrderMobileCard, ReportDateRangeFields, ReportDateRangePicker } from "./Report.helper";
 import type { ReportOrderData, ReportOrderProps } from "./Report.type";
 import { getOrderRowNumber, getOrderStatusClass, getOrderStatusLabel, isOrderDone } from "./Report.util";
 
@@ -226,13 +226,13 @@ const _renderTableSkeleton = (columns: TableColumn<ReportOrderData>[]): React.Re
 );
 
 /**
- * Render desktop search and export toolbar.
- * @param {ReportOrderProps["setSearchTerm"]} setSearchTerm - Search callback
- * @param {() => void} onExport - Export callback
- * @param {boolean} isExporting - Whether an export is running
+ * Render desktop search, date range and export toolbar.
+ * @param {ReportOrderProps} props - Component props
  * @returns {React.ReactElement} - Toolbar element
  */
-const _renderDesktopToolbar = (setSearchTerm: ReportOrderProps["setSearchTerm"], onExport: () => void, isExporting: boolean): React.ReactElement => {
+const _renderDesktopToolbar = (props: ReportOrderProps): React.ReactElement => {
+  const { setSearchTerm, dateRange, onDateRangeChange, onExport, isExporting } = props;
+
   /**
    * Handle search input change.
    * @param {React.ChangeEvent<HTMLInputElement>} event - Change event
@@ -242,7 +242,10 @@ const _renderDesktopToolbar = (setSearchTerm: ReportOrderProps["setSearchTerm"],
 
   return (
     <div className="flex items-center justify-between gap-4 border-b border-border-default py-6">
-      <SearchFilter placeholder="Search order" onChange={handleSearchChange} isRoundedFull={true} inputClassName="text-lg placeholder:text-lg" />
+      <div className="flex min-w-0 flex-wrap items-center gap-4">
+        <SearchFilter placeholder="Search order" onChange={handleSearchChange} isRoundedFull={true} inputClassName="text-lg placeholder:text-lg" />
+        <ReportDateRangePicker dateRange={dateRange} onDateRangeChange={onDateRangeChange} />
+      </div>
       <button
         type="button"
         onClick={onExport}
@@ -263,12 +266,12 @@ const _renderDesktopToolbar = (setSearchTerm: ReportOrderProps["setSearchTerm"],
  * @returns {React.ReactElement} - Desktop table element
  */
 const _renderDesktopTable = (props: ReportOrderProps): React.ReactElement => {
-  const { paginatedData, currentPage, totalPages, goToPage, pageSize, changePageSize, onEditStatus, setSearchTerm, totalCount, onExport, isExporting, isLoading } = props;
+  const { paginatedData, currentPage, totalPages, goToPage, pageSize, changePageSize, onEditStatus, totalCount, isLoading } = props;
   const columns = _getColumns(currentPage, pageSize, onEditStatus);
 
   return (
     <div className="hidden rounded-3xl border border-border-default bg-background-surface px-6 pb-6 pt-0 shadow-xs md:mt-6 md:flex md:flex-1 md:flex-col md:overflow-hidden lg:flex">
-      {_renderDesktopToolbar(setSearchTerm, onExport, isExporting)}
+      {_renderDesktopToolbar(props)}
       <div className="flex-1 overflow-auto">
         {isLoading ? (
           _renderTableSkeleton(columns)
@@ -356,11 +359,12 @@ const _renderMobileCardSkeleton = (key: number): React.ReactElement => (
  * @returns {React.ReactElement} - Mobile list element
  */
 const _renderMobileCards = (props: ReportOrderProps): React.ReactElement => {
-  const { paginatedData, currentPage, totalPages, goToPage, pageSize, changePageSize, setSearchTerm, totalCount, onEditStatus, isLoading } = props;
+  const { paginatedData, currentPage, totalPages, goToPage, pageSize, changePageSize, setSearchTerm, dateRange, onDateRangeChange, totalCount, onEditStatus, isLoading } = props;
 
   return (
     <div className="flex min-w-0 flex-col gap-4 pb-16 pt-2 lg:hidden">
       <div className="w-full">{_renderMobileSearch(setSearchTerm)}</div>
+      <ReportDateRangeFields dateRange={dateRange} onDateRangeChange={onDateRangeChange} />
       <div className="flex min-w-0 flex-col gap-4">
         {isLoading
           ? Array.from({ length: 5 }, (_value, index) => _renderMobileCardSkeleton(index))

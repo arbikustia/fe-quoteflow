@@ -95,4 +95,27 @@ describe("ItemChecklist.pdf", () => {
     expect(saveMock).toHaveBeenCalledWith("Item-Checklist-CI20261101210842.pdf");
     createPdfSpy.mockRestore();
   });
+
+  describe("_sortItemsByCategory", () => {
+    const baseItem = checklist.items[0];
+    const items = [
+      { ...baseItem, id: "a", category_name: "Baju" },
+      { ...baseItem, id: "b", category_name: "Celana" },
+      { ...baseItem, id: "c", category_name: null },
+      { ...baseItem, id: "d", category_name: "Baju" },
+      { ...baseItem, id: "e", category_name: "Celana" },
+    ];
+
+    it("should group regular items by category in first-appearance order with uncategorized last", () => {
+      const result = pdfModule._sortItemsByCategory(items, "REGULER");
+
+      expect(result.map((item) => item.id)).toEqual(["a", "d", "b", "e", "c"]);
+    });
+
+    it("should keep project items in their original order", () => {
+      const result = pdfModule._sortItemsByCategory(items, "project");
+
+      expect(result.map((item) => item.id)).toEqual(["a", "b", "c", "d", "e"]);
+    });
+  });
 });
