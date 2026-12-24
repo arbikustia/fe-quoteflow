@@ -1163,7 +1163,7 @@ const _renderServiceFee = (props: OrderCreateProps): React.ReactElement =>
  * @returns {React.ReactElement} Payment fields.
  */
 const _renderPaymentFields = (props: OrderCreateProps): React.ReactElement => (
-  <>
+  <div className="mb-4 grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-2">
     {_renderPricingField(props, {
       id: "order-ppn",
       field: "ppn",
@@ -1178,7 +1178,7 @@ const _renderPaymentFields = (props: OrderCreateProps): React.ReactElement => (
       placeholder: "Enter down payment",
       prefix: "Rp ",
     })}
-  </>
+  </div>
 );
 
 /**
@@ -1213,7 +1213,6 @@ const _renderInformationFields = (
     {_renderOrderTypeSelect(props)}
     {_isHandoverOrderType(props) && _renderHandoverFields(props)}
     {_renderVoucherSelect(props)}
-    {_renderPaymentFields(props)}
   </div>
 );
 
@@ -1523,6 +1522,7 @@ const _renderReviewPricing = (props: OrderCreateProps): React.ReactElement => {
   return (
     <div className="order-3 rounded-2xl bg-background-subtle p-5">
       {_renderPricingHeader()}
+      {_renderPaymentFields(props)}
       <div className="grid gap-3 text-xl sm:grid-cols-2 lg:grid-cols-4 lg:text-lg">
         {_renderPricingEntry(
           "Subtotal",

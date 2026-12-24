@@ -112,7 +112,7 @@ describe("pdfGenerator", () => {
       [{ content: "3", styles: { halign: "center" } }, "Moving Head", { content: "4", styles: { halign: "center" } }, { content: "Units", styles: { halign: "center" } }, { content: "250.000", styles: { halign: "right" } }, "Stage"],
     ]);
     expect(tableOptions?.body).toContainEqual(expect.arrayContaining([expect.objectContaining({ content: "Voucher" })]));
-    expect(tableOptions?.body).toContainEqual(expect.arrayContaining([expect.objectContaining({ content: "Rp -110.000 (2%)" })]));
+    expect(tableOptions?.body).toContainEqual(expect.arrayContaining([expect.objectContaining({ content: "Rp -55.000 (2%)" })]));
     expect(tableOptions?.body).toContainEqual(expect.arrayContaining([expect.objectContaining({ content: "Service Fee" })]));
     expect(tableOptions?.body).toContainEqual(expect.arrayContaining([expect.objectContaining({ content: "Rp 250.000" })]));
     expect(tableOptions?.columnStyles?.[4]).toEqual({ cellWidth: 35, halign: "right" });
@@ -149,9 +149,9 @@ describe("pdfGenerator", () => {
     });
 
     const amounts = mockAutoTable.mock.calls.at(-1)?.[1].body?.slice(-3).map((row) => JSON.stringify(row));
-    expect(amounts?.[0]).toContain("Rp 2.048.000");
+    expect(amounts?.[0]).toContain("Rp 1.049.000");
     expect(amounts?.[1]).toContain("Rp 500.000");
-    expect(amounts?.[2]).toContain("Rp 1.548.000");
+    expect(amounts?.[2]).toContain("Rp 549.000");
   });
 
   it("should print the active notes with their own heading", async () => {

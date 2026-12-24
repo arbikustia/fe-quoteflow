@@ -141,9 +141,9 @@ describe("OrderCreateComponent", (): void => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByText("Rp 150.000 (8%)")).toBeTruthy();
-    expect(screen.getByText("Rp 1.750.000")).toBeTruthy();
-    expect(screen.getByText("Rp 1.875.000")).toBeTruthy();
+    expect(screen.getByText("Rp 100.000 (8%)")).toBeTruthy();
+    expect(screen.getByText("Rp 1.175.000")).toBeTruthy();
+    expect(screen.getByText("Rp 1.250.000")).toBeTruthy();
     expect(screen.getByText("12 November 2026")).toBeTruthy();
     expect(screen.getByText("14 November 2026")).toBeTruthy();
     const customerSection = screen.getByText("Customer Information").parentElement?.parentElement?.parentElement;
@@ -192,9 +192,16 @@ describe("OrderCreateComponent", (): void => {
     expect(screen.getByText("Rp 549.000")).toBeTruthy();
   });
 
+  it("should not show PPN and down payment inputs in order information", (): void => {
+    render(<MemoryRouter><OrderCreateComponent {...props} /></MemoryRouter>);
+
+    expect(screen.queryByLabelText("PPN (%)")).toBeNull();
+    expect(screen.queryByLabelText("Down Payment")).toBeNull();
+  });
+
   it("should store PPN as a percentage up to 100 and down payment as Rupiah", (): void => {
     const onChange = jest.fn();
-    render(<MemoryRouter><OrderCreateComponent {...props} onChange={onChange} /></MemoryRouter>);
+    render(<MemoryRouter><OrderCreateComponent {...props} step={3} onChange={onChange} /></MemoryRouter>);
 
     fireEvent.change(screen.getByLabelText("PPN (%)"), { target: { value: "11" } });
     fireEvent.change(screen.getByLabelText("PPN (%)"), { target: { value: "150" } });

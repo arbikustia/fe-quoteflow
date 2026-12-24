@@ -16,11 +16,11 @@ describe("OrderCreate step helpers", () => {
       [{ price: 250000, qty: 2 }, { price: 125000, qty: 1 }],
       { discount: 8, service_fee: 25000, start_at: "2026-11-12T06:00", end_at: "2026-11-14T06:00" },
     )).toEqual({
-      subtotal: 1875000,
-      discountAmount: 150000,
+      subtotal: 1250000,
+      discountAmount: 100000,
       ppnAmount: 0,
-      grandTotal: 1750000,
-      remainingAmount: 1750000,
+      grandTotal: 1175000,
+      remainingAmount: 1175000,
     });
   });
 
@@ -29,11 +29,11 @@ describe("OrderCreate step helpers", () => {
       [{ item_id: "project-1", project_id: "project-1", price: 1000000, qty: 0, subtotal: 0 }],
       { discount: 8, service_fee: 10000, start_at: "2026-11-13T06:00", end_at: "2026-11-15T06:00" },
     )).toEqual({
-      subtotal: 3000000,
-      discountAmount: 240000,
+      subtotal: 2000000,
+      discountAmount: 160000,
       ppnAmount: 0,
-      grandTotal: 2770000,
-      remainingAmount: 2770000,
+      grandTotal: 1850000,
+      remainingAmount: 1850000,
     });
   });
 

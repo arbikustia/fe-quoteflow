@@ -39,7 +39,7 @@ const FORM = {
 const CAMERA: OrderItemOption = { id: "i1", name: "Camera", image: null, price: 100, stock: 3 };
 const PROJECT: OrderProjectOption = { id: "pr1", name: "Package", price: 500, items: [{ item_id: "i1", item_name: "Camera", qty: 2 }] };
 const OPTIONS: FormActionOptions = {
-  serviceTypes: [{ id: "s1", name: "PROJECT" }],
+  serviceTypes: [{ id: "s1", name: "PROJECT" }, { id: "s2", name: "REGULER" }, { id: "s3", name: "DRY HIRE" }],
   items: [CAMERA],
   customers: [{ id: "c1", name: "Acme", address: "Jakarta", phone_number: "0812" }],
   vouchers: [{ id: "v1", name: "Promo", discount_percent: 10 }],
@@ -108,6 +108,31 @@ describe("createFormActions", (): void => {
     expect(getForm()).toMatchObject({ voucher_id: null, discount: 0 });
   });
 
+  it("should clear only the selected rows when switching between project and regular", (): void => {
+    const { actions, getForm } = setup({ ...FORM, customer_name: "Acme", down_payment: 500 });
+
+    actions.onServiceTypeChange("s1");
+    actions.onToggleProject("pr1");
+    actions.onServiceTypeChange("s2");
+    expect(getForm()).toEqual({ ...FORM, customer_name: "Acme", down_payment: 500, service_type_id: "s2", service_type_name: "REGULER", rental_transaction_items: [] });
+
+    actions.onToggleItem("i1");
+    expect(getForm().rental_transaction_items).toEqual([expect.objectContaining({ item_id: "i1", project_id: null })]);
+
+    actions.onServiceTypeChange("s1");
+    expect(getForm().rental_transaction_items).toEqual([]);
+  });
+
+  it("should keep the selected items when switching between non-project service types", (): void => {
+    const { actions, getForm } = setup(FORM);
+
+    actions.onServiceTypeChange("s2");
+    actions.onToggleItem("i1");
+    actions.onServiceTypeChange("s3");
+
+    expect(getForm().rental_transaction_items).toHaveLength(1);
+  });
+
   it("should expose the select and handover handlers", (): void => {
     const { actions } = setup(FORM);
 
@@ -170,6 +195,17 @@ describe("submitOrder", (): void => {
     const params = buildParams({ createOrder: jest.fn().mockReturnValue(rejected) });
 
     await expect(submitOrder(params)).rejects.toThrow("Stock is not enough.");
+    expect(params.navigate).not.toHaveBeenCalled();
+  });
+
+  it("should not save the order when the down payment exceeds the grand total", async (): Promise<void> => {
+    const { form } = buildParams();
+    const params = buildParams({ form: { ...form, discount: 0, service_fee: 0, ppn: 0, down_payment: 1_000_000 } });
+
+    await submitOrder(params);
+
+    expect(params.setErrorMessage).toHaveBeenCalledWith("Down payment cannot exceed the grand total.");
+    expect(params.createOrder).not.toHaveBeenCalled();
     expect(params.navigate).not.toHaveBeenCalled();
   });
 

@@ -1,5 +1,7 @@
 import type { ReactElement, ReactNode } from "react";
 
+import { calculateGrandTotal } from "@/utils/pricing.helpers";
+
 import type {
   ApiQuotation,
   ApiQuotationCustomer,
@@ -150,6 +152,9 @@ export const renderGlobalRemarkSection = (remark: string): ReactElement =>
  */
 export const renderPricingSection = (transaction: ApiQuotationTransaction): ReactElement => {
   const downPayment = transaction.down_payment ?? 0;
+  const ppn = transaction.ppn ?? 0;
+  // The stored grand total already has the down payment deducted, so rebuild the amount before it.
+  const grandTotal = downPayment > 0 ? calculateGrandTotal(transaction.subtotal, transaction.discount, ppn, transaction.service_fee) : transaction.grand_total;
 
   return _renderSection(
     "Pricing Summary",
@@ -157,10 +162,10 @@ export const renderPricingSection = (transaction: ApiQuotationTransaction): Reac
       {_renderField("Subtotal", formatCurrency(transaction.subtotal))}
       {_renderField("Service Fee", formatCurrency(transaction.service_fee))}
       {_renderField("Discount", formatDiscount(transaction.subtotal, transaction.discount))}
-      {_renderField("PPN", formatPpn(transaction.subtotal, transaction.discount, transaction.ppn ?? 0))}
-      {_renderField("Grand Total", formatCurrency(transaction.grand_total))}
+      {_renderField("PPN", formatPpn(transaction.subtotal, transaction.discount, ppn))}
+      {_renderField("Grand Total", formatCurrency(grandTotal))}
       {downPayment > 0 && _renderField("Down Payment", formatCurrency(downPayment))}
-      {downPayment > 0 && _renderField("Remaining After Down Payment", formatCurrency(transaction.grand_total - downPayment))}
+      {downPayment > 0 && _renderField("Remaining After Down Payment", formatCurrency(grandTotal - downPayment))}
     </dl>,
   );
 };

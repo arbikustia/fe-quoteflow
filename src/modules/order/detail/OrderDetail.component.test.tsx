@@ -49,6 +49,19 @@ describe('OrderDetailComponent', () => {
     expect(screen.getAllByRole('button', { name: 'Edit' }).length).toBeGreaterThan(0);
   });
 
+  it('should deduct the down payment only once from the grand total', () => {
+    // The API grand total is already 1.548.000 after the 500.000 down payment.
+    const paidOrder = { ...order, subtotal: 2_000_000, discount: 10, ppn: 11, service_fee: 50_000, down_payment: 500_000, grand_total: 1_548_000 };
+    render(
+      <MemoryRouter>
+        <OrderDetailComponent order={paidOrder} projects={[]} isLoading={false} errorMessage={null} onNavigateBack={jest.fn()} />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText('Grand total').parentElement).toHaveTextContent('2.048.000');
+    expect(screen.getByText('Remaining after down payment').parentElement).toHaveTextContent('1.548.000');
+  });
+
   it('should not render edit button when onEdit is not provided', () => {
     render(
       <MemoryRouter>
