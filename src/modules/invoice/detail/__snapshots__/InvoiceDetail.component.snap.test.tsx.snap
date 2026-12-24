@@ -688,7 +688,7 @@ exports[`InvoiceDetailComponent snapshot InvoiceDetailComponent Snapshots should
             class="w-full space-y-4 pb-32 sm:space-y-4 lg:pb-8"
           >
             <section
-              class="min-w-0 rounded-3xl border border-border-strong bg-accent-50 p-5 shadow-small sm:p-6"
+              class="min-w-0 rounded-3xl border border-border-strong bg-accent-50 p-5 shadow-small sm:p-6 dark:bg-accent-950/40 dark:[&_dt]:text-text-secondary"
             >
               <div
                 class="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4"
@@ -697,7 +697,7 @@ exports[`InvoiceDetailComponent snapshot InvoiceDetailComponent Snapshots should
                   class="min-w-0"
                 >
                   <p
-                    class="text-lg font-semibold uppercase tracking-widest text-text-tertiary"
+                    class="text-lg font-semibold uppercase tracking-widest text-text-tertiary dark:text-text-secondary"
                   >
                     Invoice
                   </p>
