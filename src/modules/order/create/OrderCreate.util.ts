@@ -1,4 +1,5 @@
-import { calculatePercentAmount, calculatePpnAmount } from "@/utils/pricing.helpers";
+import { calculateRentalDays } from "@/utils/date.helpers";
+import { calculateGrandTotal, calculatePercentAmount, calculatePpnAmount } from "@/utils/pricing.helpers";
 
 import type { ApiQuotation } from "../../quotation/Quotation.type";
 import type { ApiRentalTransactionDetail, OrderCreatePayload, OrderItemPayload, ProjectOrderItemPayload, RentalHandoverPayload } from "../Order.type";
@@ -84,21 +85,6 @@ export const hasItemQtyWithinStock = (
   });
 
 /**
- * Count the inclusive rental days between two dates.
- * @param {string} [startAt] - Event start date
- * @param {string} [endAt] - Event end date
- * @returns {number} - Number of inclusive rental days
- */
-export const calculateRentalDays = (startAt?: string, endAt?: string): number => {
-  const startDate = startAt ? Date.parse(startAt.slice(0, 10)) : NaN;
-  const endDate = endAt ? Date.parse(endAt.slice(0, 10)) : NaN;
-
-  return !isNaN(startDate) && !isNaN(endDate)
-    ? Math.max(1, Math.round((endDate - startDate) / 86_400_000) + 1)
-    : 1;
-};
-
-/**
  * Calculate order totals. The grand total includes PPN; the down payment only reduces the remaining amount.
  * @param {ReadonlyArray<OrderTotalsItem>} items - Order item rows
  * @param {OrderPricing} pricing - Discount and PPN percentages, service fee, down payment and event dates
@@ -123,7 +109,7 @@ export const calculateOrderTotals = (
   const subtotal = dailySubtotal * totalDays;
   const discountAmount = calculatePercentAmount(subtotal, discountPercent);
   const ppnAmount = calculatePpnAmount(subtotal, discountPercent, ppnPercent);
-  const grandTotal = subtotal - discountAmount + ppnAmount + serviceFee;
+  const grandTotal = calculateGrandTotal(subtotal, discountPercent, ppnPercent, serviceFee);
 
   return {
     subtotal,
@@ -215,7 +201,7 @@ const _buildRentalHandover = (form: OrderCreateFormState, orderType: OrderTypeOp
 });
 
 /**
- * Build order payload.
+ * Build order payload. `grand_total` is sent after the down payment is deducted.
  * @param {OrderCreateFormState} form - Current form.
  * @param {OrderItemPayload[]} items - Selected items.
  * @param {OrderTypeOption[]} orderTypes - Order type options.
@@ -243,7 +229,7 @@ export const buildOrderPayload = (form: OrderCreateFormState, items: OrderItemPa
     ppn: form.ppn,
     down_payment: form.down_payment,
     remarks: form.remarks,
-    grand_total: totals.grandTotal,
+    grand_total: totals.remainingAmount,
     status: 1,
     rental_transaction_items: items,
     ...(selectedOrderType?.is_handover ? { rental_handover: _buildRentalHandover(form, selectedOrderType) } : {}),
@@ -363,6 +349,21 @@ export const buildEditForm = (order: ApiRentalTransactionDetail): OrderCreateFor
 });
 
 /**
+ * Validate the pricing entered on the review step before submitting.
+ * @param {OrderCreateFormState} form - Current form.
+ * @returns {OrderStepValidation} Validation result for the pricing.
+ */
+export const validateOrderPricing = (form: OrderCreateFormState): OrderStepValidation => {
+  const items = form.rental_transaction_items.filter((item) => item.item_id);
+
+  if (calculateOrderTotals(items, form).remainingAmount < 0) {
+    return { isValid: false, section: "pricing", message: "Down payment cannot exceed the grand total." };
+  }
+
+  return { isValid: true };
+};
+
+/**
  * Validate the current order step.
  * @param {number} step - Current step.
  * @param {OrderCreateFormState} form - Current form.
@@ -382,10 +383,6 @@ export const validateOrderStep = (step: number, form: OrderCreateFormState, opti
 
   if (step === 2 && !hasItemQtyWithinStock(form.rental_transaction_items, options.items)) {
     return { isValid: false, section: "items", message: "Item quantity cannot exceed available stock." };
-  }
-
-  if (step === 2 && calculateOrderTotals(form.rental_transaction_items.filter((item) => item.item_id), form).remainingAmount < 0) {
-    return { isValid: false, section: "pricing", message: "Down payment cannot exceed the grand total." };
   }
 
   return { isValid: true };

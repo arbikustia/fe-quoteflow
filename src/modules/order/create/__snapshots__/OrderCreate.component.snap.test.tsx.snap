@@ -687,44 +687,6 @@ exports[`OrderCreateComponent Snapshots Should Render OrderCreateComponent 1`] =
                     </div>
                   </div>
                 </div>
-                <div
-                  class="mb-4 !mb-0 [&_.ant-input]:!h-16 lg:[&_.ant-input]:!h-14 [&_.ant-input]:!rounded-2xl [&_.ant-input]:!border-2 [&_.ant-input]:!border-border-strong [&_.ant-input]:!px-4 [&_.ant-input]:!text-xl lg:[&_.ant-input]:!text-lg [&_.ant-input]:!font-normal [&_.ant-input]:placeholder:!text-xl lg:[&_.ant-input]:placeholder:!text-lg [&_.ant-input]:placeholder:!font-normal [&_label]:!text-lg lg:[&_label]:!text-lg [&_label]:!font-normal [&_label]:!normal-case [&_label]:!text-text-primary"
-                >
-                  <label
-                    class="mb-1.5 block text-sm font-semibold text-text-secondary"
-                    for="order-ppn"
-                  >
-                    PPN (%)
-                  </label>
-                  <input
-                    aria-invalid="false"
-                    class="ant-input ant-input-lg css-dev-only-do-not-override-eofgey ant-input-outlined h-14 w-full !rounded-2xl css-var-root ant-input-css-var"
-                    id="order-ppn"
-                    inputmode="numeric"
-                    placeholder="Enter PPN percentage"
-                    type="text"
-                    value=""
-                  />
-                </div>
-                <div
-                  class="mb-4 !mb-0 [&_.ant-input]:!h-16 lg:[&_.ant-input]:!h-14 [&_.ant-input]:!rounded-2xl [&_.ant-input]:!border-2 [&_.ant-input]:!border-border-strong [&_.ant-input]:!px-4 [&_.ant-input]:!text-xl lg:[&_.ant-input]:!text-lg [&_.ant-input]:!font-normal [&_.ant-input]:placeholder:!text-xl lg:[&_.ant-input]:placeholder:!text-lg [&_.ant-input]:placeholder:!font-normal [&_label]:!text-lg lg:[&_label]:!text-lg [&_label]:!font-normal [&_label]:!normal-case [&_label]:!text-text-primary"
-                >
-                  <label
-                    class="mb-1.5 block text-sm font-semibold text-text-secondary"
-                    for="order-down-payment"
-                  >
-                    Down Payment
-                  </label>
-                  <input
-                    aria-invalid="false"
-                    class="ant-input ant-input-lg css-dev-only-do-not-override-eofgey ant-input-outlined h-14 w-full !rounded-2xl css-var-root ant-input-css-var"
-                    id="order-down-payment"
-                    inputmode="numeric"
-                    placeholder="Enter down payment"
-                    type="text"
-                    value=""
-                  />
-                </div>
               </div>
               <label
                 class="block space-y-2"

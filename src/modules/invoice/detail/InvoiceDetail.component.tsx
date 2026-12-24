@@ -28,10 +28,10 @@ import { formatDate, getInvoiceStatusLabel, getQuotationStatusLabel, getStatusBa
  * @returns {ReactElement} Invoice overview
  */
 const _renderInvoiceOverview = (invoice: ApiInvoice): ReactElement => (
-  <section className="min-w-0 rounded-3xl border border-border-strong bg-accent-50 p-5 shadow-small sm:p-6">
+  <section className="min-w-0 rounded-3xl border border-border-strong bg-accent-50 p-5 shadow-small sm:p-6 dark:bg-accent-950/40 dark:[&_dt]:text-text-secondary">
     <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
       <div className="min-w-0">
-        <p className="text-lg font-semibold uppercase tracking-widest text-text-tertiary">Invoice</p>
+        <p className="text-lg font-semibold uppercase tracking-widest text-text-tertiary dark:text-text-secondary">Invoice</p>
         <div className="mt-1 flex flex-wrap items-center gap-3">
           <h2 className="break-all text-2xl font-bold tracking-tight text-text-primary sm:break-words lg:text-3xl">{invoice.invoice_no}</h2>
           <span className="inline-flex w-fit rounded-full bg-action-primary-subtle px-3.5 py-1 text-lg font-bold uppercase tracking-wide text-action-primary">

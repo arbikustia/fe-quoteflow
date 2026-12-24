@@ -83,6 +83,21 @@ describe("PaymentDetailComponent", () => {
     expect(screen.getAllByText("Lunas").length).toBeGreaterThan(0);
   });
 
+  it("should render the down payment card without a payment date", () => {
+    const downPayment = { id: "down-payment", payment_method_id: "", payment_method_name: "Down Payment", amount: 500000, paid_at: "", notes: "Entered when the order was created" };
+    render(
+      <MemoryRouter>
+        <PaymentDetailComponent {...createProps()} paymentEntries={[downPayment, ...ENTRIES]} />
+      </MemoryRouter>,
+    );
+
+    const cards = screen.getAllByRole("listitem");
+
+    expect(screen.getByText("Payment History (2)")).toBeInTheDocument();
+    expect(cards[0]).toHaveTextContent(/^Down PaymentRp\s?500\.000Entered when the order was created$/);
+    expect(cards[1]).toHaveTextContent("BCA");
+  });
+
   it("should render loading skeleton when isLoading is true", () => {
     const props = { ...createProps(null), isLoading: true };
     render(

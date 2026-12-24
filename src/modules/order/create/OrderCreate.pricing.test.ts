@@ -1,12 +1,12 @@
 import type { ApiRentalTransactionDetail, OrderItemPayload } from "../Order.type";
 
 import type { OrderCreateFormState, OrderOptionsState } from "./OrderCreate.type";
-import { buildEditForm, buildOrderPayload, calculateOrderTotals, validateOrderStep } from "./OrderCreate.util";
+import { buildEditForm, buildOrderPayload, calculateOrderTotals, validateOrderPricing, validateOrderStep } from "./OrderCreate.util";
 
 const ITEM: OrderItemPayload = { item_id: "item-1", project_id: null, item_name: "Camera", qty: 1, price: 1_000_000, subtotal: 1_000_000, remark: "" };
 const ORDER = {
   start_at: "2026-11-12 06:00:00",
-  end_at: "2026-11-13 06:00:00",
+  end_at: "2026-11-14 06:00:00",
   discount: 10,
   service_fee: 50_000,
   ppn: 11,
@@ -27,8 +27,8 @@ describe("OrderCreate pricing", (): void => {
     });
   });
 
-  it("should send PPN percentage, down payment, and a grand total before down payment", (): void => {
-    expect(buildOrderPayload(FORM, [ITEM], [])).toMatchObject({ subtotal: 2_000_000, ppn: 11, down_payment: 500_000, grand_total: 2_048_000 });
+  it("should send PPN percentage, down payment, and a grand total after down payment", (): void => {
+    expect(buildOrderPayload(FORM, [ITEM], [])).toMatchObject({ subtotal: 2_000_000, ppn: 11, down_payment: 500_000, grand_total: 1_548_000 });
   });
 
   it("should default PPN and down payment to zero for older orders", (): void => {
@@ -36,7 +36,11 @@ describe("OrderCreate pricing", (): void => {
   });
 
   it("should reject a down payment above the grand total", (): void => {
-    expect(validateOrderStep(2, { ...FORM, down_payment: 2_048_000 }, OPTIONS)).toEqual({ isValid: true });
-    expect(validateOrderStep(2, { ...FORM, down_payment: 2_048_001 }, OPTIONS)).toEqual({ isValid: false, section: "pricing", message: "Down payment cannot exceed the grand total." });
+    expect(validateOrderPricing({ ...FORM, down_payment: 2_048_000 })).toEqual({ isValid: true });
+    expect(validateOrderPricing({ ...FORM, down_payment: 2_048_001 })).toEqual({ isValid: false, section: "pricing", message: "Down payment cannot exceed the grand total." });
+  });
+
+  it("should not block the items step on a down payment that is edited in review", (): void => {
+    expect(validateOrderStep(2, { ...FORM, down_payment: 2_048_001 }, OPTIONS)).toEqual({ isValid: true });
   });
 });

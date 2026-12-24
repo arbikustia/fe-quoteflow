@@ -15,7 +15,7 @@ exports[`ItemChecklistCreateForm snapshot ItemChecklistCreateForm Snapshots shou
           <p
             class="text-lg font-medium text-text-secondary"
           >
-            Rental Order
+            Quotation Number
           </p>
           <p
             class="mt-2 text-xl font-semibold text-text-primary"
@@ -595,7 +595,7 @@ exports[`ItemChecklistCreateForm snapshot ItemChecklistCreateForm Snapshots shou
             class="mb-1.5 block text-sm font-semibold text-text-secondary !text-lg font-normal text-text-primary"
             for="checklist-order"
           >
-            Rental Order
+            Quotation Number
             <span
               aria-hidden="true"
               class="ml-1 text-danger"
@@ -617,7 +617,7 @@ exports[`ItemChecklistCreateForm snapshot ItemChecklistCreateForm Snapshots shou
                 aria-expanded="false"
                 aria-haspopup="listbox"
                 aria-invalid="false"
-                aria-label="Rental Order"
+                aria-label="Quotation Number"
                 aria-required="true"
                 autocomplete="new-password"
                 class="ant-select-input"
@@ -1224,7 +1224,7 @@ exports[`ItemChecklistCreateForm snapshot ItemChecklistCreateForm Snapshots shou
             class="mb-1.5 block text-sm font-semibold text-text-secondary !text-lg font-normal text-text-primary"
             for="checklist-order"
           >
-            Rental Order
+            Quotation Number
             <span
               aria-hidden="true"
               class="ml-1 text-danger"
@@ -1249,7 +1249,7 @@ exports[`ItemChecklistCreateForm snapshot ItemChecklistCreateForm Snapshots shou
                 aria-expanded="false"
                 aria-haspopup="listbox"
                 aria-invalid="false"
-                aria-label="Rental Order"
+                aria-label="Quotation Number"
                 aria-required="true"
                 autocomplete="new-password"
                 class="ant-select-input"

@@ -9,7 +9,7 @@ import type { OrderCreatePayload, OrderCreateResponse, OrderItemPayload } from "
 
 import { EMPTY_ITEM } from "./OrderCreate.config";
 import type { ActionResult, FieldActions, FormActionOptions, FormFieldValue, FormSetter, ItemActions, OptionActions, OrderCreateFormState, OrderItemField, OrderItemFieldValue, OrderItemOption, OrderProjectOption, SubmitOrderParams, VoucherSelection } from "./OrderCreate.type";
-import { buildOrderPayload, buildProjectItems, clampQtyToStock, isProjectServiceType } from "./OrderCreate.util";
+import { buildOrderPayload, buildProjectItems, clampQtyToStock, isProjectServiceType, validateOrderPricing } from "./OrderCreate.util";
 
 /**
  * Update a row with the selected item option.
@@ -128,14 +128,17 @@ const _toggleProject = (form: OrderCreateFormState, projectId: string, projects:
 };
 
 /**
- * Reset item rows when the service type changes.
- * @param {OrderItemPayload[]} items - Current item rows.
+ * Set the service type. Selected rows are cleared when switching between PROJECT and other types, since their rows are incompatible.
+ * @param {OrderCreateFormState} form - Current form.
+ * @param {string} serviceTypeId - Selected service type ID.
  * @param {string} serviceTypeName - Selected service type name.
- * @returns {OrderItemPayload[]} Empty rows for PROJECT, otherwise rows without project links.
+ * @returns {OrderCreateFormState} Updated form.
  */
-const _resetItemsForServiceType = (items: OrderItemPayload[], serviceTypeName: string): OrderItemPayload[] => (
-  serviceTypeName.trim().toUpperCase() === "PROJECT" ? [] : items.map((item) => ({ ...item, project_id: null }))
-);
+const _changeServiceType = (form: OrderCreateFormState, serviceTypeId: string, serviceTypeName: string): OrderCreateFormState => {
+  const nextForm = { ...form, service_type_id: serviceTypeId, service_type_name: serviceTypeName };
+
+  return isProjectServiceType(form) === isProjectServiceType(nextForm) ? nextForm : { ...nextForm, rental_transaction_items: [] };
+};
 
 /**
  * Create handlers for plain form fields and item rows.
@@ -220,7 +223,7 @@ const _createOptionActions = (setForm: FormSetter, options: FormActionOptions): 
   const onServiceTypeChange = (serviceTypeId: string): void => {
     const serviceTypeName = options.serviceTypes.find((option) => option.id === serviceTypeId)?.name ?? "";
 
-    setForm((previous) => ({ ...previous, service_type_id: serviceTypeId, service_type_name: serviceTypeName, rental_transaction_items: _resetItemsForServiceType(previous.rental_transaction_items, serviceTypeName) }));
+    setForm((previous) => _changeServiceType(previous, serviceTypeId, serviceTypeName));
   };
 
   return { onCustomerChange, onVoucherChange, onServiceTypeChange };
@@ -391,6 +394,15 @@ const _logOrderActivity = async (params: SubmitOrderParams, eventName: string): 
  */
 export const submitOrder = async (params: SubmitOrderParams): Promise<void> => {
   const { form, orderTypes } = params;
+  const pricingValidation = validateOrderPricing(form);
+
+  if (!pricingValidation.isValid) {
+    params.setErrorMessage(pricingValidation.message);
+    notify("error", pricingValidation.message);
+
+    return;
+  }
+
   const items = form.rental_transaction_items.filter((item) => item.item_id);
   const payloadItems = isProjectServiceType(form) ? items.filter((item) => item.item_id === item.project_id) : items;
   const payload = buildOrderPayload(form, payloadItems, orderTypes);

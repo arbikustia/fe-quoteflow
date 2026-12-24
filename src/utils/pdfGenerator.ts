@@ -5,6 +5,7 @@ import { notify } from "@/components/Notification";
 
 import { loadActivePdfNotes } from "@/services/master-pdf.service";
 
+import { calculateRentalDays } from "./date.helpers";
 import { drawPdfNotes, ensurePdfSpace } from "./pdfNotes";
 import { calculatePercentAmount, calculatePpnAmount } from "./pricing.helpers";
 import FrameImage from "../assets/frame-pdf.png";
@@ -319,9 +320,7 @@ const _generateQuoteBlob = async (quote: QuoteData, options?: PdfOptions): Promi
     });
   }
 
-  const startT = Date.parse(quote.startDate.slice(0, 10));
-  const endT = Date.parse(quote.endDate.slice(0, 10));
-  const days = Math.max(1, Math.round((endT - startT) / 86_400_000) + 1);
+  const days = calculateRentalDays(quote.startDate, quote.endDate);
   const subTotal2 = subTotal1 * days;
   const discountPercent = quote.discount || 0;
   const discountAmount = calculatePercentAmount(subTotal2, discountPercent);

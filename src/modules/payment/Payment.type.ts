@@ -35,6 +35,7 @@ export type ApiPaymentSummary = {
   grand_total: number;
   total_paid: number;
   remaining_amount: number;
+  down_payment?: number | null;
   status: string;
   payments: ApiPaymentSummaryPayment[];
 };

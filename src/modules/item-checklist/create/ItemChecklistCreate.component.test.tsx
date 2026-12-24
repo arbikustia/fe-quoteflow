@@ -79,7 +79,7 @@ const mockSelectedFormProps: ChecklistCreateFormState = {
 describe("ItemChecklistCreateForm", () => {
   it("should render rental order select and master role actions when unselected", () => {
     render(<MemoryRouter><ItemChecklistCreateForm {...mockEmptyFormProps} /></MemoryRouter>);
-    expect(screen.getByLabelText("Rental Order")).not.toBeNull();
+    expect(screen.getByLabelText("Quotation Number")).not.toBeNull();
     expect(screen.getByLabelText("Focus At")).not.toBeNull();
     expect(screen.queryByText("Order Items")).toBeNull();
     expect(screen.getByRole("button", { name: "Cancel" }).className).toContain("h-14");
@@ -111,7 +111,7 @@ describe("ItemChecklistCreateForm", () => {
   it("should display edit state with scan-only disabled move checkboxes", () => {
     render(<MemoryRouter><ItemChecklistCreateForm {...mockSelectedFormProps} isEditMode={true} moveInItemIds={["itm-2-0"]} /></MemoryRouter>);
     expect(screen.getByRole("button", { name: "Update Checklist" })).not.toBeNull();
-    expect(screen.queryByRole("combobox", { name: "Rental Order" })).toBeNull();
+    expect(screen.queryByRole("combobox", { name: "Quotation Number" })).toBeNull();
     expect(screen.getAllByRole("checkbox", { name: "Move out Speaker Active" })).toHaveLength(2);
     expect(screen.getAllByRole("checkbox", { name: "Move in Microphone Wireless" })).toHaveLength(2);
     screen.getAllByRole("checkbox", { name: "Move out Speaker Active" }).forEach((checkbox) => expect((checkbox as HTMLInputElement).checked).toBe(true));

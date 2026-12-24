@@ -21,8 +21,8 @@ import type { DeliveryOrderDetailState } from "../DeliveryOrder.type";
  * @returns {ReactElement} - Overview section
  */
 const _renderOverview = (invoice: ApiInvoice): ReactElement => (
-  <section className="min-w-0 rounded-3xl border border-border-strong bg-accent-50 p-5 shadow-small sm:p-6">
-    <p className="text-lg font-semibold uppercase tracking-widest text-text-tertiary">Delivery Order</p>
+  <section className="min-w-0 rounded-3xl border border-border-strong bg-accent-50 p-5 shadow-small sm:p-6 dark:bg-accent-950/40 dark:[&_dt]:text-text-secondary">
+    <p className="text-lg font-semibold uppercase tracking-widest text-text-tertiary dark:text-text-secondary">Delivery Order</p>
     <div className="mt-1 flex flex-wrap items-center gap-3">
       <h2 className="break-all text-2xl font-bold tracking-tight text-text-primary sm:break-words lg:text-3xl">{invoice.invoice_no}</h2>
       <span className="inline-flex w-fit rounded-full bg-action-primary-subtle px-3.5 py-1 text-lg font-bold uppercase tracking-wide text-action-primary">
