@@ -43,9 +43,9 @@ const approveDocument = async (page: Page, path: string): Promise<void> => {
   await expect(page).toHaveURL('/document/invoice');
 };
 
-/** Pick the rental order of this run. */
+/** Pick the rental order of this run: "Quotation Number" on checklists, "Rental Order" on returns. */
 const selectRentalOrder = async (page: Page): Promise<void> => {
-  await page.getByRole('combobox', { name: 'Rental Order' }).click();
+  await page.getByRole('combobox', { name: /^(Quotation Number|Rental Order)/ }).click();
   await page.locator('.ant-select-dropdown:visible .ant-select-item-option', { hasText: CUSTOMER_NAME }).first().click();
   await expect(page.getByRole('heading', { name: ITEM_NAME })).toBeVisible();
 };
@@ -88,7 +88,7 @@ test.describe('Rental flow on mobile', () => {
     await selectOption(page, 'payment-invoice', invoiceNo);
     await selectOption(page, 'payment-method', `Transfer Bank ${RUN_ID}`);
     await selectOption(page, 'payment-status-select', 'Pelunasan');
-    await page.locator('#payment-amount').fill('300000');
+    await page.locator('#payment-amount').fill('150000');
     await page.locator('#payment-paid-at').click();
     await page.locator('.ant-picker-dropdown:visible .ant-picker-cell-today').click();
     await page.getByRole('button', { name: 'Create Payment', exact: true }).click();

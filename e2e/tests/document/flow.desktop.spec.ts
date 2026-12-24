@@ -99,7 +99,7 @@ test.describe('Document flow through the desktop UI', () => {
     const invoiceNo = await getInvoiceNo(page);
 
     await createPayment(page, invoiceNo, 'DP', DOWN_PAYMENT);
-    await expect(await findRow(page, '/document/payment', invoiceNo)).toContainText('Rp 200.000');
+    await expect(await findRow(page, '/document/payment', invoiceNo)).toContainText('Rp 50.000');
     // A payment must not revoke the approval: only approved invoices can be paid.
     await expect(await findRow(page, '/document/invoice', EVENT_NAME)).toContainText('Approved');
   });
@@ -107,7 +107,7 @@ test.describe('Document flow through the desktop UI', () => {
   test('should settle the invoice', async ({ page }) => {
     const invoiceNo = await getInvoiceNo(page);
 
-    await createPayment(page, invoiceNo, 'Pelunasan', 200_000);
+    await createPayment(page, invoiceNo, 'Pelunasan', 50_000);
     await expect(await findRow(page, '/document/payment', invoiceNo)).toContainText('Lunas');
     await expect(await findRow(page, '/document/invoice', EVENT_NAME)).toContainText(/(?<!Belum )Lunas/);
   });
