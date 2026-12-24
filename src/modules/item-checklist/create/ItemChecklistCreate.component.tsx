@@ -123,13 +123,13 @@ const _renderOrderSelection = (props: ChecklistCreateFormState): ReactElement =>
   <div className="grid gap-4 md:grid-cols-2">
     {props.isEditMode ? (
       <div>
-        <p className="text-lg font-medium text-text-secondary">Rental Order</p>
+        <p className="text-lg font-medium text-text-secondary">Quotation Number</p>
         <p className="mt-2 text-xl font-semibold text-text-primary">{props.orderOptions.find((option) => option.value === props.selectedQuotationId)?.label ?? "Linked to this checklist"}</p>
       </div>
     ) : (
       <Select
         id="checklist-order"
-        label="Rental Order"
+        label="Quotation Number"
         placeholder={props.isOrdersLoading ? "Loading rental orders..." : "Select customer and quotation number"}
         value={props.selectedQuotationId}
         options={props.orderOptions}
