@@ -112,7 +112,7 @@ const _renderHistoryEntries = (entries: ApiPaymentSummaryPayment[]): ReactElemen
             <span className="text-lg font-semibold tabular-nums text-text-primary">{formatCurrency(entry.amount)}</span>
           </div>
           <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-lg text-text-secondary">
-            <span>{formatDate(entry.paid_at)}</span>
+            {entry.paid_at && <span>{formatDate(entry.paid_at)}</span>}
             {entry.notes && <span className="break-words">{entry.notes}</span>}
           </div>
         </li>

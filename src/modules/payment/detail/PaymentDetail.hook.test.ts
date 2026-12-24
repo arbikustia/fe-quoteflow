@@ -47,6 +47,17 @@ describe("usePaymentDetail", (): void => {
     expect(result.current.errorMessage).toBeNull();
   });
 
+  it("should list the order down payment first and keep the method name of the recorded payment", (): void => {
+    mockQueries({ data: { status: true, data: { invoice_no: "INV-1", down_payment: 500000, payments: [{ id: "p1", payment_method_name: "BCA" }] } }, error: undefined, isLoading: false });
+    const { result } = renderHook(() => usePaymentDetail());
+
+    expect(result.current.paymentEntries).toEqual([
+      expect.objectContaining({ payment_method_name: "Down Payment", amount: 500000 }),
+      expect.objectContaining({ id: "p1" }),
+    ]);
+    expect(result.current.methodName).toBe("BCA");
+  });
+
   it("should fall back to route state, in both state shapes", (): void => {
     mockQueries({ data: undefined, error: undefined, isLoading: false });
     jest.mocked(Router.useLocation).mockReturnValue({ state: routePayment } as never);

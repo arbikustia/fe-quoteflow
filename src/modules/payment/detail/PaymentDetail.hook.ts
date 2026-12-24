@@ -1,6 +1,7 @@
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 
 import type { PaymentData, PaymentDetailNavigation, PaymentDetailRouteState, PaymentDetailState } from "../Payment.type";
+import { buildPaymentEntries } from "../Payment.util";
 
 import {
   mapPaymentSummary,
@@ -59,7 +60,7 @@ export const usePaymentDetail = (): PaymentDetailState => {
   const summary = data?.status ? data.data : null;
   const apiPayment = summary ? mapPaymentSummary(summary) : null;
   const payment = apiPayment ?? initialPayment;
-  const paymentEntries = summary?.payments ?? [];
+  const paymentEntries = summary ? buildPaymentEntries(summary) : [];
 
   const linkedInvoice = invoiceQuery.data?.status && payment
     ? invoiceQuery.data.data.find((item) => item.id === payment.invoiceId || item.invoice_no === payment.invoiceNo)
@@ -77,7 +78,7 @@ export const usePaymentDetail = (): PaymentDetailState => {
     payment,
     paymentEntries,
     linkedInvoice,
-    methodName: paymentEntries[0]?.payment_method_name ?? payment?.paymentMethodId,
+    methodName: summary?.payments?.[0]?.payment_method_name ?? payment?.paymentMethodId,
     isLoading: isLoading && !payment,
     errorMessage,
     goBack: navigation.goBack,
