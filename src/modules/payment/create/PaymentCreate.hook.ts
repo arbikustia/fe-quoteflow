@@ -8,7 +8,7 @@ import { notify } from "@/components/Notification";
 
 import type { PaymentAmountLimit, PaymentCreateFormState, PaymentCreatePayload, PaymentData, PaymentFormFields, PaymentInvoiceSelection, PaymentSubmitState } from "../Payment.type";
 
-import { formatPaymentPaidAt, getInvoiceGrandTotal, getInvoiceRemainingAmount, getPaymentAmountLimit, validateRequiredPaymentFields } from "./PaymentCreate.util";
+import { formatPaymentPaidAt, getInvoiceDownPayment, getInvoiceGrandTotal, getInvoiceRemainingAmount, getPaymentAmountLimit, validateRequiredPaymentFields } from "./PaymentCreate.util";
 
 import { useCreatePaymentMutation, useGetAllInvoicesQuery, useGetAllPaymentMethodsQuery, useGetPaymentsQuery, useUpdatePaymentMutation } from "@/services/payment.service";
 
@@ -97,6 +97,7 @@ const usePaymentSubmit = (id?: string): PaymentSubmitState => {
  * Load invoice options and resolve the selected invoice with its grand total and amount limit.
  * The limit is the invoice remaining amount (payment summary `data[0].remaining_amount`) in create mode,
  * falling back to the grand total when no summary is available.
+ * The returned grand total is before down payment; the remaining amount is null in edit mode, while loading and on error.
  * @param {string} invoiceId - Selected invoice ID
  * @param {boolean} isEditMode - Edit mode flag (remaining amount already includes the edited payment)
  * @returns {PaymentInvoiceSelection} Invoice selection state
@@ -110,10 +111,14 @@ const useInvoiceSelection = (invoiceId: string, isEditMode: boolean): PaymentInv
     { skip: !selectedInvoice || isEditMode, refetchOnMountOrArgChange: true },
   );
   const summaries = !isEditMode && summaryQuery.data?.status ? summaryQuery.data.data : [];
-  const grandTotal = getInvoiceGrandTotal(selectedInvoice);
-  const amountLimit = getPaymentAmountLimit(getInvoiceRemainingAmount(summaries, invoiceId), grandTotal);
+  const storedGrandTotal = getInvoiceGrandTotal(selectedInvoice);
+  const downPayment = getInvoiceDownPayment(selectedInvoice, summaries);
+  const grandTotal = storedGrandTotal === null ? null : storedGrandTotal + downPayment;
+  const amountLimit = getPaymentAmountLimit(getInvoiceRemainingAmount(summaries, invoiceId), storedGrandTotal, downPayment);
+  const isRemainingKnown = !isEditMode && !summaryQuery.isFetching && !summaryQuery.isError;
+  const remainingAmount = isRemainingKnown && amountLimit ? amountLimit.value : null;
 
-  return { invoices, selectedInvoice, grandTotal, amountLimit, isLoading: invoiceQuery.isLoading };
+  return { invoices, selectedInvoice, grandTotal, downPayment, remainingAmount, amountLimit, isLoading: invoiceQuery.isLoading };
 };
 
 /**
@@ -147,7 +152,7 @@ export const usePaymentCreate = (): PaymentCreateFormState => {
   const submission = usePaymentSubmit(id);
   const fields = usePaymentFields(routePayment);
   const { invoiceId, paymentMethodId, status, amount, paidAt, referenceNo, notes } = fields;
-  const { invoices, selectedInvoice, grandTotal, amountLimit, isLoading: isLoadingInvoices } = useInvoiceSelection(invoiceId, Boolean(id));
+  const { invoices, selectedInvoice, grandTotal, downPayment, remainingAmount, amountLimit, isLoading: isLoadingInvoices } = useInvoiceSelection(invoiceId, Boolean(id));
   const paymentMethods = paymentMethodQuery.data?.status ? paymentMethodQuery.data.data : [];
   const isEditMode = Boolean(id);
   /**
@@ -184,5 +189,5 @@ export const usePaymentCreate = (): PaymentCreateFormState => {
     void navigate("/document/payment", { state: { successMessage: isEditMode ? "Payment updated successfully." : "Payment created successfully." } });
   };
 
-  return { ...fields, id, isEditMode, invoices, paymentMethods, selectedInvoice, grandTotal, amountLimit, isLoadingOptions: isLoadingInvoices || paymentMethodQuery.isLoading, isSubmitting: submission.isSubmitting, errorMessage: submission.errorMessage, isSubmitted: false, handleSubmit, goBack };
+  return { ...fields, id, isEditMode, invoices, paymentMethods, selectedInvoice, grandTotal, downPayment, remainingAmount, amountLimit, isLoadingOptions: isLoadingInvoices || paymentMethodQuery.isLoading, isSubmitting: submission.isSubmitting, errorMessage: submission.errorMessage, isSubmitted: false, handleSubmit, goBack };
 };

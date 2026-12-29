@@ -35,4 +35,5 @@ const props: PaymentCreateFormState = {
 test.assertSnapshots(PaymentCreateComponent, [
   { props, desc: "should render the payment create form" },
   { props: { ...props, isEditMode: true, errorMessage: "Failed" }, desc: "should render the payment edit form with error" },
+  { props: { ...props, selectedInvoice: { id: "inv-1", invoice_no: "INV-001" }, grandTotal: 2048000, downPayment: 500000, remainingAmount: 1548000 }, desc: "should render the down payment and remaining amount" },
 ]);

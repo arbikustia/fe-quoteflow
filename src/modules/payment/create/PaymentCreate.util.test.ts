@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
 
-import { formatPaymentPaidAt, formatRupiahInput, getAmountLimitMessage, getInvoiceGrandTotal, getInvoiceRemainingAmount, getPaymentAmountLimit, parseRupiahInput, validateRequiredPaymentFields } from "./PaymentCreate.util";
+import { formatPaymentPaidAt, formatRupiahInput, getAmountLimitMessage, getInvoiceDownPayment, getInvoiceGrandTotal, getInvoiceRemainingAmount, getPaymentAmountLimit, parseRupiahInput, validateRequiredPaymentFields } from "./PaymentCreate.util";
 
 const validFields = {
   invoiceId: "invoice-1",
@@ -40,6 +40,17 @@ describe("PaymentCreate util", () => {
     expect(getPaymentAmountLimit(400000, 1000000)).toEqual({ value: 400000, label: "remaining amount" });
     expect(getPaymentAmountLimit(null, 1000000)).toEqual({ value: 1000000, label: "grand total" });
     expect(getPaymentAmountLimit(null, null)).toBeNull();
+    expect(getPaymentAmountLimit(null, 1000000, 500000)).toEqual({ value: 1000000, label: "remaining amount" });
+  });
+
+  it("should read down payment from the transaction, then from the payment summary", (): void => {
+    const invoice = { id: "inv-1", invoice_no: "INV-001" };
+    const summary = { invoice_id: "inv-1", invoice_no: "INV-001", customer_name: "PT Example", grand_total: 1000000, total_paid: 0, remaining_amount: 1000000, down_payment: 200000, status: "Belum Lunas", payments: [] };
+
+    expect(getInvoiceDownPayment({ ...invoice, quotation: { transaction: { down_payment: 500000 } } }, [summary])).toBe(500000);
+    expect(getInvoiceDownPayment(invoice, [summary])).toBe(200000);
+    expect(getInvoiceDownPayment(invoice, [])).toBe(0);
+    expect(getInvoiceDownPayment(null, [summary])).toBe(0);
   });
 
   it("should read remaining amount of the selected invoice from payment summaries", (): void => {

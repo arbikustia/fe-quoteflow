@@ -67,7 +67,7 @@ export type PaymentCreatePayload = {
 };
 export type PaymentCreateResponse = { status: boolean; data: ApiPayment | null; messages: string[] };
 export type PaymentDetailResponse = { status: boolean; data: ApiPaymentSummary | null; messages: string[] };
-export type PaymentInvoiceTransaction = { customer_name?: string; event_name?: string; start_at?: string; end_at?: string; grand_total?: number };
+export type PaymentInvoiceTransaction = { customer_name?: string; event_name?: string; start_at?: string; end_at?: string; grand_total?: number; down_payment?: number | null };
 export type PaymentInvoiceOption = { id: string; invoice_no: string; customer_name?: string; event_name?: string; quotation?: { quotation_no?: string; transaction?: PaymentInvoiceTransaction | null } | null };
 export type PaymentMethodOption = { id: string; name: string };
 export type PaymentRequiredFields = {
@@ -85,6 +85,8 @@ export type PaymentInvoiceSelection = {
   invoices: PaymentInvoiceOption[];
   selectedInvoice: PaymentInvoiceOption | null;
   grandTotal: number | null;
+  downPayment: number;
+  remainingAmount: number | null;
   amountLimit: PaymentAmountLimit | null;
   isLoading: boolean;
 };
@@ -97,6 +99,8 @@ export type PaymentCreateFormState = {
   paymentMethods: PaymentMethodOption[];
   selectedInvoice?: PaymentInvoiceOption | null;
   grandTotal?: number | null;
+  downPayment?: number;
+  remainingAmount?: number | null;
   amountLimit?: PaymentAmountLimit | null;
   invoiceId: string;
   paymentMethodId: string;

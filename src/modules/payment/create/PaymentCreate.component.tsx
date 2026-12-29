@@ -145,6 +145,14 @@ const _renderSummaryEntry = (label: string, value: string, isEmphasized = false)
 );
 
 /**
+ * Format an amount for the summary.
+ * @param {number | null} [value] - Amount
+ * @returns {string} Formatted Rupiah or "-"
+ */
+const _formatSummaryAmount = (value?: number | null): string =>
+  typeof value === "number" ? formatRupiahInput(String(value)) : "-";
+
+/**
  * Render transaction summary of the selected invoice.
  * @param {PaymentCreateFormState} props - Form state
  * @returns {ReactElement | null} Transaction summary or null when no invoice selected
@@ -158,7 +166,8 @@ const _renderTransactionSummary = (props: PaymentCreateFormState): ReactElement 
   const startAt = _formatSummaryDate(transaction?.start_at);
   const endAt = _formatSummaryDate(transaction?.end_at);
   const eventDate = startAt === endAt ? startAt : `${startAt} - ${endAt}`;
-  const grandTotal = props.grandTotal === null || props.grandTotal === undefined ? "-" : formatRupiahInput(String(props.grandTotal)) || "Rp 0";
+  const downPayment = props.downPayment;
+  const hasDownPayment = downPayment !== undefined && downPayment > 0;
 
   return (
     <section
@@ -166,11 +175,13 @@ const _renderTransactionSummary = (props: PaymentCreateFormState): ReactElement 
       className="rounded-2xl bg-background-subtle p-5 lg:col-span-2"
     >
       <h3 className="mb-3 text-lg font-semibold text-text-primary">Transaction</h3>
-      <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <dl className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${hasDownPayment ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
         {_renderSummaryEntry("Customer", transaction?.customer_name || props.selectedInvoice.customer_name || "-")}
         {_renderSummaryEntry("Event Name", transaction?.event_name || props.selectedInvoice.event_name || "-")}
         {_renderSummaryEntry("Event Date", eventDate)}
-        {_renderSummaryEntry("Grand Total", grandTotal, true)}
+        {_renderSummaryEntry("Grand Total", _formatSummaryAmount(props.grandTotal), true)}
+        {hasDownPayment && _renderSummaryEntry("Down Payment", _formatSummaryAmount(downPayment), true)}
+        {hasDownPayment && !props.isEditMode && _renderSummaryEntry("Remaining Amount", _formatSummaryAmount(props.remainingAmount), true)}
       </dl>
     </section>
   );

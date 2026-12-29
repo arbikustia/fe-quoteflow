@@ -23,7 +23,7 @@ export const formatRupiahInput = (value: string): string => {
 };
 
 /**
- * Get the grand total of the transaction linked to an invoice.
+ * Get the stored grand total of the transaction linked to an invoice. The down payment is already deducted from it.
  * @param {PaymentInvoiceOption | null | undefined} invoice - Selected invoice
  * @returns {number | null} Grand total, or null when unavailable
  */
@@ -46,18 +46,32 @@ export const getInvoiceRemainingAmount = (summaries: ApiPaymentSummary[], invoic
 };
 
 /**
- * Resolve the maximum payment amount: the remaining amount when known, otherwise the grand total.
+ * Get the down payment entered on the order of an invoice.
+ * @param {PaymentInvoiceOption | null} invoice - Selected invoice
+ * @param {ApiPaymentSummary[]} summaries - Payment summaries returned for the invoice search
+ * @returns {number} Down payment, or 0 when there is none
+ */
+export const getInvoiceDownPayment = (invoice: PaymentInvoiceOption | null, summaries: ApiPaymentSummary[]): number => {
+  const summary = summaries.find((item) => item.invoice_id === invoice?.id);
+
+  return invoice?.quotation?.transaction?.down_payment ?? summary?.down_payment ?? 0;
+};
+
+/**
+ * Resolve the maximum payment amount: the remaining amount when known, otherwise the stored grand total.
+ * With a down payment, the stored grand total is what is left to pay, so it is labelled as the remaining amount.
  * @param {number | null} remainingAmount - Invoice remaining amount
- * @param {number | null} grandTotal - Transaction grand total
+ * @param {number | null} grandTotal - Stored transaction grand total
+ * @param {number} [downPayment=0] - Order down payment
  * @returns {PaymentAmountLimit | null} Amount limit, or null when no limit is known
  */
-export const getPaymentAmountLimit = (remainingAmount: number | null, grandTotal: number | null): PaymentAmountLimit | null => {
+export const getPaymentAmountLimit = (remainingAmount: number | null, grandTotal: number | null, downPayment = 0): PaymentAmountLimit | null => {
   if (remainingAmount !== null) {
     return { value: remainingAmount, label: "remaining amount" };
   }
 
   if (grandTotal !== null) {
-    return { value: grandTotal, label: "grand total" };
+    return { value: grandTotal, label: downPayment > 0 ? "remaining amount" : "grand total" };
   }
 
   return null;

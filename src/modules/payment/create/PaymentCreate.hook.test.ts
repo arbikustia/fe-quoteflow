@@ -57,6 +57,25 @@ describe("usePaymentCreate", (): void => {
     expect(result.current.selectedInvoice).toMatchObject({ id: "i1" });
   });
 
+  it("should expose the down payment, the total before it and the remaining amount", (): void => {
+    jest.mocked(PaymentService.useGetAllInvoicesQuery).mockReturnValue({
+      data: { status: true, data: [{ id: "i1", invoice_no: "INV-1", quotation: { transaction: { grand_total: 4000, down_payment: 1000 } } }] },
+      isLoading: false,
+    } as never);
+    const { result, rerender } = renderHook(() => usePaymentCreate());
+
+    act(() => result.current.setInvoiceId("i1"));
+    expect(result.current).toMatchObject({ grandTotal: 5000, downPayment: 1000, remainingAmount: 3000 });
+
+    jest.mocked(PaymentService.useGetPaymentsQuery).mockReturnValue({ data: { status: true, data: [] } } as never);
+    rerender();
+    expect(result.current).toMatchObject({ grandTotal: 5000, remainingAmount: 4000, amountLimit: { value: 4000, label: "remaining amount" } });
+
+    jest.mocked(PaymentService.useGetPaymentsQuery).mockReturnValue({ isError: true } as never);
+    rerender();
+    expect(result.current.remainingAmount).toBeNull();
+  });
+
   it("should hydrate the form from route state in edit mode and go back", (): void => {
     mockRoute("p1", routePayment);
     const { result } = renderHook(() => usePaymentCreate());

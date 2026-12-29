@@ -46,6 +46,23 @@ describe("PaymentCreateComponent", () => {
     expect(screen.getByText("Amount cannot be higher than grand total (Rp 1.000.000).")).toBeTruthy();
   });
 
+  it("should show down payment and remaining amount only when a down payment exists", () => {
+    const invoice = { id: "inv-1", invoice_no: "INV-001" };
+    const props = { ...createProps(), selectedInvoice: invoice, grandTotal: 2048000, remainingAmount: 1548000 };
+    const { rerender } = render(<PaymentCreateComponent {...props} downPayment={500000} />);
+
+    expect(screen.getByText("Down Payment").parentElement?.textContent).toContain("Rp 500.000");
+    expect(screen.getByText("Remaining Amount").parentElement?.textContent).toContain("Rp 1.548.000");
+
+    rerender(<PaymentCreateComponent {...props} downPayment={0} />);
+    expect(screen.queryByText("Down Payment")).toBeNull();
+    expect(screen.queryByText("Remaining Amount")).toBeNull();
+
+    rerender(<PaymentCreateComponent {...props} downPayment={500000} isEditMode />);
+    expect(screen.getByText("Down Payment")).toBeTruthy();
+    expect(screen.queryByText("Remaining Amount")).toBeNull();
+  });
+
   it("should not show transaction summary when no invoice is selected", () => {
     render(<PaymentCreateComponent {...createProps()} selectedInvoice={null} />);
 
